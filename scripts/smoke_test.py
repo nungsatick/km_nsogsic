@@ -104,11 +104,6 @@ def os_hybrid_index():
     return f"ค้นคำไทยเจอ {hit_text}, ค้นเวกเตอร์เจอ {hit_knn}"
 
 
-def dashboards():
-    r = http("GET", "http://localhost:5601/api/status")
-    return f"{r['version']['number']} state={r['status']['overall']['state']}"
-
-
 # Redis
 def redis():
     pong = compose_exec("redis", "redis-cli", "ping")
@@ -172,7 +167,6 @@ check("PostgreSQL", pg)
 check("OpenSearch เวอร์ชันและ k-NN", os_version)
 check("OpenSearch ตัดคำไทย", os_thai)
 check("OpenSearch index ค้นคำไทย + เวกเตอร์", os_hybrid_index)
-check("OpenSearch Dashboards (profile tools)", dashboards)
 check("Redis", redis)
 check("Redis บังคับรหัสผ่าน", redis_requires_auth)
 check("SeaweedFS S3", s3)

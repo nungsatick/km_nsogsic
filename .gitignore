@@ -21,3 +21,6 @@ __pycache__/
 ex_html/
 km-plan-budget.html
 backups/
+
+# ค่าลับของ server (สร้างตาม docs/deploy-server.md)
+deploy/seaweedfs/s3.json

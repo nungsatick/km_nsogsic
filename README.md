@@ -5,6 +5,7 @@
 - พิมพ์เขียวระบบ: `km-platform-blueprint.html` (ฉบับออนไลน์ https://claude.ai/artifact/NnEhxCqDK4nfMDMm9Hci5G)
 - แผนงานและงบประมาณ: `km-plan-budget.html` (เก็บในเครื่อง ไม่ขึ้น git)
 - ขั้นตอนย้ายขึ้นระบบจริง: [`docs/deploy-production.md`](docs/deploy-production.md)
+- คำสั่งติดตั้งบน server และย้ายข้อมูลจาก localhost: [`docs/deploy-server.md`](docs/deploy-server.md)
 - MCP สำหรับ Claude Desktop, Codex และ Antigravity อยู่อีก repository: `km-gsic-mcp`
 
 ## เริ่มพัฒนาบน localhost
@@ -17,17 +18,10 @@ docker compose up -d
 python scripts/smoke_test.py
 ```
 
-เพิ่ม OpenSearch Dashboards:
-
-```powershell
-docker compose --profile tools up -d
-```
-
 | บริการ | URL บนเครื่อง | หมายเหตุ |
 |---|---|---|
 | PostgreSQL 18.7 | `localhost:5432` | ฐานข้อมูล `km` และ `keycloak` ผู้ใช้ `km` |
 | OpenSearch 3.10.1 | http://localhost:9200 | ปิด security plugin เฉพาะ localhost |
-| OpenSearch Dashboards 3.10.0 | http://localhost:5601 | profile `tools` |
 | Redis 8.10.3 | `localhost:6379` | ต้องใช้รหัสผ่านจาก `.env` |
 | SeaweedFS 4.55 (S3) | http://localhost:8333 | หน้าสถานะ http://localhost:9333 |
 | Keycloak 26.8.2 | http://localhost:8080 | realm `km` นำเข้าจาก `docker/keycloak/km-realm.json` |
@@ -47,6 +41,7 @@ pic/                           ภาพต้นฉบับจาก GPT (ร�
 public/images/                 ภาพที่บีบอัดและจัดขนาดแล้ว พร้อมใช้ในแอป
 web/                           แอป Next.js + Payload (ดู web/README.md)
 docs/deploy-production.md      ขั้นตอนย้ายขึ้น staging และ production
+docs/deploy-server.md          คำสั่งติดตั้งทีละขั้นบน server และย้ายข้อมูล (scripts/export_data.sh, import_data.sh, keycloak_server.sh)
 ```
 
 ## ข้อควรรู้

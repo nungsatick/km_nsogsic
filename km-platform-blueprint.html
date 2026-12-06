@@ -382,7 +382,6 @@ html{scroll-behavior:smooth}
       <tr><td>worker</td><td>image เดียวกับ app คนละคำสั่ง</td><td class="num">—</td><td>งานเบื้องหลัง index แจ้งเตือน</td></tr>
       <tr><td>postgres</td><td class="mono">postgres:18.7</td><td class="num">5432</td><td>ฐานข้อมูลหลัก</td></tr>
       <tr><td>opensearch</td><td class="mono">opensearchproject/opensearch:3.10.1</td><td class="num">9200</td><td>ค้นหาคำไทยและเวกเตอร์</td></tr>
-      <tr><td>opensearch-dashboards</td><td class="mono">opensearchproject/opensearch-dashboards:3.10.0</td><td class="num">5601</td><td>ดูและทดสอบ index</td></tr>
       <tr><td>redis</td><td class="mono">redis:8.10.3-alpine</td><td class="num">6379</td><td>คิวงาน</td></tr>
       <tr><td>seaweedfs</td><td class="mono">chrislusf/seaweedfs:4.55</td><td class="num">8333 · 9333</td><td>เก็บไฟล์แบบ S3 (8333 คือ S3 API, 9333 คือหน้าสถานะ)</td></tr>
       <tr><td>keycloak</td><td class="mono">quay.io/keycloak/keycloak:26.8.2</td><td class="num">8080</td><td>SSO จำลอง มีบทบาทครบ 5 ระดับ (ยังไม่มีผู้ใช้ทดสอบ)</td></tr>
@@ -426,8 +425,8 @@ html{scroll-behavior:smooth}
 <span class="c"># เวอร์ชันตรวจเมื่อ 2 ธ.ค. 2569 (ดูตาราง &quot;เวอร์ชันที่ตรวจแล้ว&quot; ในพิมพ์เขียว)</span>
 <span class="c"># ทุก port ผูกกับ 127.0.0.1 เท่านั้น เครื่องอื่นในเครือข่ายเข้าไม่ได้</span>
 <span class="c">#</span>
-<span class="c">#   docker compose up -d                  บริการหลัก</span>
-<span class="c">#   docker compose --profile tools up -d  เพิ่ม OpenSearch Dashboards</span>
+<span class="c">#   docker compose up -d                  บริการทั้งหมด</span>
+<span class="c">#   ดู index ผ่าน API ที่ http://localhost:9200 (ไม่ใช้ OpenSearch Dashboards ตั้งแต่ 6 ธ.ค. 2569)</span>
 
 name: km-gsic
 
@@ -465,16 +464,6 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
-
-  opensearch-dashboards:
-    image: opensearchproject/opensearch-dashboards:3.10.0
-    profiles: [&quot;tools&quot;]
-    environment:
-      OPENSEARCH_HOSTS: &#x27;[&quot;http://opensearch:9200&quot;]&#x27;
-      DISABLE_SECURITY_DASHBOARDS_PLUGIN: &quot;true&quot;
-    ports: [&quot;127.0.0.1:5601:5601&quot;]
-    depends_on:
-      opensearch: { condition: service_healthy }
 
   redis:
     image: redis:8.10.3-alpine
@@ -531,7 +520,6 @@ volumes:
       <tr><td>OpenSearch และ k-NN</td><td>ผ่าน</td><td>3.10.1, มี plugin k-NN</td></tr>
       <tr><td>ตัดคำไทย</td><td>ผ่าน</td><td>“นำเข้าชุดข้อมูลจังหวัดสู่บัญชีข้อมูลภาครัฐ” → นำ | เข้า | ชุด | ข้อมูล | จังหวัด | สู่ | บัญชี | ข้อมูล | ภาค | รัฐ</td></tr>
       <tr><td>index ค้นคำไทย + เวกเตอร์</td><td>ผ่าน</td><td>ค้นคำ “ชุดข้อมูล” เจอ และค้นด้วยเวกเตอร์ (HNSW, cosine) เจอในดัชนีเดียวกัน</td></tr>
-      <tr><td>OpenSearch Dashboards</td><td>ผ่าน</td><td>3.10.0 สถานะ green (profile tools)</td></tr>
       <tr><td>Redis</td><td>ผ่าน</td><td>8.10.3, ไม่มีรหัสผ่านถูกปฏิเสธ (NOAUTH)</td></tr>
       <tr><td>SeaweedFS S3</td><td>ผ่าน</td><td>สร้าง bucket, อัปโหลดไฟล์เนื้อหาภาษาไทย, อ่านกลับตรงกัน, ลบ (ยังไม่ได้ทดสอบชื่อไฟล์ภาษาไทย)</td></tr>
       <tr><td>Keycloak realm km</td><td>ผ่าน</td><td>26.8.2, บังคับ 2FA, ปิดสมัครเอง, ปิดลืมรหัสผ่านเอง, ล็อกหลังผิด 5 ครั้ง, รหัสผ่าน 12 ตัว, ภาษาเริ่มต้นไทย, มี client km-app และ km-admin-api</td></tr>
@@ -566,16 +554,16 @@ volumes:
 <section id="deploy">
   <div class="eyebrow">Go-live</div>
   <h2>ขั้นตอนย้ายขึ้นระบบจริง</h2>
-  <p>เมื่อพัฒนาบน localhost เสร็จ ย้ายขึ้น staging ก่อนแล้วจึงขึ้น production ด้วย image ชุดเดียวกัน รายละเอียดทุกขั้น ตัวอย่าง config รายการตรวจ และแผนย้อนกลับ อยู่ในไฟล์ <span class="mono">docs/deploy-production.md</span> ของโปรเจกต์ ตัวอย่าง config ในไฟล์นั้นยังไม่ได้ทดสอบบนเครื่องจริง ต้องทดสอบบน staging ก่อน</p>
+  <p>เมื่อพัฒนาบน localhost เสร็จ ย้ายขึ้น staging ก่อนแล้วจึงขึ้น production ด้วย image ชุดเดียวกัน รายละเอียดทุกขั้น ตัวอย่าง config รายการตรวจ และแผนย้อนกลับ อยู่ในไฟล์ <span class="mono">docs/deploy-production.md</span> ของโปรเจกต์ ส่วนคำสั่งติดตั้งทีละขั้นบน server และการย้ายข้อมูลจาก localhost อยู่ใน <span class="mono">docs/deploy-server.md</span> สคริปต์ย้ายข้อมูลทดสอบบนเครื่องพัฒนาแล้ว (6 ธ.ค. 2569) แต่ config ของ server ยังต้องทดสอบบน staging ก่อน</p>
   <div class="tbl"><table>
     <thead><tr><th>ช่วง</th><th>ขั้น</th><th>งานหลัก</th><th>ผลที่ต้องได้</th></tr></thead>
     <tbody>
       <tr><td class="num">T-8 ถึง T-6 สัปดาห์</td><td>1. เอกสารและอนุมัติ</td><td>หนังสืออนุมัติเปิดใช้, ประสาน ศท. เรื่องเครื่อง โดเมน TLS firewall, ประกาศความเป็นส่วนตัวและ RoPA ร่วมกับ กวจ.ศย., เลือก admin อย่างน้อย 2 คน</td><td>อนุมัติและใบขอใช้ทรัพยากร</td></tr>
       <tr><td class="num">T-6 ถึง T-4 สัปดาห์</td><td>2. เครื่องและเครือข่าย</td><td>VM แอป (4 vCPU, 8 GB), VM ข้อมูล (8 vCPU, 16 GB), VM ดูแลระบบ (2 vCPU, 4 GB) และ staging; ติดตั้ง OS + Docker, ปิด SSH ด้วยรหัสผ่าน, ตั้ง <span class="mono">vm.max_map_count</span> บน VM ข้อมูล</td><td>เครื่องพร้อม เปิดเฉพาะพอร์ต 443</td></tr>
-      <tr><td class="num">T-6 ถึง T-4 สัปดาห์</td><td>3. ปรับค่าเป็นระบบจริง</td><td>เปิด security + TLS ของ OpenSearch, ตั้งกุญแจ S3, Keycloak โหมด <span class="mono">start</span> หลัง Nginx, แยกผู้ใช้ฐานข้อมูล, secret ไม่อยู่ใน Git, จำกัดทรัพยากรและ log</td><td><span class="mono">docker-compose.prod.yml</span> และ config ของ Nginx</td></tr>
+      <tr><td class="num">T-6 ถึง T-4 สัปดาห์</td><td>3. ปรับค่าเป็นระบบจริง</td><td>เปิด security + TLS ของ OpenSearch, ตั้งกุญแจ S3, Keycloak โหมด <span class="mono">start</span> หลัง Nginx ที่เส้นทาง <span class="mono">/sso</span> (ไม่ใช้ <span class="mono">/auth</span> เพราะชนกับ <span class="mono">/auth/login</span> ของเว็บ), แยกผู้ใช้ฐานข้อมูล, secret ไม่อยู่ใน Git, จำกัดทรัพยากรและ log</td><td><span class="mono">docker-compose.prod.yml</span> และ config ของ Nginx</td></tr>
       <tr><td class="num">T-6 ถึง T-4 สัปดาห์</td><td>4. CI/CD</td><td>lint/test → build → สแกน Trivy และ gitleaks → registry → staging อัตโนมัติ → production กดอนุมัติ ใช้ tag เวอร์ชันเท่านั้น</td><td>pipeline ส่งขึ้น staging ได้</td></tr>
       <tr><td class="num">T-4 ถึง T-2 สัปดาห์</td><td>5. ซ้อมบน staging</td><td>UAT กับ กจร. และ กมส., ทดสอบเจาะระบบ, ทดสอบโหลด 100 ผู้ใช้ (p95 ≤ 1 วินาที), ซ้อมกู้คืน (≤ 4 ชม.), ซ้อมย้อนกลับ</td><td>ปิดประเด็นร้ายแรงทั้งหมด</td></tr>
-      <tr><td class="num">T-2 ถึง T-1 สัปดาห์</td><td>6. ข้อมูลและผู้ใช้</td><td>seed กลุ่มงาน หมวด แม่แบบ, ย้ายข้อมูลที่ตรวจแล้วด้วย pg_dump และ rclone, สร้างดัชนีค้นหาใหม่บน production (ไม่ย้ายดัชนี), เตรียมรายชื่อผู้ใช้รายกลุ่ม</td><td>จำนวนข้อมูลและผลค้นหาตรงกับ staging</td></tr>
+      <tr><td class="num">T-2 ถึง T-1 สัปดาห์</td><td>6. ข้อมูลและผู้ใช้</td><td>seed กลุ่มงาน หมวด แม่แบบ, ย้ายข้อมูลด้วย <span class="mono">scripts/export_data.sh</span> และ <span class="mono">import_data.sh</span> (ฐาน km + keycloak + ไฟล์แนบ ตรวจ checksum และจำนวนแถว), สร้าง secret ของ Keycloak ใหม่ด้วย <span class="mono">keycloak_server.sh</span>, สร้างดัชนีค้นหาใหม่บน production (ไม่ย้ายดัชนี), เตรียมรายชื่อผู้ใช้รายกลุ่ม</td><td>จำนวนข้อมูลและผลค้นหาตรงกับ staging</td></tr>
       <tr><td class="num">T-1 สัปดาห์</td><td>7. รายการตรวจก่อนเปิดใช้</td><td>DNS, TLS, firewall, ไม่มี secret ใน Git, ลบ admin ชั่วคราวของ Keycloak, สำรองและกู้คืนผ่าน, ตั้งการเตือน, หยุดรับการเปลี่ยนโค้ด</td><td>ผ่านทุกข้อ</td></tr>
       <tr><td class="num">D-day</td><td>8. เปิดใช้</td><td>ปิดปรับปรุง → สำรอง → deploy → migration → สร้างดัชนี → smoke test → ตัดสินใจ 11:30 → เปิดให้กลุ่มนำร่อง → ทยอยออกลิงก์ activate</td><td>เปิดใช้ได้ภายในครึ่งวัน</td></tr>
       <tr><td class="num">D+1 ถึง D+14</td><td>9. ดูแลใกล้ชิด</td><td>เฝ้า log และ metrics ทุกวัน, ปัญหาร้ายแรงแก้ภายใน 1 วันทำการ, ประชุมสั้นกับทีม KM ทุกวัน</td><td>ระบบนิ่ง ส่งต่อเป็นงานประจำ</td></tr>
@@ -583,6 +571,7 @@ volumes:
   </table></div>
   <ul class="plain">
     <li><b>ย้อนกลับเมื่อ:</b> login ไม่ได้เกิน 30 นาที, ข้อมูลผิดหรือหาย, หรือเห็นเนื้อหาที่ไม่มีสิทธิ์ ย้อนด้วย image เวอร์ชันก่อนหน้า และกู้ฐานข้อมูลจากข้อมูลสำรองของเช้าวันนั้นถ้า migration เปลี่ยนโครงสร้าง</li>
+    <li><b>ย้ายข้อมูลจาก localhost:</b> ย้ายฐาน <span class="mono">km</span> และ <span class="mono">keycloak</span> ทั้งฐาน ผู้ใช้จึงใช้รหัสผ่านและ 2FA เดิมได้ โทเคน MCP เดิมใช้ต่อได้ (แก้แค่ <span class="mono">KM_BASE_URL</span>) ส่วนรหัสฐานข้อมูล กุญแจ S3 <span class="mono">PAYLOAD_SECRET</span> และ secret ของ client Keycloak สุ่มใหม่บน server ทุกคน login ใหม่หนึ่งครั้ง และต้องเปลี่ยนบัญชีผู้ดูแล realm master ที่ติดมาจากเครื่องพัฒนาในวันเดียวกัน</li>
     <li><b>ฝังความรู้ในเว็บภายนอก:</b> ถ้าระบบอยู่ในเครือข่ายภายใน ต้องขอ ศท. เปิดออกภายนอกเฉพาะ <span class="mono">/embed/*</span>, <span class="mono">/k/*</span> และ <span class="mono">/api/oembed</span></li>
     <li><b>เป้าหมายการกู้คืน:</b> ข้อมูลหายไม่เกิน 24 ชั่วโมง กู้ระบบได้ภายใน 4 ชั่วโมง ทดสอบกู้คืนจริงทุกไตรมาส</li>
   </ul>

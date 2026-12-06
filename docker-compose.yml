@@ -2,8 +2,8 @@
 # เวอร์ชันตรวจเมื่อ 2 ธ.ค. 2569 (ดูตาราง "เวอร์ชันที่ตรวจแล้ว" ในพิมพ์เขียว)
 # ทุก port ผูกกับ 127.0.0.1 เท่านั้น เครื่องอื่นในเครือข่ายเข้าไม่ได้
 #
-#   docker compose up -d                  บริการหลัก
-#   docker compose --profile tools up -d  เพิ่ม OpenSearch Dashboards
+#   docker compose up -d                  บริการทั้งหมด
+#   ดู index ผ่าน API ที่ http://localhost:9200 (ไม่ใช้ OpenSearch Dashboards ตั้งแต่ 6 ธ.ค. 2569)
 
 name: km-gsic
 
@@ -41,16 +41,6 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
-
-  opensearch-dashboards:
-    image: opensearchproject/opensearch-dashboards:3.10.0
-    profiles: ["tools"]
-    environment:
-      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
-      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
-    ports: ["127.0.0.1:5601:5601"]
-    depends_on:
-      opensearch: { condition: service_healthy }
 
   redis:
     image: redis:8.10.3-alpine

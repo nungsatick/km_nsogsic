@@ -4,6 +4,9 @@
 ทุกขั้นใช้ image ชุดเดียวกับที่ทดสอบบน localhost สิ่งที่เปลี่ยนมีแค่ค่าตั้ง (config) และ secret
 
 > สถานะเอกสาร: ร่างแรก 2 ธ.ค. 2569 ตัวอย่าง config ในเอกสารนี้ยังไม่ได้ทดสอบบนเครื่องจริง ให้ทดสอบบน staging ก่อนทุกครั้ง
+>
+> **คำสั่งติดตั้งทีละขั้นและการย้ายข้อมูลจาก localhost อยู่ใน [deploy-server.md](deploy-server.md)** (6 ธ.ค. 2569 สคริปต์ย้ายข้อมูลทดสอบแล้ว) เอกสารนี้เป็นแผนภาพรวม การอนุมัติ และสถาปัตยกรรมหลายเครื่อง
+> แก้ 6 ธ.ค. 2569: Keycloak ย้ายจาก `/auth` เป็น `/sso` เพราะชนกับ `/auth/login` `/auth/callback` `/auth/logout` ของเว็บ และเอา OpenSearch Dashboards ออกจากระบบแล้ว
 
 ---
 
@@ -143,7 +146,6 @@ localhost (Docker Desktop)  →  staging (เครื่องทดสอบ) 
 | Keycloak | admin ชั่วคราวจาก `KC_BOOTSTRAP_ADMIN_*` | สร้าง admin ตัวจริงที่มี 2FA แล้วลบ admin ชั่วคราว |
 | Keycloak realm | redirect URI `http://localhost:3100/*` | `https://km.<โดเมน>/*` เท่านั้น |
 | Nginx | ไม่มี | TLS, security headers, จำกัด `/admin` ของ Keycloak ให้เข้าจากเครือข่ายภายใน |
-| OpenSearch Dashboards | profile `tools` | ไม่ติดตั้งบน production |
 
 ### 5.2 ตัวอย่าง `docker-compose.prod.yml` (ส่วนสำคัญ)
 
@@ -192,8 +194,8 @@ services:
     ports: !reset []
     command: ["start", "--optimized"]
     environment:
-      KC_HOSTNAME: https://km.example.go.th/auth    # แก้เป็นโดเมนจริง
-      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: https://km.example.go.th/sso     # แก้เป็นโดเมนจริง
+      KC_HTTP_RELATIVE_PATH: /sso                    # ไม่ใช้ /auth เพราะชนกับ /auth/login ของเว็บ
       KC_PROXY_HEADERS: xforwarded
       KC_HTTP_ENABLED: "true"                        # TLS จบที่ Nginx
       KC_HEALTH_ENABLED: "true"
@@ -252,13 +254,13 @@ server {
         proxy_pass http://app:3100;                # CSP มาจากแอป อย่าใช้ proxy_hide_header กับ CSP
     }
 
-    location /auth/admin/ {                        # หน้าจัดการ Keycloak เข้าได้จากเครือข่ายภายในเท่านั้น
+    location /sso/admin/ {                         # หน้าจัดการ Keycloak เข้าได้จากเครือข่ายภายในเท่านั้น
         allow 10.0.0.0/8;                          # แก้เป็นช่วง IP ของ สสช.
         deny all;
         proxy_pass http://keycloak:8080;
     }
 
-    location /auth/ {
+    location /sso/ {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-Host $host;
@@ -325,8 +327,7 @@ server {
 1. นำเข้ากลุ่มงาน 9 กลุ่ม หมวดความรู้ คำศัพท์ควบคุม และแม่แบบ ผ่าน seed script ที่อยู่ใน Git
 2. นำเข้าเอกสารเดิมบน staging ก่อน ให้เจ้าของความรู้ตรวจ
 3. ย้ายข้อมูลที่ตรวจแล้วจาก staging ไป production:
-   - ฐานข้อมูล: `pg_dump` จาก staging แล้ว `pg_restore` บน production (ทำก่อนเปิดให้ผู้ใช้เข้า)
-   - ไฟล์: sync bucket ด้วย `rclone sync` หรือ `weed` shell
+   - ใช้ `scripts/export_data.sh` บนเครื่องต้นทาง และ `scripts/import_data.sh` บนเครื่องปลายทาง (ฐาน `km` + `keycloak` + ไฟล์แนบ พร้อมตรวจ checksum และจำนวนแถว) ขั้นตอนเต็มอยู่ใน [deploy-server.md](deploy-server.md) หัวข้อ 5
    - ดัชนีค้นหา: **ไม่ย้าย** ให้สั่งสร้างดัชนีใหม่จากฐานข้อมูลบน production
 4. ตรวจนับ: จำนวนความรู้ ไฟล์แนบ และผลค้นหาตัวอย่าง 20 คำต้องตรงกับ staging
 
@@ -351,8 +352,8 @@ server {
 - [ ] ไม่มี secret ใน Git (gitleaks ผ่าน), `.env` ของ localhost ไม่ถูกใช้บนระบบจริง
 - [ ] OpenSearch เปิด security plugin และ TLS
 - [ ] S3 มีกุญแจ ทดสอบแล้วว่าเขียนโดยไม่มีกุญแจไม่ได้
-- [ ] Keycloak: ลบ admin ชั่วคราวแล้ว, admin ตัวจริงมี 2FA, `/auth/admin` เข้าได้จากภายในเท่านั้น
-- [ ] ปิดหน้าเครื่องมือที่ไม่ใช้ (OpenSearch Dashboards, หน้าสถานะ SeaweedFS)
+- [ ] Keycloak: ลบ admin ชั่วคราวแล้ว, admin ตัวจริงมี 2FA, `/sso/admin` เข้าได้จากภายในเท่านั้น
+- [ ] ปิดหน้าเครื่องมือที่ไม่ใช้ (หน้าสถานะ SeaweedFS พอร์ต 9333)
 - [ ] ผลทดสอบเจาะระบบปิดประเด็นระดับสูงและวิกฤตแล้ว
 
 **ข้อมูลและการกู้คืน**
