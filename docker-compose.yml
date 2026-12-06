@@ -1,0 +1,101 @@
+# GSIC Knowledge Hub — สภาพแวดล้อมพัฒนาบน localhost
+# เวอร์ชันตรวจเมื่อ 2 ธ.ค. 2569 (ดูตาราง "เวอร์ชันที่ตรวจแล้ว" ในพิมพ์เขียว)
+# ทุก port ผูกกับ 127.0.0.1 เท่านั้น เครื่องอื่นในเครือข่ายเข้าไม่ได้
+#
+#   docker compose up -d                  บริการหลัก
+#   docker compose --profile tools up -d  เพิ่ม OpenSearch Dashboards
+
+name: km-gsic
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: km
+      POSTGRES_USER: km
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ตั้งค่า POSTGRES_PASSWORD ใน .env}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql            # ตั้งแต่ 18 ข้อมูลอยู่ใต้ /var/lib/postgresql/18/docker
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U km -d km"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"          # เฉพาะ localhost; staging/production ต้องเปิด
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    ports: ["127.0.0.1:9200:9200"]
+    volumes: [osdata:/usr/share/opensearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:3.10.0
+    profiles: ["tools"]
+    environment:
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    ports: ["127.0.0.1:5601:5601"]
+    depends_on:
+      opensearch: { condition: service_healthy }
+
+  redis:
+    image: redis:8.10.3-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?ตั้งค่า REDIS_PASSWORD ใน .env}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  seaweedfs:                                   # ที่เก็บไฟล์แบบ S3 (แทน MinIO ที่หยุดพัฒนาแล้ว)
+    image: chrislusf/seaweedfs:4.55
+    command: "server -dir=/data -ip=seaweedfs -ip.bind=0.0.0.0 -filer -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024"
+    ports:
+      - "127.0.0.1:8333:8333"                 # S3 API
+      - "127.0.0.1:9333:9333"                 # หน้าสถานะ master
+    volumes: [s3data:/data]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    mem_limit: 1536m                           # ไม่จำกัด JVM จะกินหน่วยความจำเกือบ 3 GB
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER:?ตั้งค่า KC_ADMIN_USER ใน .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?ตั้งค่า KC_ADMIN_PASSWORD ใน .env}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: km
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_HEALTH_ENABLED: "true"
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro   # realm "km" ตั้งค่า 2FA นโยบายรหัสผ่าน และการล็อกบัญชี
+      - ./docker/keycloak-theme/km:/opt/keycloak/themes/km:ro   # หน้าตาหน้า login
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # app และ worker (Next.js + Payload) เพิ่มเมื่อมีโค้ดแล้ว ใช้ profile "app"
+
+volumes:
+  pgdata: {}
+  osdata: {}
+  redisdata: {}
+  s3data: {}

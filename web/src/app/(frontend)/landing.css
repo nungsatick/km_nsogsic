@@ -1,0 +1,120 @@
+/* หน้าแรกตามแนวธีม FolioOne (เขียนใหม่ รองรับโหมดสว่าง) */
+.landing .hero { min-height: min(860px, calc(100vh - 69px)); padding-block: 64px 130px; margin-bottom: 0; position: relative; isolation: isolate; overflow: hidden; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px }
+.landing h1 { font-size: clamp(36px, 4.6vw, 56px); font-weight: 700; line-height: 1.3; margin-bottom: 8px }
+.landing h1 span { margin-right: .25em }
+.landing .highlight { position: relative; color: var(--link) }
+@supports (background-clip: text) { .landing .highlight { color: transparent; background: linear-gradient(90deg, #4db3e6, #8fe3ff 55%, #7fe0c8) text; -webkit-background-clip: text } }
+@media (forced-colors: active) { .landing .highlight { color: CanvasText; background: none } }
+.landing .highlight::after { content: ''; position: absolute; inset: auto 0 -2px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--brand), transparent) }
+.hero-sub { font-size: 24px; color: var(--text); margin-bottom: 16px; min-height: 1.7em }
+.typed { color: var(--link); font-weight: 600 }
+.typed::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -2px; background: currentColor; animation: blink 1s steps(2) 5 }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 20px 0 28px }
+.hero-actions .button { min-height: 50px; padding: 0 30px; border: 2px solid var(--btn); border-radius: 50px; font-weight: 600; transition: transform .3s }
+.hero-actions .outline { background: transparent; color: var(--link); border-color: var(--link) }
+.hero-actions .button:hover, .rounds a:hover { transform: translateY(-3px) }
+.rounds { list-style: none; display: flex; gap: 14px; margin: 0; padding: 0 }
+.rounds a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--card); color: var(--text); transition: .3s }
+.rounds a:hover { background: var(--btn); color: #fff; box-shadow: 0 8px 25px #1387c14d }
+.aurora { position: absolute; inset: 0; z-index: -2; pointer-events: none }
+.aurora i { position: absolute; width: 70vw; height: 70vw; max-width: 1100px; max-height: 1100px; border-radius: 50%; background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c), transparent 62%) 45%, transparent); animation: drift 18s ease-in-out infinite alternate }
+.aurora i:nth-child(1) { --c: #1387c18c; right: -8vw; top: -22vw }
+.aurora i:nth-child(2) { --c: #0f5f9a80; left: -22vw; bottom: -34vw; animation-duration: 23s; animation-direction: alternate-reverse }
+.aurora i:nth-child(3) { --c: #17a59a4d; right: 12vw; bottom: -38vw; animation-duration: 27s }
+.wave { position: absolute; inset: 0; z-index: -1; pointer-events: none; mask-image: linear-gradient(90deg, #0004, #0006 30%, #000 55%); -webkit-mask-image: linear-gradient(90deg, #0004, #0006 30%, #000 55%) }
+.wave canvas { display: block; animation: show 1.2s both }
+.scene-wrap { position: relative; width: 100%; max-width: 520px; margin: 0 auto; isolation: isolate }
+.scene-wrap .scene { height: 500px }
+.landing .scene.live { background: none; border-color: transparent; overflow: visible }
+.landing .tip { z-index: 2 }
+.rings, .glyphs { position: absolute; inset: 0; pointer-events: none }
+.rings { z-index: -1; background: radial-gradient(closest-side, #1387c166, transparent) }
+.rings i { position: absolute; inset: 0; margin: auto; width: min(100%, 460px); aspect-ratio: 1; border: 1px solid #8fe3ff66; border-radius: 50%; animation: ring 6s ease-out infinite }
+.rings i:nth-child(2) { animation-delay: -2s }
+.rings i:nth-child(3) { animation-delay: -4s }
+.glyphs { container-type: size; z-index: 1 }
+.glyphs i { position: absolute; font: 600 24px var(--font-head), sans-serif; color: #d8f2ff; animation: fly 7.2s cubic-bezier(.5, 0, .8, .6) infinite both }
+.bars { position: absolute; inset: auto 0 0; z-index: -1; height: 84px; display: flex; align-items: flex-end; gap: clamp(2px, .35vw, 6px); pointer-events: none }
+.bars i { flex: 1; min-width: 0; border-radius: 99px 99px 0 0; background: var(--page); transform-origin: bottom; animation: bar 2.3s ease-in-out infinite alternate }
+:root { --page: #f4f7f9 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --page: linear-gradient(#2a6484, #101a20) } }
+:root[data-theme='dark'] { --page: linear-gradient(#2a6484, #101a20) }
+[data-motion='off'] :is(.float, .aurora i, .rings i, .glyphs i, .bars i, .typed::after) { animation-play-state: paused }
+.float { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 15px; background: var(--card); border: 1px solid var(--line); color: var(--text); font-weight: 600; box-shadow: 0 10px 30px #0006; pointer-events: none; animation: float 3s ease-in-out infinite }
+.float svg { color: var(--link) }
+.float:nth-of-type(3) { top: 9%; right: -22px }
+.float:nth-of-type(4) { bottom: 30%; left: -36px; animation-delay: 1s }
+.float:nth-of-type(5) { top: 60%; right: -16px; animation-delay: 2s }
+
+.landing .stats { margin: 0 0 72px; padding: 40px 0; border-bottom: 1px solid var(--line) }
+.landing .stats li { justify-items: center; text-align: center; padding: 0; border: 0; background: none; font-size: 17px }
+.landing .stats b { font-size: 48px; font-weight: 700 }
+.section-title { text-align: center; padding-bottom: 40px }
+.section-title h2 { font-size: clamp(30px, 4vw, 48px); font-weight: 500; margin: 0 0 8px }
+.section-title p { max-width: 700px; margin: 0 auto; font-size: 18px; color: var(--muted); text-wrap: balance }
+.landing > section + section { margin-top: 88px }
+
+.services { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)) }
+.service { position: relative; display: flex; gap: 24px; height: 100%; padding: 32px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow: hidden; color: var(--text); text-decoration: none; transition: .4s }
+.service::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--brand); transform: scaleY(0); transform-origin: bottom; transition: transform .4s cubic-bezier(.65, 0, .35, 1) }
+.service:hover, .service:focus-visible { transform: translateY(-5px); box-shadow: 0 10px 30px #0000001f }
+.service:hover::before, .service:focus-visible::before { transform: none }
+.service-icon { flex: none; display: grid; place-items: center; width: 70px; height: 70px; border-radius: 12px; background: var(--chip); color: var(--chip-t); transition: .5s }
+.service-illustration { background: transparent }
+.service-illustration img { display: block; width: 100%; height: 100%; object-fit: contain }
+.service:hover .service-icon:not(.service-illustration) { background: var(--btn); color: #fff; transform: rotateY(180deg) }
+.service:hover .service-icon svg { transform: rotateY(180deg) }
+.service-body { display: grid; gap: 8px; align-content: start; min-width: 0 }
+.service-body strong { font-size: 21px }
+.service-body > span { color: var(--muted) }
+.service-body .more { display: inline-flex; align-items: center; gap: 8px; color: var(--link); font-weight: 600 }
+.more svg { transition: transform .3s }
+.service:hover .more svg { transform: translateX(5px) }
+
+.filters-pill { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 32px }
+.filters-pill a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 30px; background: var(--chip); color: var(--chip-t); text-decoration: none; transition: .3s }
+.filters-pill a:hover, .filters-pill .on { background: var(--btn); color: #fff }
+.portfolio { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)) }
+.work { display: flex; flex-direction: column; height: 100%; border-radius: 10px; overflow: hidden; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; transition: .3s }
+.work:hover, .work:focus-visible { transform: translateY(-8px); box-shadow: 0 10px 30px #00000026 }
+.work-img { display: block; overflow: hidden; aspect-ratio: 4 / 3 }
+.work-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s }
+.work:hover .work-img img { transform: scale(1.08) }
+.work-info { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 20px }
+.work-info strong { font-size: 19px }
+.work-info > span { font-size: 15px; color: var(--muted) }
+.work-info .pills { margin: 0 }
+.work-info small { margin-top: auto; color: var(--muted) }
+
+@keyframes float { 50% { transform: translateY(-10px) } }
+@keyframes drift { to { transform: translate(-9vw, 7vw) scale(1.2) } }
+@keyframes show { from { opacity: 0 } }
+@keyframes ring { from { transform: scale(.45); opacity: 0 } 30% { opacity: .9 } to { transform: scale(1.15); opacity: 0 } }
+@keyframes fly { from { opacity: 0; transform: none } 15% { opacity: .9 } 80% { opacity: .9 } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(70deg) scale(.3) } }
+@keyframes bar { from { transform: scaleY(.45) } }
+@keyframes blink { 50% { opacity: 0 } }
+@keyframes rise { from { opacity: 0; transform: translateY(40px) } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 160px }
+  }
+}
+@media (max-width: 992px) {
+  .landing .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 40px 120px; gap: 32px }
+  .hero-content { text-align: center }
+  .hero-actions, .rounds { justify-content: center }
+  .float, .glyphs { display: none }
+  .bars { height: 60px }
+  .bars i:nth-child(even) { display: none }
+  .scene-wrap .scene { height: 360px }
+}
+@media (max-width: 576px) {
+  .hero-actions { flex-direction: column }
+  .hero-sub { font-size: 20px }
+  .service { padding: 24px; gap: 16px }
+  .service-icon { width: 60px; height: 60px }
+  .landing .stats { margin-bottom: 48px; padding: 28px 0 }
+  .landing .stats b { font-size: 34px }
+  .landing .stats li { font-size: 14px }
+}
+@media (prefers-reduced-motion: reduce) { .float, .typed::after, .aurora i, .bars i, .rings i { animation: none } .glyphs, .rings i { display: none } .service:hover, .work:hover, .hero-actions .button:hover, .rounds a:hover { transform: none } }

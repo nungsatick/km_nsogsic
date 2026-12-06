@@ -1,0 +1,1374 @@
+<title>พิมพ์เขียวคลังความรู้ GSIC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: เอกสารพิมพ์เขียว 2 คอลัมน์ (สารบัญติดข้าง + เนื้อหา) ยุบเป็นคอลัมน์เดียวบนมือถือ */
+:root{
+  --bg:#F4F7F7; --surface:#FFFFFF; --ink:#13242A; --muted:#566A70; --line:#D3DDDF;
+  --accent:#0D5C6C; --accent-soft:#E0EEF0; --gold:#9A6512; --gold-soft:#FAF0DC;
+  --font-display:"Bai Jamjuree","IBM Plex Sans Thai",Tahoma,sans-serif;
+  --font-body:"IBM Plex Sans Thai","Sarabun",Tahoma,"Leelawadee UI",sans-serif;
+  --font-mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1618; --surface:#142124; --ink:#E3ECEE; --muted:#98AAAF; --line:#2A3C40;
+  --accent:#62B9C9; --accent-soft:#163338; --gold:#E2AA4E; --gold-soft:#33291A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1618; --surface:#142124; --ink:#E3ECEE; --muted:#98AAAF; --line:#2A3C40;
+  --accent:#62B9C9; --accent-soft:#163338; --gold:#E2AA4E; --gold-soft:#33291A; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding-block:40px 80px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:24px 56px}}
+
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;font-size:14px}
+nav.toc .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:6px;line-height:1.45}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent);background:var(--accent-soft);outline:none}
+@media (max-width:900px){nav.toc{position:static}nav.toc ol{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+
+main{min-width:0}
+header.top{padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(30px,4.6vw,46px);line-height:1.2;margin:8px 0 14px;text-wrap:balance}
+.lede{font-size:18px;color:var(--muted);max-width:68ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:13px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+
+section{padding-top:44px;scroll-margin-top:16px}
+h2{font-family:var(--font-display);font-weight:600;font-size:clamp(23px,3vw,29px);line-height:1.3;margin:4px 0 12px;text-wrap:balance}
+h3{font-family:var(--font-display);font-weight:600;font-size:19px;margin:28px 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+ul.plain,ol.plain{margin:0 0 12px;padding-left:1.4em;max-width:72ch}
+ul.plain li,ol.plain li{margin:3px 0}
+.muted{color:var(--muted)}
+code,.mono{font-family:var(--font-mono);font-size:.88em}
+a{color:var(--accent)}
+
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:14px 0}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.cell h4{font-family:var(--font-display);font-weight:600;font-size:16px;margin:0 0 6px}
+.cell p,.cell ul{font-size:14.5px;line-height:1.65;margin:0}
+.cell ul{padding-left:1.1em}
+.cell .tag{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.05em}
+
+.pick{background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:14px 18px;margin:16px 0;max-width:78ch}
+.pick b{color:var(--gold)}
+
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-family:var(--font-display);font-weight:600;font-size:13.5px;background:var(--accent-soft);color:var(--ink);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{font-weight:600}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.req{border-color:var(--accent);color:var(--accent)}
+
+figure{margin:18px 0 8px}
+.fig{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.fig svg{display:block;width:100%;height:auto;font-family:var(--font-body)}
+.fig.wide svg{min-width:760px}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px;max-width:80ch}
+svg .n{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+svg .n-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .n-ext{fill:var(--bg);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+svg .grp{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:6 4}
+svg .ring{fill:none;stroke:var(--accent);stroke-width:2;opacity:.45}
+svg .e{stroke:var(--muted);stroke-width:1.5;fill:none}
+svg .ah{fill:var(--muted)}
+svg .chev{fill:var(--accent)}
+svg .t{font-size:13px;font-weight:600;fill:var(--ink)}
+svg .s{font-size:11px;fill:var(--muted)}
+svg .l{font-size:11px;fill:var(--accent);font-weight:500}
+svg .big{font-family:var(--font-display);font-size:20px;font-weight:700;fill:var(--accent)}
+
+ol.phases{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px;counter-reset:ph}
+ol.phases li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+ol.phases .when{font-family:var(--font-display);font-weight:600;color:var(--accent);line-height:1.4}
+ol.phases .when small{display:block;font-family:var(--font-mono);font-weight:400;font-size:12px;color:var(--muted)}
+ol.phases p{margin:0;font-size:14.5px}
+@media (max-width:560px){ol.phases li{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+pre.code{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;margin:12px 0;color:var(--ink)}
+pre.code .c{color:var(--muted)}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="สารบัญ">
+  <div class="k">สารบัญ</div>
+  <ol>
+    <li><a href="#overview">ภาพรวมและเป้าหมาย</a></li>
+    <li><a href="#cycle">วัฏจักรการจัดการความรู้</a></li>
+    <li><a href="#architecture">สถาปัตยกรรมระบบ</a></li>
+    <li><a href="#stack">Stack ที่แนะนำ</a></li>
+    <li><a href="#devenv">พัฒนาด้วย Docker บน localhost</a></li>
+    <li><a href="#deploy">ย้ายขึ้นระบบจริง</a></li>
+    <li><a href="#frontend">ระบบหน้าบ้าน</a></li>
+    <li><a href="#embed">ลิงก์ถาวรและการฝัง</a></li>
+    <li><a href="#backend">ระบบหลังบ้าน</a></li>
+    <li><a href="#content">รูปแบบเนื้อหา</a></li>
+    <li><a href="#metadata">Metadata และหมวดความรู้</a></li>
+    <li><a href="#lifecycle">วงจรชีวิตเนื้อหา</a></li>
+    <li><a href="#governance">บทบาทและการกำกับดูแล</a></li>
+    <li><a href="#search">การค้นหาและ AI</a></li>
+    <li><a href="#security">สิทธิ์และกฎหมาย</a></li>
+    <li><a href="#accounts">บัญชีผู้ใช้และ 2FA</a></li>
+    <li><a href="#mcp">km-gsic-mcp</a></li>
+    <li><a href="#datamodel">โครงสร้างข้อมูล</a></li>
+    <li><a href="#rating">คะแนนการใช้ประโยชน์</a></li>
+    <li><a href="#kpi">ตัวชี้วัด</a></li>
+    <li><a href="#roadmap">แผนดำเนินงาน</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <div class="eyebrow">Knowledge Management Platform · Blueprint v0.2</div>
+  <h1>พิมพ์เขียวคลังความรู้ ศูนย์สารสนเทศยุทธศาสตร์ภาครัฐ</h1>
+  <p class="lede">แนวทางออกแบบแพลตฟอร์มจัดการความรู้ ตั้งแต่กระบวนการ KM ระบบหน้าบ้าน ระบบหลังบ้าน เทคโนโลยี รูปแบบเนื้อหา ไปจนถึงการกำกับดูแลและแผนดำเนินงาน 12 เดือน</p>
+  <div class="meta"><span><b>สถานะ</b> ร่างเพื่อหารือ</span><span><b>อ้างอิงกรอบ</b> กระบวนการ KM 7 ขั้นของ ก.พ.ร. · PMQA 4.0 หมวด 4 · SECI</span><span><b>ปรับปรุง</b> 2 ธ.ค. 2569</span></div>
+</header>
+
+<!-- ============ 1 ============ -->
+<section id="overview">
+  <div class="eyebrow">Overview</div>
+  <h2>ภาพรวมและเป้าหมาย</h2>
+  <p>งานของศูนย์ฯ แบ่งเป็น 9 กลุ่มงาน และพึ่งพาความรู้เฉพาะทางสูง เช่น มาตรฐานการแลกเปลี่ยนสถิติ (SDMX), บัญชีข้อมูลภาครัฐ (CKAN), คลังข้อมูลกลางและการแบ่งปันสถิติ, การบูรณาการข้อมูลระบบภารกิจและระดับพื้นที่, ระบบงานจัดเก็บข้อมูล และงานวิจัยด้านธรรมาภิบาลข้อมูล ความรู้เหล่านี้ส่วนใหญ่อยู่ในตัวคนและไฟล์กระจัดกระจาย แพลตฟอร์มนี้มีหน้าที่เดียว คือทำให้คนในศูนย์หาความรู้ที่ถูกต้องและเป็นปัจจุบันได้ในไม่กี่วินาที และทำให้ความรู้ใหม่ไหลเข้าคลังเป็นส่วนหนึ่งของงานประจำ</p>
+  <div class="grid">
+    <div class="cell"><div class="tag">เป้าหมาย 1</div><h4>ความรู้ไม่หายไปกับคน</h4><p>ถอดความรู้ฝังลึกของผู้เชี่ยวชาญก่อนย้าย เกษียณ หรือจบโครงการ</p></div>
+    <div class="cell"><div class="tag">เป้าหมาย 2</div><h4>คนใหม่เริ่มงานได้เร็ว</h4><p>มีเส้นทางการเรียนรู้และคู่มือที่ใช้ได้จริงตั้งแต่วันแรก</p></div>
+    <div class="cell"><div class="tag">เป้าหมาย 3</div><h4>ความรู้ผูกกับงานจริง</h4><p>ทุกชิ้นลิงก์กับชุดข้อมูล ระบบ หรือโครงการที่เกี่ยวข้อง</p></div>
+    <div class="cell"><div class="tag">เป้าหมาย 4</div><h4>รายงานผล KM ได้ทันที</h4><p>ตัวชี้วัดออกจากระบบโดยตรง รองรับแผน KM ประจำปีและ PMQA</p></div>
+  </div>
+  <h3>หลักการออกแบบ</h3>
+  <ul class="plain">
+    <li><b>ค้นเจอก่อนสวยงาม</b> ค้นภาษาไทยได้แม่น เจอสิ่งที่ต้องการภายใน 3 คลิก</li>
+    <li><b>เขียนง่ายด้วยแม่แบบ</b> แต่ละประเภทความรู้มีโครงสำเร็จรูป ผู้เขียนกรอกตามหัวข้อ</li>
+    <li><b>ทุกชิ้นมีเจ้าของและวันทบทวน</b> ไม่มีความรู้กำพร้า ระบบเตือนเมื่อถึงรอบ</li>
+    <li><b>เปิดเท่าที่ทำได้ ปิดเท่าที่จำเป็น</b> ค่าเริ่มต้นคือเปิดภายในศูนย์ จำกัดเฉพาะเมื่อมีเหตุผล</li>
+    <li><b>วัดจากการใช้งาน</b> นับการนำไปใช้และการค้นที่ไม่พบ มากกว่านับจำนวนบทความ</li>
+  </ul>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="cycle">
+  <div class="eyebrow">Knowledge Cycle</div>
+  <h2>วัฏจักรการจัดการความรู้</h2>
+  <p>ใช้กระบวนการจัดการความรู้ 7 ขั้นตามแนวทางของ ก.พ.ร. เป็นแกน แล้วออกแบบให้ทุกขั้นมีฟังก์ชันในระบบรองรับ ขั้นสุดท้าย (เรียนรู้และนำไปใช้) ส่งข้อมูลย้อนกลับไปขั้นแรก ทำให้รู้ว่าควรสร้างความรู้อะไรต่อ</p>
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 720 520" role="img" aria-label="วัฏจักรการจัดการความรู้ 7 ขั้นหมุนตามเข็มนาฬิกา รอบคลังความรู้ GSIC จากบ่งชี้ความรู้ถึงเรียนรู้และนำไปใช้ แล้ววนกลับ">
+        <circle class="ring" cx="360" cy="280" r="200"/>
+        <g class="chev">
+          <polygon points="-6,-6 7,0 -6,6" transform="translate(447,100) rotate(25.7)"/>
+          <polygon points="-6,-6 7,0 -6,6" transform="translate(555,236) rotate(77.1)"/>
+          <polygon points="-6,-6 7,0 -6,6" transform="translate(516,405) rotate(128.6)"/>
+          <polygon points="-6,-6 7,0 -6,6" transform="translate(360,480) rotate(180)"/>
+          <polygon points="-6,-6 7,0 -6,6" transform="translate(204,405) rotate(231.4)"/>
+          <polygon points="-6,-6 7,0 -6,6" transform="translate(165,236) rotate(282.9)"/>
+          <polygon points="-6,-6 7,0 -6,6" transform="translate(273,100) rotate(334.3)"/>
+        </g>
+        <circle class="n-acc" cx="360" cy="280" r="92"/>
+        <text class="big" x="360" y="272" text-anchor="middle">คลังความรู้</text>
+        <text class="t" x="360" y="296" text-anchor="middle">GSIC Knowledge Hub</text>
+        <text class="s" x="360" y="316" text-anchor="middle">tacit ⇄ explicit</text>
+
+        <rect class="n" x="285" y="52" width="150" height="56" rx="10"/>
+        <text class="t" x="360" y="77" text-anchor="middle">1 · บ่งชี้ความรู้</text>
+        <text class="s" x="360" y="95" text-anchor="middle">Identification</text>
+
+        <rect class="n" x="441" y="127" width="150" height="56" rx="10"/>
+        <text class="t" x="516" y="152" text-anchor="middle">2 · สร้างและแสวงหา</text>
+        <text class="s" x="516" y="170" text-anchor="middle">Creation &amp; Acquisition</text>
+
+        <rect class="n" x="480" y="297" width="150" height="56" rx="10"/>
+        <text class="t" x="555" y="322" text-anchor="middle">3 · จัดให้เป็นระบบ</text>
+        <text class="s" x="555" y="340" text-anchor="middle">Organization</text>
+
+        <rect class="n" x="372" y="432" width="150" height="56" rx="10"/>
+        <text class="t" x="447" y="457" text-anchor="middle">4 · ประมวล กลั่นกรอง</text>
+        <text class="s" x="447" y="475" text-anchor="middle">Codification &amp; Refinement</text>
+
+        <rect class="n" x="198" y="432" width="150" height="56" rx="10"/>
+        <text class="t" x="273" y="457" text-anchor="middle">5 · เข้าถึงความรู้</text>
+        <text class="s" x="273" y="475" text-anchor="middle">Access</text>
+
+        <rect class="n" x="90" y="297" width="150" height="56" rx="10"/>
+        <text class="t" x="165" y="322" text-anchor="middle">6 · แบ่งปันแลกเปลี่ยน</text>
+        <text class="s" x="165" y="340" text-anchor="middle">Sharing</text>
+
+        <rect class="n-acc" x="129" y="127" width="150" height="56" rx="10"/>
+        <text class="t" x="204" y="152" text-anchor="middle">7 · เรียนรู้ นำไปใช้</text>
+        <text class="s" x="204" y="170" text-anchor="middle">Learning → ป้อนกลับขั้น 1</text>
+      </svg>
+    </div>
+    <figcaption>ความรู้หมุนตามเข็มนาฬิกา ขั้น 7 ส่งสัญญาณกลับไปขั้น 1 ผ่านคำค้นที่ไม่พบผล คะแนนความมีประโยชน์ และการบันทึกการนำไปใช้</figcaption>
+  </figure>
+
+  <div class="tbl"><table>
+    <thead><tr><th>ขั้น</th><th>ระบบช่วยอย่างไร</th><th>ผู้ทำหลัก</th><th>ผลผลิต</th></tr></thead>
+    <tbody>
+      <tr><td>1 บ่งชี้ความรู้</td><td>แบบสำรวจ Knowledge Audit ในระบบ, แผนที่ความรู้แสดงหมวดที่ยังว่าง, รายการคำค้นที่ไม่พบผล, รายชื่อผู้เชี่ยวชาญที่ใกล้ย้ายหรือเกษียณ</td><td>ทีม KM, หัวหน้ากลุ่มงาน</td><td>รายการความรู้สำคัญที่ต้องจัดเก็บ (Knowledge Map) ในแผน KM ประจำปี</td></tr>
+      <tr><td>2 สร้างและแสวงหา</td><td>แม่แบบตามประเภท, แบบฟอร์มถอดบทเรียน (AAR), อัปโหลดวิดีโอสัมภาษณ์พร้อมถอดความอัตโนมัติ, กระดานถาม-ตอบ</td><td>ผู้เขียน, ผู้เชี่ยวชาญ</td><td>ร่างความรู้</td></tr>
+      <tr><td>3 จัดให้เป็นระบบ</td><td>หมวดและแท็กจากคำศัพท์ควบคุม, metadata บังคับ, ลิงก์ชุดข้อมูล ระบบ และโครงการ</td><td>ผู้เขียน, ทีม KM</td><td>ความรู้ที่จัดหมวดและเชื่อมโยงแล้ว</td></tr>
+      <tr><td>4 ประมวลและกลั่นกรอง</td><td>Workflow ตรวจสองชั้น (ความถูกต้องโดย SME, รูปแบบโดยทีม KM), ความเห็นในบรรทัด, ประวัติเวอร์ชัน</td><td>เจ้าของความรู้, ทีม KM</td><td>ความรู้ที่ผ่านการรับรอง</td></tr>
+      <tr><td>5 เข้าถึงความรู้</td><td>ค้นหาภาษาไทย, AI ผู้ช่วยตอบพร้อมอ้างอิง, แจ้งเตือนตามหมวดที่ติดตาม, ใช้บนมือถือได้</td><td>ทุกคน</td><td>การเข้าถึงและการค้น</td></tr>
+      <tr><td>6 แบ่งปันแลกเปลี่ยน</td><td>พื้นที่ชุมชนนักปฏิบัติ (CoP), ความเห็นใต้บทความ, ปฏิทินเวที KM, บันทึกเวทีด้วยแม่แบบ</td><td>CoP facilitator</td><td>บันทึก CoP, คำถามใหม่</td></tr>
+      <tr><td>7 เรียนรู้และนำไปใช้</td><td>เส้นทางการเรียนรู้, ปุ่ม “ฉันนำไปใช้แล้ว” พร้อมบันทึกผล, คะแนนความมีประโยชน์</td><td>ทุกคน</td><td>กรณีการนำไปใช้ (reuse case), ข้อเสนอปรับปรุง</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>เปลี่ยนความรู้ฝังลึกเป็นความรู้ชัดแจ้ง (SECI)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>โหมด</th><th>กิจกรรมในศูนย์ฯ</th><th>ฟังก์ชันในระบบ</th></tr></thead>
+    <tbody>
+      <tr><td>Socialization<br><span class="muted">คน → คน</span></td><td>พี่เลี้ยงคนใหม่, เวทีเล่าเรื่อง, ทำงานคู่</td><td>ทำเนียบผู้เชี่ยวชาญ, ปฏิทินเวที, จับคู่พี่เลี้ยง</td></tr>
+      <tr><td>Externalization<br><span class="muted">ในหัว → เอกสาร</span></td><td>ถอดบทเรียน, สัมภาษณ์ผู้เชี่ยวชาญ</td><td>แม่แบบ AAR, ถอดความวิดีโอ, AI ช่วยร่างจากบันทึกเสียง</td></tr>
+      <tr><td>Combination<br><span class="muted">เอกสาร → ชุดความรู้</span></td><td>รวบรวมเป็นคู่มือ หลักสูตร</td><td>ความรู้ที่เกี่ยวข้อง, learning path, คอลเลกชัน</td></tr>
+      <tr><td>Internalization<br><span class="muted">เอกสาร → ทักษะ</span></td><td>นำไปทำงานจริง ฝึกปฏิบัติ</td><td>แบบทดสอบท้ายบท, บันทึกการนำไปใช้</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">ฝั่งคนใช้ 6 องค์ประกอบการจัดการการเปลี่ยนแปลงของ ก.พ.ร. คู่กัน ได้แก่ การเตรียมการและปรับพฤติกรรม การสื่อสาร กระบวนการและเครื่องมือ การเรียนรู้ การวัดผล และการยกย่องชมเชย ระบบรองรับสามข้อหลังโดยตรงผ่าน learning path, dashboard KM และเหรียญหรือคะแนนผู้มีส่วนร่วม</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="architecture">
+  <div class="eyebrow">Architecture</div>
+  <h2>สถาปัตยกรรมระบบ</h2>
+  <p>หน้าบ้านและหลังบ้านรันเป็นแอปเดียว (Next.js ที่ฝัง Payload CMS) จึงใช้ฐานข้อมูลและสิทธิ์ชุดเดียวกัน งานหนัก เช่น แยกข้อความจากไฟล์ ทำ index และแจ้งเตือน ย้ายไปทำใน Worker ผ่านคิว เพื่อไม่ให้หน้าเว็บช้า</p>
+  <figure>
+    <div class="fig wide">
+      <svg viewBox="0 0 1010 370" role="img" aria-label="ผู้ใช้เข้าผ่าน Nginx ไปยังแอป Next.js และ Payload ที่ใช้ PostgreSQL SeaweedFS และ OpenSearch โดยส่งงานหนักผ่านคิว Redis ให้ Worker ซึ่งซิงก์กับ CKAN และสร้างแจ้งเตือน ส่วน AI ผู้ช่วยค้นบริบทจาก OpenSearch แล้วส่งให้ LLM">
+        <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <!-- users -->
+        <rect class="n" x="20" y="20" width="230" height="38" rx="8"/><text class="t" x="135" y="44" text-anchor="middle">ผู้อ่าน · เจ้าหน้าที่ ผู้บริหาร</text>
+        <rect class="n" x="265" y="20" width="230" height="38" rx="8"/><text class="t" x="380" y="44" text-anchor="middle">ผู้เขียน · SME เจ้าของความรู้</text>
+        <rect class="n" x="510" y="20" width="250" height="38" rx="8"/><text class="t" x="635" y="44" text-anchor="middle">ทีม KM · ผู้ดูแลระบบ</text>
+        <line class="e" x1="135" y1="58" x2="135" y2="94" marker-end="url(#ah1)"/>
+        <line class="e" x1="380" y1="58" x2="380" y2="94" marker-end="url(#ah1)"/>
+        <line class="e" x1="635" y1="58" x2="635" y2="94" marker-end="url(#ah1)"/>
+        <text class="l" x="388" y="82">HTTPS</text>
+        <!-- proxy -->
+        <rect class="n" x="20" y="96" width="740" height="38" rx="8"/><text class="t" x="390" y="120" text-anchor="middle">Nginx reverse proxy + WAF · TLS · rate limit</text>
+        <text class="s" x="910" y="84" text-anchor="middle">บริการกลาง / ภายนอก</text>
+        <rect class="n-ext" x="820" y="96" width="180" height="38" rx="8"/><text class="t" x="910" y="120" text-anchor="middle">Keycloak · รหัสผ่าน + 2FA</text>
+        <line class="e" x1="760" y1="115" x2="818" y2="115" marker-end="url(#ah1)"/>
+        <text class="l" x="789" y="108" text-anchor="middle">OIDC</text>
+        <!-- app row -->
+        <rect class="grp" x="192" y="170" width="396" height="80" rx="12"/>
+        <text class="s" x="200" y="244">แอปเดียว · Next.js + Payload</text>
+        <line class="e" x1="270" y1="134" x2="270" y2="178" marker-end="url(#ah1)"/><text class="l" x="278" y="160">เว็บ</text>
+        <line class="e" x1="470" y1="134" x2="470" y2="178" marker-end="url(#ah1)"/><text class="l" x="478" y="160">/admin</text>
+        <rect class="n" x="20" y="180" width="130" height="48" rx="8"/><text class="t" x="85" y="201" text-anchor="middle">AI ผู้ช่วย</text><text class="s" x="85" y="218" text-anchor="middle">FastAPI · RAG</text>
+        <rect class="n" x="200" y="180" width="140" height="48" rx="8"/><text class="t" x="270" y="201" text-anchor="middle">Next.js</text><text class="s" x="270" y="218" text-anchor="middle">หน้าบ้าน (SSR)</text>
+        <rect class="n-acc" x="360" y="180" width="220" height="48" rx="8"/><text class="t" x="470" y="201" text-anchor="middle">Payload CMS</text><text class="s" x="470" y="218" text-anchor="middle">หลังบ้าน · workflow · สิทธิ์</text>
+        <rect class="n" x="600" y="180" width="160" height="48" rx="8"/><text class="t" x="680" y="201" text-anchor="middle">Worker (BullMQ)</text><text class="s" x="680" y="218" text-anchor="middle">แยกข้อความ · index</text>
+        <line class="e" x1="200" y1="204" x2="152" y2="204" marker-end="url(#ah1)"/><text class="l" x="175" y="197" text-anchor="middle">ถาม</text>
+        <!-- externals for worker -->
+        <rect class="n-ext" x="820" y="168" width="180" height="36" rx="8"/><text class="t" x="910" y="191" text-anchor="middle">gdcatalog (CKAN) · StatHub</text>
+        <rect class="n-ext" x="820" y="214" width="180" height="36" rx="8"/><text class="t" x="910" y="237" text-anchor="middle">Teams · LINE OA (ถ้ามี)</text>
+        <line class="e" x1="760" y1="188" x2="818" y2="186" marker-end="url(#ah1)"/><text class="l" x="789" y="180" text-anchor="middle">sync</text>
+        <line class="e" x1="760" y1="222" x2="818" y2="230" marker-end="url(#ah1)"/><text class="l" x="789" y="216" text-anchor="middle">แจ้งเตือน</text>
+        <!-- data row -->
+        <rect class="n" x="20" y="300" width="130" height="48" rx="8"/><text class="t" x="85" y="321" text-anchor="middle">LLM</text><text class="s" x="85" y="338" text-anchor="middle">ติดตั้งภายใน หรือ API</text>
+        <rect class="n" x="200" y="300" width="140" height="48" rx="8"/><text class="t" x="270" y="321" text-anchor="middle">OpenSearch</text><text class="s" x="270" y="338" text-anchor="middle">คำไทย + เวกเตอร์</text>
+        <rect class="n" x="360" y="300" width="105" height="48" rx="8"/><text class="t" x="412" y="321" text-anchor="middle">PostgreSQL</text><text class="s" x="412" y="338" text-anchor="middle">เนื้อหา · สิทธิ์</text>
+        <rect class="n" x="475" y="300" width="105" height="48" rx="8"/><text class="t" x="527" y="321" text-anchor="middle">SeaweedFS</text><text class="s" x="527" y="338" text-anchor="middle">ไฟล์แนบ (S3)</text>
+        <rect class="n" x="600" y="300" width="160" height="48" rx="8"/><text class="t" x="680" y="321" text-anchor="middle">Redis</text><text class="s" x="680" y="338" text-anchor="middle">คิวงาน · cache</text>
+        <line class="e" x1="70" y1="228" x2="70" y2="298" marker-end="url(#ah1)"/><text class="l" x="62" y="268" text-anchor="end">prompt</text>
+        <line class="e" x1="140" y1="228" x2="214" y2="298" marker-end="url(#ah1)"/><text class="l" x="196" y="266">ค้นบริบท</text>
+        <line class="e" x1="290" y1="250" x2="290" y2="298" marker-end="url(#ah1)"/><text class="l" x="298" y="282">ค้นหา</text>
+        <line class="e" x1="412" y1="228" x2="412" y2="298" marker-end="url(#ah1)"/><text class="l" x="420" y="282">อ่าน/เขียน</text>
+        <line class="e" x1="527" y1="250" x2="527" y2="298" marker-end="url(#ah1)"/><text class="l" x="535" y="282">ไฟล์</text>
+        <line class="e" x1="575" y1="250" x2="612" y2="298" marker-end="url(#ah1)"/><text class="l" x="600" y="266" text-anchor="end">เข้าคิว</text>
+        <line class="e" x1="700" y1="298" x2="700" y2="230" marker-end="url(#ah1)"/><text class="l" x="708" y="270">ดึงงาน</text>
+      </svg>
+    </div>
+    <figcaption>Payload บันทึกเนื้อหาลง PostgreSQL และไฟล์ลง SeaweedFS (S3) แล้วส่งงานเข้าคิว Redis; Worker ดึงงานไปแยกข้อความ ทำ index ใน OpenSearch ซิงก์ metadata ชุดข้อมูล และสร้างแจ้งเตือนในระบบ (ส่งต่อ Teams หรือ LINE OA ถ้ามี เพราะไม่มี mail server) ผู้ใช้ทุกคนเข้าสู่ระบบผ่าน Keycloak ด้วย username รหัสผ่าน และรหัส 2FA</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="stack">
+  <div class="eyebrow">Technology Stack</div>
+  <h2>Stack ที่แนะนำ</h2>
+  <div class="pick"><b>ข้อเสนอหลัก:</b> Next.js + Payload CMS 3 + PostgreSQL + OpenSearch ทั้งหมดเป็นโอเพนซอร์ส ติดตั้งภายใน (on-premise หรือ GDCC) ได้ ไม่มีค่าไลเซนส์รายปี และเขียนด้วย TypeScript ภาษาเดียวทั้งหน้าบ้านและหลังบ้าน</div>
+  <div class="tbl"><table>
+    <thead><tr><th>ชั้น</th><th>แนะนำ</th><th>เหตุผล</th><th>ทางเลือก</th></tr></thead>
+    <tbody>
+      <tr><td>หน้าบ้าน</td><td>Next.js (App Router) + React + TypeScript, Tailwind CSS + shadcn/ui</td><td>SSR ช่วยให้ค้นเร็วและ SEO ดี, คอมโพเนนต์พร้อมใช้, รองรับ WCAG และ responsive ได้ง่าย</td><td>Nuxt (Vue), SvelteKit</td></tr>
+      <tr><td>ธีมและฟอนต์</td><td>โทนสีจากแม่แบบ FolioOne (พื้นน้ำเงินเข้ม สีหลัก #1387C1) เป็น design token ของ Tailwind; ฟอนต์ Raleway / Poppins / Roboto คู่ Prompt / Sarabun สำหรับภาษาไทย</td><td>ใช้เฉพาะโทนสีและการเลือกฟอนต์เป็นแนวทาง ไม่คัดลอกโค้ดหรือภาพของแม่แบบ ภาพทั้งหมดสร้างใหม่</td><td>—</td></tr>
+      <tr><td>กราฟิก 3D</td><td>three.js ผ่าน React Three Fiber + drei, 3d-force-graph สำหรับแผนที่ความรู้</td><td>ใช้เฉพาะจุดที่ช่วยให้เห็นความสัมพันธ์ (หน้าแรก แผนที่ความรู้) โหลดเฉพาะหน้าที่ใช้ และมีมุมมองรายการแทนเสมอ</td><td>Cytoscape.js (2D)</td></tr>
+      <tr><td>MCP</td><td>km-gsic-mcp เป็นโปรเจกต์ Python แยก ใช้ MCP Python SDK รันด้วย uv ผ่าน stdio</td><td>ให้ Claude Desktop, Codex และแอปที่รองรับ MCP ค้นและอ่านความรู้ผ่าน KM API (<a href="#mcp-read-v1">แบบรุ่นแรก</a>)</td><td>—</td></tr>
+      <tr><td>CMS / หลังบ้าน</td><td>Payload CMS 3</td><td>ฝังใน Next.js ได้, มี draft/version/สิทธิ์ระดับฟิลด์ในตัว, ตัวแก้ไขแบบ block (Lexical), hook สำหรับ workflow</td><td>Directus, Strapi, Drupal 11</td></tr>
+      <tr><td>ฐานข้อมูล</td><td>PostgreSQL 18</td><td>มาตรฐานภาครัฐใช้กันแพร่หลาย, สำรองข้อมูลง่าย (pgBackRest)</td><td>—</td></tr>
+      <tr><td>ค้นหา</td><td>OpenSearch 3.x</td><td>มี Thai analyzer, ค้นแบบผสมคำ+เวกเตอร์ (k-NN) ในตัวเดียว, กรองสิทธิ์ระดับเอกสารได้</td><td>Meilisearch (เบากว่า เหมาะช่วงนำร่อง)</td></tr>
+      <tr><td>ไฟล์</td><td>SeaweedFS (S3-compatible, Apache-2.0)</td><td>เก็บ PDF วิดีโอ รูป แยกจากฐานข้อมูล, Payload ต่อผ่าน S3 adapter จึงเปลี่ยนที่เก็บภายหลังได้; ไม่ใช้ MinIO เพราะโอเพนซอร์สหยุดพัฒนาแล้ว</td><td>Garage, NAS เดิมของหน่วยงาน</td></tr>
+      <tr><td>คิวงาน</td><td>Redis + BullMQ</td><td>แยกงานหนักออกจากหน้าเว็บ, ตั้งเวลาเตือนรอบทบทวนได้</td><td>Jobs Queue ในตัวของ Payload (ช่วงแรก)</td></tr>
+      <tr><td>แยกข้อความจากไฟล์</td><td>Docling หรือ Apache Tika + Tesseract (ภาษาไทย)</td><td>ดึงข้อความจาก Word/PDF/สแกน มาค้นหาได้</td><td>—</td></tr>
+      <tr><td>ภาษาไทย / AI</td><td>PyThaiNLP, embedding <span class="mono">bge-m3</span>, Whisper ถอดเสียง, FastAPI</td><td>ตัดคำ เสนอแท็ก ถอดความวิดีโอ ค้นเชิงความหมาย ทำงานภายในได้ทั้งหมด</td><td>—</td></tr>
+      <tr><td>LLM</td><td>แยกตามชั้นข้อมูล: เนื้อหาเปิดเผย/ภายใน ใช้ API (เช่น Claude Sonnet 5.5) ภายใต้ข้อตกลงการใช้ข้อมูล; เนื้อหาจำกัด ใช้โมเดลไทยติดตั้งภายใน (เช่น Typhoon, OpenThaiGPT ผ่าน vLLM)</td><td>คุมไม่ให้ข้อมูลจำกัดออกนอกหน่วยงาน</td><td>ใช้โมเดลภายในอย่างเดียว</td></tr>
+      <tr><td>ยืนยันตัวตน</td><td>Keycloak (OIDC) บัญชีภายในระบบ + 2FA แบบ TOTP, ลิงก์เชิญออกโดยแอปเอง</td><td>Keycloak ดูแลรหัสผ่าน OTP การล็อก และ session; แอปเพิ่มแค่หน้าออกลิงก์ให้ admin คัดลอกไปส่งเอง เพราะไม่มี mail server, เชื่อม AD ภายหลังได้</td><td>ทำ login ทั้งหมดใน Payload (otplib) ถ้าไม่ต้องการรัน Keycloak</td></tr>
+      <tr><td>สถิติการใช้งาน</td><td>Matomo (ติดตั้งภายใน)</td><td>ข้อมูลพฤติกรรมไม่ออกนอกหน่วยงาน สอดคล้อง PDPA</td><td>Umami</td></tr>
+      <tr><td>Infra / DevOps</td><td>Docker Compose → Kubernetes, GitLab CI, Prometheus + Grafana + Loki</td><td>เริ่มเล็กบน VM 2–3 เครื่อง แล้วขยายได้</td><td>รันบน GDCC</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>เทียบสามแนวทาง</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>แนวทาง</th><th>ตัวอย่าง</th><th>เวลาเริ่มใช้</th><th>ได้</th><th>ข้อจำกัด</th></tr></thead>
+    <tbody>
+      <tr><td>Wiki สำเร็จรูป</td><td>BookStack, Outline, Wiki.js</td><td class="num">1–2 เดือน</td><td>เร็ว ถูก ใช้ง่าย</td><td>metadata, workflow อนุมัติ, รอบทบทวน และชั้นการเข้าถึงไม่ละเอียดพอ ต่อชุดข้อมูลภายนอกยาก</td></tr>
+      <tr><td>CMS เต็มรูปแบบ</td><td>Drupal 11</td><td class="num">3–5 เดือน</td><td>โมดูลครบ ภาครัฐใช้มาก</td><td>ต้องมีทีม PHP/Drupal, ปรับหน้าตาให้ทันสมัยยากกว่า</td></tr>
+      <tr><td><b>Headless (แนะนำ)</b></td><td>Next.js + Payload</td><td class="num">4–6 เดือน</td><td>ออกแบบ content model และ workflow ได้ตรงงาน, ต่อ AI และ CKAN ได้เต็มที่</td><td>ต้องมีนักพัฒนา TypeScript อย่างน้อย 2 คน</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">ถ้าต้องการผลเร็วก่อน ใช้ BookStack นำร่อง 2–3 เดือนเพื่อทดสอบแม่แบบและหมวดความรู้ แล้วย้ายเนื้อหาเข้าระบบหลักด้วยสคริปต์ (BookStack มี API ส่งออก)</p>
+</section>
+
+<!-- ============ 4b ============ -->
+<section id="devenv">
+  <div class="eyebrow">Development Environment</div>
+  <h2>พัฒนาและทดสอบด้วย Docker บน localhost</h2>
+  <p>พัฒนาและทดสอบทั้งหมดบนเครื่องตัวเองด้วย Docker Compose ก่อน แล้วใช้ image ชุดเดียวกันขึ้นเครื่องทดสอบและระบบจริง สิ่งที่ต่างกันระหว่างสภาพแวดล้อมมีแค่ไฟล์ <span class="mono">.env</span> และวิธีจัดการ secret</p>
+  <figure>
+    <div class="fig wide">
+      <svg viewBox="0 0 900 200" role="img" aria-label="image เดียวกันถูกเลื่อนจาก localhost ไป staging แล้วไป production โดยเปลี่ยนเฉพาะค่าใน .env และ secret">
+        <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="n-acc" x="20" y="30" width="240" height="130" rx="10"/>
+        <text class="t" x="140" y="56" text-anchor="middle">localhost (เครื่องนักพัฒนา)</text>
+        <text class="s" x="140" y="80" text-anchor="middle">Docker Desktop + WSL2</text>
+        <text class="s" x="140" y="100" text-anchor="middle">app รัน pnpm dev (hot reload)</text>
+        <text class="s" x="140" y="120" text-anchor="middle">บริการอื่นอยู่ใน compose</text>
+        <text class="s" x="140" y="140" text-anchor="middle">ข้อมูลตัวอย่าง · seed</text>
+        <rect class="n" x="330" y="30" width="240" height="130" rx="10"/>
+        <text class="t" x="450" y="56" text-anchor="middle">staging (เครื่องทดสอบ)</text>
+        <text class="s" x="450" y="80" text-anchor="middle">compose ชุดเดียวกัน + app image</text>
+        <text class="s" x="450" y="100" text-anchor="middle">สำเนาข้อมูลจริงที่ปิดบังแล้ว</text>
+        <text class="s" x="450" y="120" text-anchor="middle">ผู้ใช้นำร่องทดสอบ (UAT)</text>
+        <text class="s" x="450" y="140" text-anchor="middle">สแกนช่องโหว่</text>
+        <rect class="n" x="640" y="30" width="240" height="130" rx="10"/>
+        <text class="t" x="760" y="56" text-anchor="middle">production</text>
+        <text class="s" x="760" y="80" text-anchor="middle">GDCC หรือ data center สสช.</text>
+        <text class="s" x="760" y="100" text-anchor="middle">Kubernetes หรือ compose บน VM</text>
+        <text class="s" x="760" y="120" text-anchor="middle">secret จาก vault · TLS จริง</text>
+        <text class="s" x="760" y="140" text-anchor="middle">สำรองข้อมูล · monitoring</text>
+        <line class="e" x1="260" y1="95" x2="328" y2="95" marker-end="url(#ah4)"/>
+        <text class="l" x="294" y="88" text-anchor="middle">git push</text>
+        <text class="s" x="294" y="114" text-anchor="middle">CI build</text>
+        <line class="e" x1="570" y1="95" x2="638" y2="95" marker-end="url(#ah4)"/>
+        <text class="l" x="604" y="88" text-anchor="middle">tag v1.x</text>
+        <text class="s" x="604" y="114" text-anchor="middle">อนุมัติ</text>
+        <text class="s" x="450" y="188" text-anchor="middle">image เดียวกันตลอดเส้นทาง · ต่างกันแค่ .env และ secret</text>
+      </svg>
+    </div>
+    <figcaption>บน localhost รันแอปบนเครื่องโดยตรงเพื่อให้แก้โค้ดแล้วเห็นผลทันที ส่วนก่อน push ให้ลองรันแอปเป็น container (profile <span class="mono">app</span>) เพื่อทดสอบแบบเดียวกับระบบจริง</figcaption>
+  </figure>
+
+  <h3>บริการใน docker-compose สำหรับ localhost</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>บริการ</th><th>Image</th><th>Port บน localhost</th><th>ใช้ทำอะไร</th></tr></thead>
+    <tbody>
+      <tr><td>app (Next.js + Payload)</td><td>build จาก Dockerfile ของโปรเจกต์</td><td class="num">3100</td><td>รันบนเครื่องด้วย <span class="mono">pnpm dev</span> ตอนพัฒนา หรือเป็น container ตอนทดสอบ</td></tr>
+      <tr><td>worker</td><td>image เดียวกับ app คนละคำสั่ง</td><td class="num">—</td><td>งานเบื้องหลัง index แจ้งเตือน</td></tr>
+      <tr><td>postgres</td><td class="mono">postgres:18.7</td><td class="num">5432</td><td>ฐานข้อมูลหลัก</td></tr>
+      <tr><td>opensearch</td><td class="mono">opensearchproject/opensearch:3.10.1</td><td class="num">9200</td><td>ค้นหาคำไทยและเวกเตอร์</td></tr>
+      <tr><td>opensearch-dashboards</td><td class="mono">opensearchproject/opensearch-dashboards:3.10.0</td><td class="num">5601</td><td>ดูและทดสอบ index</td></tr>
+      <tr><td>redis</td><td class="mono">redis:8.10.3-alpine</td><td class="num">6379</td><td>คิวงาน</td></tr>
+      <tr><td>seaweedfs</td><td class="mono">chrislusf/seaweedfs:4.55</td><td class="num">8333 · 9333</td><td>เก็บไฟล์แบบ S3 (8333 คือ S3 API, 9333 คือหน้าสถานะ)</td></tr>
+      <tr><td>keycloak</td><td class="mono">quay.io/keycloak/keycloak:26.8.2</td><td class="num">8080</td><td>SSO จำลอง มีบทบาทครบ 5 ระดับ (ยังไม่มีผู้ใช้ทดสอบ)</td></tr>
+      <tr><td>ai (ระยะ 3)</td><td>FastAPI บน <span class="mono">python:3.13-slim</span> + <span class="mono">ollama/ollama:0.40.16</span> ถ้าต้องการ LLM ภายใน</td><td class="num">8000 · 11434</td><td>ทดสอบ RAG บนเครื่อง</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="versions">เวอร์ชันที่ตรวจแล้ว (2 ธ.ค. 2569)</h3>
+  <p>ตรวจจาก Docker Hub, quay.io, npm, PyPI และ endoflife.date หลักการเลือก: ใช้รุ่นเสถียรที่ยังได้รับการสนับสนุน และออกมาแล้วอย่างน้อยราว 2 สัปดาห์ ล็อกเลขเวอร์ชันเต็มทุกตัว ไม่ใช้ <span class="mono">latest</span></p>
+  <div class="tbl"><table>
+    <thead><tr><th>ส่วน</th><th>ใช้รุ่น</th><th>รุ่นล่าสุดที่มี</th><th>หมายเหตุ</th></tr></thead>
+    <tbody>
+      <tr><td>Node.js (image ของ app)</td><td class="mono">node:26.14-bookworm-slim</td><td class="mono">26.14.0</td><td>26 เป็น Active LTS (สนับสนุนถึง เม.ย. 2572) Payload 3.94 ต้องการ ≥ 26.13.1 ถ้าต้องการรุ่นที่ใช้กันมานานกว่าใช้ 24.23 ได้ (ถึง เม.ย. 2571)</td></tr>
+      <tr><td>PostgreSQL</td><td class="mono">18.7</td><td class="mono">19.0</td><td>19.0 เพิ่งออก 16 พ.ย. 2569 รอ 19.1 และการยืนยันว่า Payload รองรับก่อน; 18 สนับสนุนถึง พ.ย. 2573; ตั้งแต่ 18 ต้อง mount volume ที่ <span class="mono">/var/lib/postgresql</span></td></tr>
+      <tr><td>OpenSearch + Dashboards</td><td class="mono">3.10.1 / 3.10.0</td><td class="mono">3.10.1</td><td>ขึ้นสาย 3 ตั้งแต่แรก ไม่ต้องย้ายรุ่นใหญ่ภายหลัง; client <span class="mono">@opensearch-project/opensearch</span> 3.10.0</td></tr>
+      <tr><td>Redis</td><td class="mono">8.10.3</td><td class="mono">8.12.0</td><td>8.12 เพิ่งออก 22 พ.ย. 2569 ขยับขึ้นรอบอัปเดตถัดไป; ทางเลือกสัญญาอนุญาต BSD คือ Valkey 9.2</td></tr>
+      <tr><td>ที่เก็บไฟล์ (S3)</td><td class="mono">SeaweedFS 4.55</td><td class="mono">4.56</td><td><b>เปลี่ยนจาก MinIO</b> เพราะ repository โอเพนซอร์สของ MinIO ถูก archive และ image ถูกถอดจาก Docker Hub แล้ว; ทางเลือก: Garage 2.6.0</td></tr>
+      <tr><td>Keycloak</td><td class="mono">26.8.2</td><td class="mono">26.8.2</td><td>Keycloak สนับสนุนเฉพาะรุ่นย่อยล่าสุด (26.7 หมดอายุแล้ว) ต้องอัปเดตตามทุกรุ่น</td></tr>
+      <tr><td>Nginx</td><td class="mono">1.30.8</td><td class="mono">1.31.10</td><td>เลขคู่คือสาย stable; 1.31 เป็นสาย mainline</td></tr>
+      <tr><td>Next.js · React</td><td class="mono">16.4.6 · 19.2.9</td><td class="mono">16.4.6 · 19.3.1</td><td>React ใช้รุ่นที่แม่แบบ Payload 3.94.2 กำหนด; Payload 3.94 รองรับ Next.js ≥ 16.4.5 และต่ำกว่า 17</td></tr>
+      <tr><td>Payload CMS</td><td class="mono">3.94.2</td><td class="mono">3.94.2</td><td>แพ็กเกจ <span class="mono">@payloadcms/*</span> ทุกตัวต้องเลขเดียวกัน</td></tr>
+      <tr><td>TypeScript</td><td class="mono">5.7.3</td><td class="mono">7.0.2</td><td>7 เป็นตัวคอมไพล์ใหม่ที่เขียนด้วย Go ยังไม่ยืนยันว่า Next.js และ Payload ใช้ได้ครบ ทดลองภายหลัง</td></tr>
+      <tr><td>Tailwind CSS</td><td class="mono">4.3.5</td><td class="mono">4.3.5</td><td></td></tr>
+      <tr><td>three.js · R3F · drei</td><td class="mono">0.187.0 · 9.8.2 · 10.7.9</td><td>ตรงกัน</td><td>R3F 9 คู่กับ React 19; แผนที่ความรู้ใช้ <span class="mono">3d-force-graph</span> 1.80.3</td></tr>
+      <tr><td>BullMQ · Zod</td><td class="mono">6.7.10 · 4.6.7</td><td>ตรงกัน</td><td></td></tr>
+      <tr><td>Python (AI service)</td><td class="mono">3.13</td><td class="mono">3.15.2</td><td>เลือกรุ่นที่ไลบรารี AI รองรับกว้างที่สุด สนับสนุนถึง ต.ค. 2572</td></tr>
+      <tr><td>km-gsic-mcp</td><td class="mono">Python 3.13 · mcp 2.3.0 · keyring 25.7.0</td><td>ตรงกัน</td><td>โปรเจกต์แยก รันด้วย uv ใช้ Python รุ่นเดียวกับ AI service ล็อกแพ็กเกจด้วย <span class="mono">uv.lock</span></td></tr>
+      <tr><td>FastAPI · PyThaiNLP · Docling</td><td class="mono">0.165.0 · 5.4.0 · 2.155.x</td><td>ตรงกัน</td><td>Docling ออกรุ่นถี่มาก ล็อกด้วย <span class="mono">uv.lock</span></td></tr>
+      <tr><td>faster-whisper · FlagEmbedding (bge-m3) · vLLM</td><td class="mono">1.2.1 · 1.4.2 · 0.34.0</td><td>ตรงกัน</td><td>vLLM ใช้เมื่อมีเครื่อง GPU เท่านั้น</td></tr>
+      <tr><td>เฝ้าระวังระบบ</td><td class="mono">Grafana 13.3.1 · Prometheus 3.16.0 · Loki 3.7.10</td><td class="mono">13.3.2 · 3.16.0 · 3.7.11</td><td></td></tr>
+      <tr><td>อื่น ๆ</td><td class="mono">Matomo 5.14.3 · ClamAV 1.5.4 · Tika 4.1.0</td><td class="mono">6.0.0 · 1.5.5 · 4.2.0</td><td>Matomo 6 เพิ่งออก 30 พ.ย. 2569 รอก่อน</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><b>ล็อกเวอร์ชัน:</b> image ใช้ tag เต็มใน compose, แพ็กเกจ npm ล็อกด้วย <span class="mono">pnpm-lock.yaml</span>, แพ็กเกจ Python ล็อกด้วย <span class="mono">uv.lock</span></li>
+    <li><b>รอบอัปเดต:</b> ตรวจเดือนละครั้งด้วย Renovate บน GitLab ทดสอบบน localhost และ staging ก่อนขึ้นระบบจริง แพตช์ความปลอดภัยของ Keycloak, PostgreSQL และ Nginx อัปเดตภายใน 7 วัน</li>
+    <li><b>รุ่นใหญ่:</b> PostgreSQL ขึ้นรุ่นใหญ่ปีละครั้งหลังรุ่น .1 ออก, Node.js ย้ายตามสาย LTS ทุก 2 ปี</li>
+  </ul>
+
+  <pre class="code"><span class="c"># GSIC Knowledge Hub — สภาพแวดล้อมพัฒนาบน localhost</span>
+<span class="c"># เวอร์ชันตรวจเมื่อ 2 ธ.ค. 2569 (ดูตาราง &quot;เวอร์ชันที่ตรวจแล้ว&quot; ในพิมพ์เขียว)</span>
+<span class="c"># ทุก port ผูกกับ 127.0.0.1 เท่านั้น เครื่องอื่นในเครือข่ายเข้าไม่ได้</span>
+<span class="c">#</span>
+<span class="c">#   docker compose up -d                  บริการหลัก</span>
+<span class="c">#   docker compose --profile tools up -d  เพิ่ม OpenSearch Dashboards</span>
+
+name: km-gsic
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: km
+      POSTGRES_USER: km
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ตั้งค่า POSTGRES_PASSWORD ใน .env}
+    ports: [&quot;127.0.0.1:5432:5432&quot;]
+    volumes:
+      - pgdata:/var/lib/postgresql<span class="c">            # ตั้งแต่ 18 ข้อมูลอยู่ใต้ /var/lib/postgresql/18/docker</span>
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U km -d km&quot;]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: &quot;true&quot;<span class="c">          # เฉพาะ localhost; staging/production ต้องเปิด</span>
+      DISABLE_INSTALL_DEMO_CONFIG: &quot;true&quot;
+      OPENSEARCH_JAVA_OPTS: &quot;-Xms1g -Xmx1g&quot;
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    ports: [&quot;127.0.0.1:9200:9200&quot;]
+    volumes: [osdata:/usr/share/opensearch/data]
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;curl -fs http://localhost:9200/_cluster/health || exit 1&quot;]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:3.10.0
+    profiles: [&quot;tools&quot;]
+    environment:
+      OPENSEARCH_HOSTS: &#x27;[&quot;http://opensearch:9200&quot;]&#x27;
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: &quot;true&quot;
+    ports: [&quot;127.0.0.1:5601:5601&quot;]
+    depends_on:
+      opensearch: { condition: service_healthy }
+
+  redis:
+    image: redis:8.10.3-alpine
+    command: [&quot;redis-server&quot;, &quot;--appendonly&quot;, &quot;yes&quot;, &quot;--requirepass&quot;, &quot;${REDIS_PASSWORD:?ตั้งค่า REDIS_PASSWORD ใน .env}&quot;]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports: [&quot;127.0.0.1:6379:6379&quot;]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  seaweedfs:<span class="c">                                   # ที่เก็บไฟล์แบบ S3 (แทน MinIO ที่หยุดพัฒนาแล้ว)</span>
+    image: chrislusf/seaweedfs:4.55
+    command: &quot;server -dir=/data -ip=seaweedfs -ip.bind=0.0.0.0 -filer -s3 -s3.port=8333 -master.volumeSizeLimitMB=1024&quot;
+    ports:
+      - &quot;127.0.0.1:8333:8333&quot;<span class="c">                 # S3 API</span>
+      - &quot;127.0.0.1:9333:9333&quot;<span class="c">                 # หน้าสถานะ master</span>
+    volumes: [s3data:/data]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: [&quot;start-dev&quot;, &quot;--import-realm&quot;]
+    mem_limit: 1536m<span class="c">                           # ไม่จำกัด JVM จะกินหน่วยความจำเกือบ 3 GB</span>
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER:?ตั้งค่า KC_ADMIN_USER ใน .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?ตั้งค่า KC_ADMIN_PASSWORD ใน .env}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: km
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_HEALTH_ENABLED: &quot;true&quot;
+    ports: [&quot;127.0.0.1:8080:8080&quot;]
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro<span class="c">   # realm &quot;km&quot; ตั้งค่า 2FA นโยบายรหัสผ่าน และการล็อกบัญชี</span>
+    depends_on:
+      postgres: { condition: service_healthy }
+
+<span class="c">  # app และ worker (Next.js + Payload) เพิ่มเมื่อมีโค้ดแล้ว ใช้ profile &quot;app&quot;</span>
+
+volumes:
+  pgdata: {}
+  osdata: {}
+  redisdata: {}
+  s3data: {}</pre>
+  <h3>ผลทดสอบบน localhost (2 ธ.ค. 2569)</h3>
+  <p>ไฟล์ <span class="mono">docker-compose.yml</span>, realm ของ Keycloak และสคริปต์ทดสอบอยู่ในโปรเจกต์แล้ว รันทดสอบซ้ำได้ด้วย <span class="mono">python scripts/smoke_test.py</span></p>
+  <div class="tbl"><table>
+    <thead><tr><th>รายการทดสอบ</th><th>ผล</th><th>รายละเอียด</th></tr></thead>
+    <tbody>
+      <tr><td>PostgreSQL</td><td>ผ่าน</td><td>18.7, สร้างฐานข้อมูล km และ keycloak แยกกัน</td></tr>
+      <tr><td>OpenSearch และ k-NN</td><td>ผ่าน</td><td>3.10.1, มี plugin k-NN</td></tr>
+      <tr><td>ตัดคำไทย</td><td>ผ่าน</td><td>“นำเข้าชุดข้อมูลจังหวัดสู่บัญชีข้อมูลภาครัฐ” → นำ | เข้า | ชุด | ข้อมูล | จังหวัด | สู่ | บัญชี | ข้อมูล | ภาค | รัฐ</td></tr>
+      <tr><td>index ค้นคำไทย + เวกเตอร์</td><td>ผ่าน</td><td>ค้นคำ “ชุดข้อมูล” เจอ และค้นด้วยเวกเตอร์ (HNSW, cosine) เจอในดัชนีเดียวกัน</td></tr>
+      <tr><td>OpenSearch Dashboards</td><td>ผ่าน</td><td>3.10.0 สถานะ green (profile tools)</td></tr>
+      <tr><td>Redis</td><td>ผ่าน</td><td>8.10.3, ไม่มีรหัสผ่านถูกปฏิเสธ (NOAUTH)</td></tr>
+      <tr><td>SeaweedFS S3</td><td>ผ่าน</td><td>สร้าง bucket, อัปโหลดไฟล์เนื้อหาภาษาไทย, อ่านกลับตรงกัน, ลบ (ยังไม่ได้ทดสอบชื่อไฟล์ภาษาไทย)</td></tr>
+      <tr><td>Keycloak realm km</td><td>ผ่าน</td><td>26.8.2, บังคับ 2FA, ปิดสมัครเอง, ปิดลืมรหัสผ่านเอง, ล็อกหลังผิด 5 ครั้ง, รหัสผ่าน 12 ตัว, ภาษาเริ่มต้นไทย, มี client km-app และ km-admin-api</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><b>ตัดคำไทยละเอียดกว่าคำประสม:</b> analyzer มาตรฐานแยก “นำเข้า” เป็น นำ | เข้า และ “ภาครัฐ” เป็น ภาค | รัฐ ค้นคำประสมยังเจอเพราะค้นแบบวลีได้ แต่ควรเพิ่มพจนานุกรมคำเฉพาะงาน (บัญชีข้อมูล, ภาครัฐ, ธรรมาภิบาลข้อมูล) และคำพ้องจากหลังบ้านเข้า analyzer ในระยะ 1</li>
+    <li><b>หน่วยความจำ:</b> OpenSearch ใช้ราว 1.6 GB, Keycloak ราว 0.7 GB หลังจำกัดไว้ 1.5 GB (ถ้าไม่จำกัดจะกินเกือบ 3 GB), บริการอื่นรวมไม่ถึง 0.5 GB; ทั้งชุดใช้ราว 3 GB</li>
+    <li><b>บนเครื่องนี้ไม่ต้องตั้ง vm.max_map_count:</b> OpenSearch แบบ single-node เริ่มได้ปกติ ถ้า container หยุดตอนเริ่มบนเครื่องอื่นให้ตั้งค่านี้ใน WSL; บนเครื่อง staging และ production ต้องตั้งเสมอ</li>
+    <li><b>เฉพาะ localhost:</b> S3 ของ SeaweedFS ยังไม่ตั้งกุญแจ (ใครก็เขียนได้แต่ผูกกับ 127.0.0.1), OpenSearch ปิด security plugin, Keycloak รันแบบ start-dev ทั้งสามข้อต้องเปลี่ยนก่อนขึ้นระบบจริง (<a href="#deploy">ดูขั้นตอนย้ายขึ้นระบบจริง</a>)</li>
+  </ul>
+
+  <h3>ข้อควรรู้สำหรับ Windows</h3>
+  <ul class="plain">
+    <li>ใช้ Docker Desktop แบบ WSL2 และเก็บโค้ดไว้ในไฟล์ระบบของ WSL (เช่น <span class="mono">~/projects/km</span>) จะเร็วกว่าเก็บใน <span class="mono">C:\</span> มาก โดยเฉพาะ hot reload</li>
+    <li>ถ้า OpenSearch หยุดทำงานตอนเริ่ม ให้ตั้ง <span class="mono">vm.max_map_count=262144</span> ใน WSL (เครื่องที่ทดสอบรันได้โดยไม่ต้องตั้ง)</li>
+    <li>ให้หน่วยความจำ WSL อย่างน้อย 8 GB ผ่านไฟล์ <span class="mono">.wslconfig</span> (OpenSearch กับ Keycloak ใช้หน่วยความจำมากที่สุด)</li>
+    <li>รหัสผ่านใน <span class="mono">.env</span> ของ localhost เป็นค่าทดสอบเท่านั้น เก็บตัวอย่างใน <span class="mono">.env.example</span> และใส่ <span class="mono">.env</span> ใน <span class="mono">.gitignore</span></li>
+    <li>ปิด security plugin ของ OpenSearch ได้เฉพาะ localhost เท่านั้น บน staging และ production ต้องเปิดเสมอ</li>
+  </ul>
+</section>
+
+<!-- ============ 4c ============ -->
+<section id="deploy">
+  <div class="eyebrow">Go-live</div>
+  <h2>ขั้นตอนย้ายขึ้นระบบจริง</h2>
+  <p>เมื่อพัฒนาบน localhost เสร็จ ย้ายขึ้น staging ก่อนแล้วจึงขึ้น production ด้วย image ชุดเดียวกัน รายละเอียดทุกขั้น ตัวอย่าง config รายการตรวจ และแผนย้อนกลับ อยู่ในไฟล์ <span class="mono">docs/deploy-production.md</span> ของโปรเจกต์ ตัวอย่าง config ในไฟล์นั้นยังไม่ได้ทดสอบบนเครื่องจริง ต้องทดสอบบน staging ก่อน</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ช่วง</th><th>ขั้น</th><th>งานหลัก</th><th>ผลที่ต้องได้</th></tr></thead>
+    <tbody>
+      <tr><td class="num">T-8 ถึง T-6 สัปดาห์</td><td>1. เอกสารและอนุมัติ</td><td>หนังสืออนุมัติเปิดใช้, ประสาน ศท. เรื่องเครื่อง โดเมน TLS firewall, ประกาศความเป็นส่วนตัวและ RoPA ร่วมกับ กวจ.ศย., เลือก admin อย่างน้อย 2 คน</td><td>อนุมัติและใบขอใช้ทรัพยากร</td></tr>
+      <tr><td class="num">T-6 ถึง T-4 สัปดาห์</td><td>2. เครื่องและเครือข่าย</td><td>VM แอป (4 vCPU, 8 GB), VM ข้อมูล (8 vCPU, 16 GB), VM ดูแลระบบ (2 vCPU, 4 GB) และ staging; ติดตั้ง OS + Docker, ปิด SSH ด้วยรหัสผ่าน, ตั้ง <span class="mono">vm.max_map_count</span> บน VM ข้อมูล</td><td>เครื่องพร้อม เปิดเฉพาะพอร์ต 443</td></tr>
+      <tr><td class="num">T-6 ถึง T-4 สัปดาห์</td><td>3. ปรับค่าเป็นระบบจริง</td><td>เปิด security + TLS ของ OpenSearch, ตั้งกุญแจ S3, Keycloak โหมด <span class="mono">start</span> หลัง Nginx, แยกผู้ใช้ฐานข้อมูล, secret ไม่อยู่ใน Git, จำกัดทรัพยากรและ log</td><td><span class="mono">docker-compose.prod.yml</span> และ config ของ Nginx</td></tr>
+      <tr><td class="num">T-6 ถึง T-4 สัปดาห์</td><td>4. CI/CD</td><td>lint/test → build → สแกน Trivy และ gitleaks → registry → staging อัตโนมัติ → production กดอนุมัติ ใช้ tag เวอร์ชันเท่านั้น</td><td>pipeline ส่งขึ้น staging ได้</td></tr>
+      <tr><td class="num">T-4 ถึง T-2 สัปดาห์</td><td>5. ซ้อมบน staging</td><td>UAT กับ กจร. และ กมส., ทดสอบเจาะระบบ, ทดสอบโหลด 100 ผู้ใช้ (p95 ≤ 1 วินาที), ซ้อมกู้คืน (≤ 4 ชม.), ซ้อมย้อนกลับ</td><td>ปิดประเด็นร้ายแรงทั้งหมด</td></tr>
+      <tr><td class="num">T-2 ถึง T-1 สัปดาห์</td><td>6. ข้อมูลและผู้ใช้</td><td>seed กลุ่มงาน หมวด แม่แบบ, ย้ายข้อมูลที่ตรวจแล้วด้วย pg_dump และ rclone, สร้างดัชนีค้นหาใหม่บน production (ไม่ย้ายดัชนี), เตรียมรายชื่อผู้ใช้รายกลุ่ม</td><td>จำนวนข้อมูลและผลค้นหาตรงกับ staging</td></tr>
+      <tr><td class="num">T-1 สัปดาห์</td><td>7. รายการตรวจก่อนเปิดใช้</td><td>DNS, TLS, firewall, ไม่มี secret ใน Git, ลบ admin ชั่วคราวของ Keycloak, สำรองและกู้คืนผ่าน, ตั้งการเตือน, หยุดรับการเปลี่ยนโค้ด</td><td>ผ่านทุกข้อ</td></tr>
+      <tr><td class="num">D-day</td><td>8. เปิดใช้</td><td>ปิดปรับปรุง → สำรอง → deploy → migration → สร้างดัชนี → smoke test → ตัดสินใจ 11:30 → เปิดให้กลุ่มนำร่อง → ทยอยออกลิงก์ activate</td><td>เปิดใช้ได้ภายในครึ่งวัน</td></tr>
+      <tr><td class="num">D+1 ถึง D+14</td><td>9. ดูแลใกล้ชิด</td><td>เฝ้า log และ metrics ทุกวัน, ปัญหาร้ายแรงแก้ภายใน 1 วันทำการ, ประชุมสั้นกับทีม KM ทุกวัน</td><td>ระบบนิ่ง ส่งต่อเป็นงานประจำ</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><b>ย้อนกลับเมื่อ:</b> login ไม่ได้เกิน 30 นาที, ข้อมูลผิดหรือหาย, หรือเห็นเนื้อหาที่ไม่มีสิทธิ์ ย้อนด้วย image เวอร์ชันก่อนหน้า และกู้ฐานข้อมูลจากข้อมูลสำรองของเช้าวันนั้นถ้า migration เปลี่ยนโครงสร้าง</li>
+    <li><b>ฝังความรู้ในเว็บภายนอก:</b> ถ้าระบบอยู่ในเครือข่ายภายใน ต้องขอ ศท. เปิดออกภายนอกเฉพาะ <span class="mono">/embed/*</span>, <span class="mono">/k/*</span> และ <span class="mono">/api/oembed</span></li>
+    <li><b>เป้าหมายการกู้คืน:</b> ข้อมูลหายไม่เกิน 24 ชั่วโมง กู้ระบบได้ภายใน 4 ชั่วโมง ทดสอบกู้คืนจริงทุกไตรมาส</li>
+  </ul>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="frontend">
+  <div class="eyebrow">Front Office</div>
+  <h2>ระบบหน้าบ้าน</h2>
+  <p>หน้าบ้านคือสิ่งที่บุคลากรทุกคนเห็น ออกแบบรอบงานสามอย่าง คือ หา อ่าน และถาม</p>
+  <div class="grid">
+    <div class="cell"><h4>หน้าแรก</h4><ul><li>ช่องค้นหาเด่นกลางหน้า</li><li>ความรู้ใหม่และที่เพิ่งปรับปรุง</li><li>แนะนำตามบทบาทและกลุ่มงาน</li><li>เวที CoP ครั้งถัดไป</li></ul></div>
+    <div class="cell"><h4>ค้นหา</h4><ul><li>กล่องเดียวค้นได้ทุกประเภท รวมเนื้อหาในไฟล์แนบ</li><li>Facet: ประเภท หมวด กลุ่มงาน ปี ระดับ</li><li>ไฮไลต์คำไทย, คำพ้อง, “คุณหมายถึง”</li></ul></div>
+    <div class="cell"><h4>หน้าความรู้</h4><ul><li>สรุป 3 บรรทัดบนสุด</li><li>เจ้าของ วันทบทวน เวอร์ชัน</li><li>ชุดข้อมูล ระบบ โครงการที่เกี่ยวข้อง</li><li>ปุ่ม “มีประโยชน์” และ “ฉันนำไปใช้แล้ว”</li></ul></div>
+    <div class="cell"><h4>แผนที่ความรู้</h4><p>กราฟแสดงหมวด → ความรู้ → ผู้เชี่ยวชาญ → ชุดข้อมูล เห็นทันทีว่าหมวดไหนยังบาง</p></div>
+    <div class="cell"><h4>ทำเนียบผู้เชี่ยวชาญ</h4><p>ใครรู้อะไร ดึงจากผลงานในระบบ (เขียน ตรวจ ตอบคำถาม) ไม่ต้องกรอกเอง กดถามได้ทันที</p></div>
+    <div class="cell"><h4>ถาม-ตอบ</h4><p>ถามแล้วส่งถึงเจ้าของหมวด คำตอบที่ได้คะแนนดียกระดับเป็น FAQ หรือความรู้ได้ในคลิกเดียว</p></div>
+    <div class="cell"><h4>ชุมชนนักปฏิบัติ (CoP)</h4><p>พื้นที่กลุ่ม กระทู้ ปฏิทินเวที และบันทึกเวทีตามแม่แบบ</p></div>
+    <div class="cell"><h4>เส้นทางการเรียนรู้</h4><p>ชุดความรู้เรียงลำดับ เช่น “30 วันแรกของเจ้าหน้าที่ใหม่” พร้อมแบบทดสอบท้ายบท</p></div>
+    <div class="cell"><h4>คลังแม่แบบ · อภิธานศัพท์</h4><p>แบบฟอร์ม TOR หนังสือราชการ คำศัพท์สถิติและมาตรฐานข้อมูล</p></div>
+    <div class="cell"><h4>AI ผู้ช่วย</h4><p>ถามเป็นภาษาธรรมชาติ ตอบจากคลังเท่านั้น พร้อมลิงก์แหล่งที่มา</p></div>
+    <div class="cell"><h4>พื้นที่ของฉัน</h4><p>กระดิ่งแจ้งเตือน ความรู้ที่ติดตาม ร่างของฉัน งานรอตรวจ คะแนนผู้มีส่วนร่วม</p></div>
+  </div>
+  <p class="muted">ข้อกำหนดร่วม: รองรับมือถือ, ระดับการเข้าถึง WCAG 2.1 AA ตามมาตรฐานเว็บไซต์ภาครัฐ, ค่าความเร็วโหลดหน้า (LCP) ต่ำกว่า 2.5 วินาที</p>
+  <p>ดู mockup ทุกหน้าจอ (desktop, มือถือ, บัญชีผู้ใช้, หลังบ้าน) ได้ที่ <a href="https://claude.ai/artifact/3XSSkejCdZvZPbRYFy74tk">GSIC Knowledge Hub Mockups</a></p>
+
+  <h3>ธีมและโทนสี</h3>
+  <ul class="plain">
+    <li>ธีมหลักเป็นโทนมืดตามแม่แบบ FolioOne: พื้นหลัง <span class="mono">#101A20</span>, พื้นการ์ด <span class="mono">#141F26</span>, สีหลัก <span class="mono">#1387C1</span>, ข้อความ <span class="mono">#E7F2F7</span></li>
+    <li>ปุ่มใช้ <span class="mono">#0E6A99</span> และลิงก์ใช้ <span class="mono">#4DB3E6</span> แทนสีหลักตรง ๆ เพราะสีหลักกับตัวอักษรขาวมีคอนทราสต์ไม่ถึง 4.5:1 ตาม WCAG</li>
+    <li>ภาพประกอบทั้งหมดสร้างใหม่ (GPT) ตามกรอบที่ระบุไว้ใน mockup รายการ prompt อยู่ที่ <span class="mono">docs/image-prompts.md</span></li>
+  </ul>
+
+  <h3 id="theme-mode">โหมดสว่างและโหมดมืด</h3>
+  <p>หน้าบ้านทุกหน้ามีปุ่มเลือกโหมด 3 แบบบนแถบหัว: <b>ตามระบบ</b> (ค่าเริ่มต้น ใช้ค่าของ Windows / มือถือ), <b>สว่าง</b> และ <b>มืด</b> ตัวอย่างเทียบสองโหมดอยู่ใน mockup หัวข้อ “โหมดสว่างและโหมดมืด”</p>
+  <div class="tbl"><table>
+    <thead><tr><th>บทบาทสี</th><th>โหมดสว่าง</th><th>โหมดมืด</th></tr></thead>
+    <tbody>
+      <tr><td>พื้นหลังหน้า</td><td class="mono">#F4F7F9</td><td class="mono">#101A20</td></tr>
+      <tr><td>พื้นการ์ด / แถบหัว</td><td class="mono">#FFFFFF</td><td class="mono">#141F26 / #0C1419</td></tr>
+      <tr><td>ข้อความหลัก / หัวข้อ</td><td class="mono">#10202A / #0B1A22</td><td class="mono">#E7F2F7 / #FFFFFF</td></tr>
+      <tr><td>ข้อความรอง</td><td class="mono">#4F646E</td><td class="mono">#9FB3BD</td></tr>
+      <tr><td>ลิงก์</td><td class="mono">#0E6A99</td><td class="mono">#4DB3E6</td></tr>
+      <tr><td>ปุ่มหลัก (ตัวอักษรขาว)</td><td colspan="2" class="mono">#0E6A99 ทั้งสองโหมด</td></tr>
+      <tr><td>เส้นขอบ</td><td class="mono">#D3DDE2</td><td class="mono">#22333D</td></tr>
+      <tr><td>ป้ายประเภท</td><td class="mono">พื้น #DDEEF7 · ตัวอักษร #0B5A82</td><td class="mono">พื้น #14303D · ตัวอักษร #8ED0F1</td></tr>
+      <tr><td>ป้ายเตือน</td><td class="mono">พื้น #FBF0DA · ตัวอักษร #8A5A0B</td><td class="mono">พื้น #2B2414 · ตัวอักษร #F0C477</td></tr>
+      <tr><td>ป้ายผ่าน / ใช้บ่อย</td><td class="mono">พื้น #E1F4EA · ตัวอักษร #1D6B45</td><td class="mono">พื้น #173628 · ตัวอักษร #7FDCAE</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><b>จำค่าที่เลือก:</b> ก่อน login จำในเบราว์เซอร์ หลัง login เก็บในโปรไฟล์ผู้ใช้ จึงได้โหมดเดิมทุกเครื่อง</li>
+    <li><b>ไม่กะพริบตอนโหลด:</b> สคริปต์สั้น ๆ ใน <span class="mono">&lt;head&gt;</span> ตั้งค่า <span class="mono">data-theme</span> ก่อนหน้าแสดงผล (ใช้ next-themes) Tailwind ใช้ dark mode แบบอ่านจาก attribute</li>
+    <li><b>สีมาจากตัวแปรชุดเดียว:</b> ทุกคอมโพเนนต์ใช้ CSS variable ตามตารางนี้ ไม่เขียนรหัสสีตรงในคอมโพเนนต์ ทุกคู่สีตัวอักษรกับพื้นผ่านคอนทราสต์ 4.5:1 ทั้งสองโหมด</li>
+    <li><b>บล็อกโค้ด:</b> Shiki แสดงสองธีมพร้อมกัน (สว่าง / มืด) แล้วสลับตามโหมดด้วย CSS ไม่ต้องโหลดใหม่</li>
+    <li><b>ฉาก three.js และแผนที่ความรู้:</b> อ่านสีจาก CSS variable และเปลี่ยนสีพื้นและเส้นทันทีเมื่อสลับโหมด</li>
+    <li><b>ภาพประกอบ:</b> ภาพพื้นหลังโปร่งใสใช้ได้ทั้งสองโหมด ภาพปกพื้นน้ำเงินเข้มใช้ได้ทั้งสองโหมดเพราะอยู่ในกรอบการ์ด</li>
+    <li><b>กรอบที่ฝังในเว็บอื่น:</b> ใช้ตัวเลือกธีมของโค้ดฝัง (ตามเว็บปลายทาง / สว่าง / มืด) ไม่ขึ้นกับโหมดของผู้ใช้</li>
+    <li><b>หน้า login ของ Keycloak:</b> ปรับธีมให้ตามโหมดของระบบปฏิบัติการได้อย่างเดียว เพราะยังไม่รู้ว่าผู้ใช้คือใครจนกว่าจะ login</li>
+    <li><b>หลังบ้าน:</b> Payload มีโหมดสว่าง / มืดในตัว ใช้ค่าที่ผู้ใช้เลือกชุดเดียวกัน</li>
+    <li><b>มือถือ:</b> ปุ่มเลือกโหมดอยู่ในแท็บ “โปรไฟล์” ของแถบล่าง</li>
+  </ul>
+
+  <h3>Responsive</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>ความกว้าง</th><th>อุปกรณ์</th><th>การจัดหน้า</th></tr></thead>
+    <tbody>
+      <tr><td class="num">&lt; 640 px</td><td>มือถือ</td><td>คอลัมน์เดียว, เมนูหลักย้ายเป็นแถบล่าง 5 ปุ่ม (หน้าแรก ค้นหา ถาม AI งานของฉัน โปรไฟล์), ตัวกรองค้นหาเป็นแผงเลื่อนขึ้น, ปุ่มสำคัญของหน้าความรู้ติดล่างจอ</td></tr>
+      <tr><td class="num">640–1023 px</td><td>แท็บเล็ต</td><td>2 คอลัมน์สำหรับการ์ด, แถบข้างย้ายลงใต้เนื้อหา, เมนูบนพับเป็นปุ่มเมนู</td></tr>
+      <tr><td class="num">≥ 1024 px</td><td>คอมพิวเตอร์</td><td>เนื้อหา + แถบข้าง, ตัวกรองค้นหาอยู่ซ้าย, หลังบ้านมีเมนูข้าง</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li>ปุ่มและลิงก์ที่กดได้สูงอย่างน้อย 44 px, ช่องกรอกตัวอักษร 16 px ขึ้นไป (มือถือไม่ซูมเอง)</li>
+    <li>ตารางในหลังบ้านเลื่อนแนวนอนภายในกรอบของตัวเอง หน้าเว็บทั้งหน้าไม่เลื่อนข้าง</li>
+    <li>หลังบ้านออกแบบให้ใช้บนมือถือได้สำหรับงานสั้น (อนุมัติ ตอบคำถาม ออกลิงก์) ส่วนการเขียนยาวเน้นคอมพิวเตอร์</li>
+  </ul>
+
+  <h3>กราฟิก 3 มิติด้วย three.js</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>จุดที่ใช้</th><th>แสดงอะไร</th><th>ระยะ</th></tr></thead>
+    <tbody>
+      <tr><td>หน้าแรก</td><td>เครือข่ายความรู้หมุนช้า ๆ ข้างช่องค้นหา ชี้แล้วเห็นชื่อหมวดและจำนวนความรู้จริง</td><td>ระยะ 1</td></tr>
+      <tr><td>แผนที่ความรู้</td><td>หมวด ความรู้ ผู้เชี่ยวชาญ ชุดข้อมูล เป็นจุดและเส้น หมุน ซูม คลิกเปิดความรู้ หมวดที่ยังบางเห็นได้ทันที</td><td>ระยะ 2</td></tr>
+      <tr><td>แผนที่ประเทศไทยแบบนูน</td><td>ความรู้และชุดข้อมูลรายจังหวัด ความสูงตามจำนวน คลิกจังหวัดเพื่อดูรายการ</td><td>ระยะ 3</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li>โหลด three.js เฉพาะหน้าที่ใช้ (dynamic import, ไม่ render ฝั่ง server) หน้าอื่นไม่ต้องโหลด</li>
+    <li>มีมุมมองรายการแทนเสมอ: เครื่องที่ไม่รองรับ WebGL, ผู้ใช้โปรแกรมอ่านหน้าจอ หรือกดปุ่ม “มุมมองรายการ”</li>
+    <li>บนมือถือแสดงภาพนิ่งหรือฉากที่เบากว่า, หยุดหมุนเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว, หยุด render เมื่อเลื่อนออกนอกจอ</li>
+    <li>ข้อมูลสำคัญ (ตัวเลข ลิงก์) ต้องมีใน HTML ปกติด้วย ไม่อยู่ในฉาก 3 มิติอย่างเดียว</li>
+  </ul>
+</section>
+
+<!-- ============ 5b ============ -->
+<section id="embed">
+  <div class="eyebrow">Share &amp; Embed</div>
+  <h2>ลิงก์ถาวรและการฝังในเว็บไซต์อื่น</h2>
+  <p>ความรู้ทุกชิ้นมีลิงก์ถาวรสั้น ๆ (<span class="mono">/k/7QX2</span>) ที่ไม่เปลี่ยนแม้แก้ชื่อเรื่องหรือย้ายหมวด และความรู้ที่เปิดเผยได้มีโค้ดสำหรับนำไปฝังในเว็บไซต์อื่น เช่น เว็บของหน่วยงานเครือข่าย หรือหน้า intranet ของ สสช. ตัวอย่างหน้าจอดูได้ใน <a href="https://claude.ai/artifact/3XSSkejCdZvZPbRYFy74tk">mockup</a> หัวข้อ “แชร์และฝังความรู้ในเว็บอื่น”</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ชั้นการเข้าถึง</th><th>ลิงก์ถาวร</th><th>ฝังในเว็บอื่น</th><th>สิ่งที่แสดงในกรอบที่ฝัง</th></tr></thead>
+    <tbody>
+      <tr><td>สาธารณะ</td><td>เปิดได้ทุกคน</td><td>ทุกเว็บไซต์</td><td>การ์ดสรุป หรือเนื้อหาเต็ม ตามที่เลือก</td></tr>
+      <tr><td>ภายใน สสช.</td><td>ต้อง login</td><td>เฉพาะโดเมนที่อนุญาต (เช่น intranet.nso.go.th)</td><td>ชื่อเรื่องและสรุปเท่านั้น พร้อมปุ่ม “เข้าสู่ระบบเพื่ออ่าน”</td></tr>
+      <tr><td>ภายในศูนย์ฯ</td><td>ต้อง login</td><td>ไม่ได้</td><td>—</td></tr>
+      <tr><td>จำกัดเฉพาะกลุ่ม</td><td>ต้อง login และอยู่ในกลุ่ม</td><td>ไม่ได้</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <h3>วิธีฝัง 3 แบบ</h3>
+  <ul class="plain">
+    <li><b>iframe:</b> วางโค้ด <span class="mono">&lt;iframe src="/embed/k/7QX2?view=card&amp;theme=auto"&gt;</span> ได้ทุกเว็บ ใส่สคริปต์ <span class="mono">embed.js</span> เพิ่มเพื่อให้กรอบปรับความสูงตามเนื้อหาเอง</li>
+    <li><b>oEmbed:</b> endpoint <span class="mono">/api/oembed?url=…</span> ให้ CMS ที่รองรับ เช่น WordPress แค่วางลิงก์ถาวรแล้วแสดงการ์ดเอง</li>
+    <li><b>JSON สาธารณะ:</b> <span class="mono">/api/public/k/7QX2</span> คืนชื่อ สรุป ขั้นตอน และลิงก์ สำหรับเว็บที่ต้องการจัดหน้าเอง (เฉพาะชั้นสาธารณะ)</li>
+  </ul>
+  <h3>ตัวเลือกตอนสร้างโค้ด</h3>
+  <ul class="plain">
+    <li>รูปแบบ: การ์ดสรุป หรือเนื้อหาเต็ม · ธีม: ตามเว็บปลายทาง สว่าง หรือมืด · ภาษาของปุ่ม: ไทย / อังกฤษ</li>
+    <li>เวอร์ชัน: “ล่าสุดเสมอ” (ค่าเริ่มต้น) หรือ “ตรึงเวอร์ชัน” สำหรับเว็บที่ต้องอ้างอิงฉบับที่แน่นอน</li>
+  </ul>
+  <h3>กติกา</h3>
+  <ul class="plain">
+    <li>ความรู้ชั้นสาธารณะเปิดให้ฝังเป็นค่าเริ่มต้น ผู้ตรวจของกลุ่มเจ้าของปิดการฝังรายชิ้นได้ และทีม KM ตั้งรายชื่อโดเมนที่ห้ามฝังได้</li>
+    <li>ถ้าความรู้ถูกเปลี่ยนเป็นชั้นที่ไม่เปิดเผย ถูกเลิกใช้ หรือถูกปิดการฝัง กรอบที่ฝังไว้แสดงข้อความแจ้งพร้อมลิงก์แทนเนื้อหาทันที ไม่มีเนื้อหาค้างอยู่ที่เว็บปลายทาง</li>
+    <li>ทุกกรอบแสดงชื่อ “GSIC Knowledge Hub” วันที่ปรับปรุง และลิงก์ “อ่านฉบับเต็ม” กลับมาที่คลังเสมอ</li>
+    <li>กรอบที่ฝังไม่ใช้คุกกี้ติดตามผู้อ่าน นับเฉพาะจำนวนการเปิดดูแยกตามโดเมนปลายทาง ซึ่งนับเป็นหลักฐานการนำไปใช้ในตัวชี้วัด KM</li>
+    <li>ด้านเทคนิค: เส้นทาง <span class="mono">/embed/*</span> ตั้ง <span class="mono">Content-Security-Policy: frame-ancestors</span> ตามชั้นของความรู้ ส่วนหน้าอื่นทั้งหมดของระบบห้ามถูกฝัง (<span class="mono">frame-ancestors 'self'</span>) กันการหลอกคลิก</li>
+    <li>แผนระยะต่อยอดของ km-gsic-mcp มีเครื่องมือ <span class="mono">km_get_share_links</span> คืนลิงก์ถาวรและโค้ดฝังของความรู้ที่ผู้ใช้มีสิทธิ์</li>
+  </ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="backend">
+  <div class="eyebrow">Back Office</div>
+  <h2>ระบบหลังบ้าน</h2>
+  <p>หลังบ้านอยู่ที่ <span class="mono">/admin</span> ของ Payload ใช้โดยผู้เขียน ผู้ตรวจ ทีม KM และผู้ดูแลระบบ สิทธิ์ที่เห็นต่างกันตามบทบาท</p>
+  <div class="grid">
+    <div class="cell"><h4>ตัวแก้ไขเนื้อหา</h4><ul><li>Block editor พร้อมแม่แบบตามประเภท: ข้อความ รูป ลิงก์ ตาราง โค้ด (<a href="#editor">รายละเอียด</a>)</li><li>นำเข้า Word/PDF แล้วแปลงเป็นร่างอัตโนมัติ</li><li>AI เสนอสรุปและแท็ก ผู้เขียนกดยืนยันเอง</li><li>บันทึกอัตโนมัติ, ดูตัวอย่างก่อนเผยแพร่</li></ul></div>
+    <div class="cell"><h4>Workflow อนุมัติ</h4><ul><li>กำหนดผู้ตรวจตามหมวดความรู้</li><li>SLA ตรวจ 5 วันทำการ เกินแล้วเตือนหัวหน้า</li><li>ความเห็นในบรรทัด, เปรียบเทียบเวอร์ชัน</li></ul></div>
+    <div class="cell"><h4>คำศัพท์ควบคุม</h4><ul><li>จัดการหมวด แท็ก และคำพ้อง</li><li>เช่น “บัญชีข้อมูล” = “Data Catalog” = “CKAN”</li><li>รวมหรือแยกแท็กพร้อมย้ายเนื้อหาอัตโนมัติ</li></ul></div>
+    <div class="cell"><h4>ผู้ใช้และสิทธิ์</h4><ul><li>ออกลิงก์ activate ให้ admin คัดลอกส่งเอง, รีเซ็ตรหัสผ่านและ 2FA (<a href="#accounts">รายละเอียด</a>)</li><li>RBAC + ชั้นการเข้าถึง 4 ระดับ</li><li>โอนความรู้ของคนที่ย้ายออกให้เจ้าของใหม่</li></ul></div>
+    <div class="cell"><h4>สุขภาพเนื้อหา</h4><ul><li>ความรู้ที่เลยรอบทบทวน</li><li>ความรู้ไม่มีเจ้าของ, ลิงก์เสีย</li><li>คำค้นที่ไม่พบผล → รายการช่องว่างความรู้</li></ul></div>
+    <div class="cell"><h4>รายงานและ Audit</h4><ul><li>Dashboard ตัวชี้วัด KM รายไตรมาส</li><li>ส่งออกรายงานตามแบบฟอร์มแผน KM</li><li>Audit log ทุกการแก้ไขและการดาวน์โหลด</li></ul></div>
+  </div>
+  <h3 id="editor">ตัวแก้ไขเนื้อหา: ข้อความ รูป ลิงก์ และโค้ด</h3>
+  <p>ใช้แนวทางผสม: แม่แบบกำหนดหัวข้อหลัก (เช่น วัตถุประสงค์ ขั้นตอน ข้อควรระวัง) และภายในแต่ละหัวข้อเขียนได้อิสระด้วย block editor (Lexical ของ Payload) แทรกบล็อกได้จากแถบเครื่องมือ พิมพ์ <span class="mono">/</span> หรือวางจาก clipboard</p>
+  <div class="tbl"><table>
+    <thead><tr><th>กลุ่ม</th><th>สิ่งที่ทำได้</th><th>กติกา</th></tr></thead>
+    <tbody>
+      <tr><td>จัดรูปแบบข้อความ</td><td>ย่อหน้า, หัวข้อ 2–4, ตัวหนา เอียง ขีดเส้นใต้ ขีดฆ่า, ไฮไลต์, โค้ดในบรรทัด, รายการจุด ตัวเลข และรายการตรวจสอบ, คำพูดอ้างอิง</td><td>ไม่เปิดให้เลือกฟอนต์ ขนาด หรือสีเอง ใช้สไตล์ที่กำหนดไว้ เพื่อให้ทุกหน้าอ่านง่ายเหมือนกัน ใช้ได้ทั้งธีมมืดและสว่าง และผ่าน WCAG; หัวข้อ 1 สงวนไว้สำหรับชื่อเรื่อง</td></tr>
+      <tr><td>รูปภาพ</td><td>อัปโหลด ลากวาง หรือวางจาก clipboard, แกลเลอรี, คำบรรยายภาพ, ขนาดในบรรทัดหรือเต็มความกว้าง, คลิกขยาย</td><td>ต้องกรอกคำอธิบายภาพก่อนเผยแพร่, แปลงเป็น WebP และย่อขนาดอัตโนมัติ, ลบข้อมูลตำแหน่ง (EXIF) ออก, จำกัด 10 MB ต่อภาพ</td></tr>
+      <tr><td>ลิงก์</td><td>ลิงก์ภายนอกแบบข้อความหรือการ์ดตัวอย่าง (ดึงชื่อและภาพอัตโนมัติ), ลิงก์ไปความรู้อื่นด้วยการพิมพ์ <span class="mono">[[</span> แล้วค้นชื่อ, @ผู้เชี่ยวชาญ, การ์ดชุดข้อมูลจาก CKAN</td><td>ลิงก์ภายนอกเปิดแท็บใหม่และมีไอคอนบอก, ระบบตรวจลิงก์เสียทุกสัปดาห์ในหน้าสุขภาพเนื้อหา, ลิงก์ภายในอ้างด้วย id จึงไม่เสียเมื่อเปลี่ยนชื่อเรื่อง</td></tr>
+      <tr><td>บล็อกโค้ด</td><td>เลือกภาษา (Python, SQL, R, JavaScript, Bash, PowerShell, JSON, YAML และอื่น ๆ), ไฮไลต์ตามภาษา, เลขบรรทัด, ชื่อไฟล์, เน้นบรรทัด, แสดงแบบ diff, หมายเหตุเวอร์ชันที่ทดสอบ, ปุ่มคัดลอกสำหรับผู้อ่าน, ยุบโค้ดยาว</td><td>สแกนหา API key รหัสผ่าน token และ connection string ทุกครั้งที่บันทึก ถ้าพบต้องแทนด้วยค่าตัวอย่างก่อนส่งตรวจ, ไม่รันโค้ดในระบบ, แนบไฟล์ <span class="mono">.py</span> <span class="mono">.sql</span> <span class="mono">.ipynb</span> ได้ (notebook แสดงผลแบบอ่านอย่างเดียว)</td></tr>
+      <tr><td>Snippet จากคลัง</td><td>แทรก code snippet ที่เก็บเป็นความรู้แยกชิ้น ใช้ซ้ำได้หลายหน้า</td><td>เมื่อแก้ต้นฉบับ ทุกหน้าที่อ้างถึงอัปเดตตาม หรือเลือกตรึงเวอร์ชันได้</td></tr>
+      <tr><td>บล็อกโครงสร้าง</td><td>กล่องเตือน / เคล็ดลับ / หมายเหตุ, ตาราง (วางจาก Excel ได้), ขั้นตอนพร้อมภาพประกอบ, ส่วนยุบได้, แผนผัง Mermaid, เส้นคั่น</td><td>ตารางกว้างเลื่อนแนวนอนในกรอบของตัวเองบนมือถือ</td></tr>
+      <tr><td>สื่อและไฟล์</td><td>วิดีโออัปโหลด (ถอดเสียงไทยอัตโนมัติด้วย Whisper เพื่อให้ค้นได้), ไฟล์แนบ, วิดีโอ YouTube</td><td>ฝังจากภายนอกได้เฉพาะโดเมนในรายการอนุญาต, ไฟล์อัปโหลดผ่านการสแกนไวรัส (ClamAV)</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><b>วางจาก Word / Google Docs:</b> คงหัวข้อ รายการ ตาราง ตัวหนา และลิงก์ไว้ ตัดฟอนต์ สี และสไตล์แปลก ๆ ทิ้ง ภาพในเอกสารอัปโหลดเข้าระบบให้อัตโนมัติ</li>
+    <li><b>วาง URL:</b> ระบบถามว่าจะใช้เป็นลิงก์ การ์ดตัวอย่าง หรือฝัง (ถ้าเป็นโดเมนที่อนุญาต) · <b>วางโค้ด:</b> ตรวจภาษาแล้วเสนอให้ใส่ในบล็อกโค้ด</li>
+    <li><b>ทางลัด Markdown:</b> <span class="mono">#</span> <span class="mono">-</span> <span class="mono">1.</span> <span class="mono">&gt;</span> <span class="mono">```</span> ใช้ได้ทันที สำหรับคนที่ถนัดพิมพ์</li>
+    <li><b>ภาพจากภายนอกไม่ลิงก์ตรง:</b> คัดลอกเข้าที่เก็บไฟล์ของระบบ (SeaweedFS) เสมอ กันภาพหายเมื่อเว็บต้นทางเปลี่ยน และกันเว็บอื่นเห็นว่ามีคนเปิดอ่าน</li>
+    <li><b>เก็บเป็นโครงสร้าง:</b> เนื้อหาเก็บเป็น JSON ของ Lexical แล้วแปลงเป็น HTML (หน้าเว็บและกรอบที่ฝัง), Markdown (AI และ km-gsic-mcp ซึ่งมีแผนให้ส่ง Markdown เข้ามาสร้างร่างในระยะต่อยอด) และข้อความล้วน (ดัชนีค้นหา ซึ่งค้นในโค้ดได้ด้วย analyzer แยกที่ไม่ตัดคำในชื่อตัวแปร)</li>
+    <li><b>ตรวจคุณภาพก่อนส่งตรวจ:</b> ภาพไม่มีคำอธิบาย, ข้อความลิงก์อย่าง “คลิกที่นี่”, หัวข้อข้ามระดับ, โค้ดที่มีความลับ แสดงเป็นรายการให้แก้ในแผง “พร้อมส่งตรวจ”</li>
+  </ul>
+
+  <h3>การแจ้งเตือนโดยไม่ใช้อีเมล</h3>
+  <p>เพราะไม่มี mail server แจ้งเตือนทุกอย่างจึงเก็บในระบบเป็นหลัก แสดงที่กระดิ่งมุมขวาบน (ตรวจของใหม่ทุก 60 วินาที) และหน้า “งานของฉัน” ส่วน MS Teams หรือ LINE OA เป็นช่องทางเสริมถ้าหน่วยงานมี (LINE Notify ปิดบริการไปแล้วเมื่อ มี.ค. 2568 ต้องใช้ LINE OA ผ่าน Messaging API แทน)</p>
+  <div class="tbl"><table>
+    <thead><tr><th>เหตุการณ์</th><th>ใครได้รับ</th><th>ในระบบ</th><th>ช่องทางเสริม</th></tr></thead>
+    <tbody>
+      <tr><td>มีงานรอตรวจ</td><td>ผู้ตรวจของหมวด</td><td>กระดิ่ง + งานของฉัน</td><td>Teams / LINE OA</td></tr>
+      <tr><td>งานตรวจเกิน 5 วันทำการ</td><td>หัวหน้ากลุ่มงาน</td><td>กระดิ่ง + แถบบนหน้าแรก</td><td>Teams / LINE OA</td></tr>
+      <tr><td>อนุมัติหรือตีกลับ</td><td>ผู้เขียน</td><td>กระดิ่ง</td><td>—</td></tr>
+      <tr><td>ใกล้ถึงรอบทบทวน (30 วัน)</td><td>เจ้าของความรู้</td><td>กระดิ่ง + งานของฉัน</td><td>Teams / LINE OA</td></tr>
+      <tr><td>ความรู้ใหม่ในหมวดที่ติดตาม</td><td>ผู้ติดตาม</td><td>กระดิ่ง</td><td>—</td></tr>
+      <tr><td>มีคนถามหรือตอบ</td><td>เจ้าของหมวด / ผู้ถาม</td><td>กระดิ่ง</td><td>—</td></tr>
+      <tr><td>สรุปประจำสัปดาห์</td><td>ทุกคน</td><td>การ์ด “สัปดาห์นี้มีอะไรใหม่” ตอน login ครั้งแรกของสัปดาห์ แทนอีเมลสรุป</td><td>โพสต์ในช่อง Teams ของศูนย์ฯ</td></tr>
+      <tr><td>ผู้ใช้ activate แล้ว / ลิงก์ใกล้หมดอายุแต่ยังไม่ใช้</td><td>admin ที่ออกลิงก์</td><td>กระดิ่ง + หน้าจัดการผู้ใช้</td><td>—</td></tr>
+      <tr><td>ระบบมีปัญหา (server ล่ม ดิสก์ใกล้เต็ม สำรองข้อมูลล้มเหลว)</td><td>ทีม IT</td><td>หน้า Grafana</td><td>Grafana alert ไป Teams / LINE OA</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="content">
+  <div class="eyebrow">Content Types</div>
+  <h2>รูปแบบเนื้อหา</h2>
+  <p>แต่ละประเภทคือแม่แบบหนึ่งชุดในระบบ หัวข้อในแม่แบบเป็นฟิลด์จริง ไม่ใช่ข้อความแนะนำ ทำให้ค้นและแสดงผลแยกส่วนได้ เช่น ดึงเฉพาะ “ข้อควรระวัง” จากคู่มือทุกเล่ม</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ประเภท</th><th>ใช้เมื่อ</th><th>โครงแม่แบบ</th><th>ทบทวนทุก</th></tr></thead>
+    <tbody>
+      <tr><td>คู่มือปฏิบัติงาน (SOP)</td><td>งานทำซ้ำที่มีขั้นตอนชัด</td><td>วัตถุประสงค์ · ขอบเขต · ผู้เกี่ยวข้อง · แผนผังขั้นตอน · ขั้นตอนละเอียด · ข้อควรระวัง · แบบฟอร์ม · ตัวชี้วัด</td><td class="num">12 เดือน</td></tr>
+      <tr><td>ถอดบทเรียน (AAR)</td><td>จบโครงการหรือกิจกรรม</td><td>คาดหวังอะไร · เกิดอะไรจริง · ทำไมต่างกัน · ครั้งหน้าจะทำอะไร</td><td class="num">ไม่ทบทวน</td></tr>
+      <tr><td>แนวปฏิบัติที่ดี</td><td>วิธีที่พิสูจน์ผลแล้ว</td><td>ปัญหา · วิธีการ · ผลลัพธ์เชิงตัวเลข · ปัจจัยความสำเร็จ · การนำไปใช้ต่อ</td><td class="num">24 เดือน</td></tr>
+      <tr><td>How-to / เคล็ดลับ</td><td>งานเฉพาะจุด สั้น</td><td>ทำอะไรได้ · ขั้นตอนพร้อมภาพ · ปัญหาที่พบบ่อย</td><td class="num">12 เดือน</td></tr>
+      <tr><td>สูตรข้อมูล (Data Recipe)</td><td>การประมวลหรือวิเคราะห์ข้อมูลที่ทำซ้ำ</td><td>ชุดข้อมูลต้นทาง (ลิงก์ CKAN / SDMX dataflow) · โค้ด SQL/Python · ผลลัพธ์ตัวอย่าง · ข้อจำกัด</td><td class="num">12 เดือน</td></tr>
+      <tr><td>Code Snippet</td><td>โค้ดสั้นที่ใช้ซ้ำหลายงาน</td><td>ทำอะไร · ภาษาและเวอร์ชันที่ทดสอบ · โค้ด · ตัวอย่างการเรียกใช้ · ข้อจำกัด (แทรกในความรู้อื่นได้ และอัปเดตตามต้นฉบับ)</td><td class="num">12 เดือน</td></tr>
+      <tr><td>FAQ</td><td>คำถามที่ถูกถามซ้ำ</td><td>คำถาม · คำตอบสั้น · อ้างอิง</td><td class="num">12 เดือน</td></tr>
+      <tr><td>อภิธานศัพท์</td><td>คำเฉพาะและคำมาตรฐาน</td><td>คำ · นิยาม · คำพ้อง · แหล่งมาตรฐาน (เช่น TSIC, SDMX)</td><td class="num">24 เดือน</td></tr>
+      <tr><td>องค์ความรู้ผู้เชี่ยวชาญ</td><td>ความรู้ฝังลึก ก่อนย้ายหรือเกษียณ</td><td>วิดีโอ/เสียง · ถอดความ · ประเด็นสำคัญ · คำถามต่อยอด</td><td class="num">ไม่ทบทวน</td></tr>
+      <tr><td>บันทึก CoP</td><td>หลังเวทีแลกเปลี่ยน</td><td>ประเด็น · ข้อสรุป · สิ่งที่จะทำต่อ · ผู้รับผิดชอบ</td><td class="num">ไม่ทบทวน</td></tr>
+      <tr><td>แม่แบบ / เอกสารอ้างอิง</td><td>ไฟล์ที่ใช้ซ้ำ</td><td>ไฟล์ · ใช้เมื่อ · ตัวอย่างที่กรอกแล้ว</td><td class="num">12 เดือน</td></tr>
+      <tr><td>บัตรโครงการ</td><td>ทุกโครงการของศูนย์ฯ</td><td>เป้าหมาย · ผู้รับผิดชอบ · ระยะเวลา · ผลผลิต · ลิงก์ AAR และความรู้ที่เกิดขึ้น</td><td class="num">เมื่อจบโครงการ</td></tr>
+      <tr><td>เส้นทางการเรียนรู้</td><td>Onboarding และพัฒนาทักษะ</td><td>ลำดับความรู้ · เวลาที่ใช้ · แบบทดสอบ</td><td class="num">12 เดือน</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">เริ่ม MVP ด้วย 5 ประเภทที่ใช้บ่อยที่สุด: SOP, AAR, How-to, FAQ และสูตรข้อมูล แล้วเพิ่มที่เหลือในระยะ 2</p>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="metadata">
+  <div class="eyebrow">Metadata &amp; Taxonomy</div>
+  <h2>Metadata และหมวดความรู้</h2>
+  <p>ทุกประเภทใช้ metadata ชุดเดียวกัน อ้างอิงโครงของ Dublin Core เพื่อแลกเปลี่ยนกับระบบอื่นได้ และเพิ่มฟิลด์เฉพาะงานศูนย์ฯ</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ฟิลด์</th><th>ตัวอย่าง</th><th>บังคับ</th><th>Dublin Core</th></tr></thead>
+    <tbody>
+      <tr><td>ชื่อเรื่อง</td><td>ขั้นตอนนำเข้าชุดข้อมูลจังหวัดสู่ gdcatalog</td><td><span class="pill req">บังคับ</span></td><td class="mono">dc:title</td></tr>
+      <tr><td>สรุปย่อ</td><td>ไม่เกิน 300 ตัวอักษร</td><td><span class="pill req">บังคับ</span></td><td class="mono">dc:description</td></tr>
+      <tr><td>ประเภทเนื้อหา</td><td>คู่มือปฏิบัติงาน</td><td><span class="pill req">บังคับ</span></td><td class="mono">dc:type</td></tr>
+      <tr><td>หมวดหลัก / แท็ก</td><td>บัญชีข้อมูล · CKAN, metadata</td><td><span class="pill req">บังคับ</span></td><td class="mono">dc:subject</td></tr>
+      <tr><td>เจ้าของความรู้ · กลุ่มงาน</td><td>บุคคล + กลุ่มงานเจ้าของ (เช่น กจร.ศย.)</td><td><span class="pill req">บังคับ</span></td><td class="mono">dc:creator</td></tr>
+      <tr><td>ผู้ร่วมเขียน</td><td>หลายคนได้</td><td><span class="pill">ไม่บังคับ</span></td><td class="mono">dc:contributor</td></tr>
+      <tr><td>ชั้นการเข้าถึง</td><td>ภายในศูนย์</td><td><span class="pill req">บังคับ</span></td><td class="mono">dc:rights</td></tr>
+      <tr><td>ระดับความรู้</td><td>พื้นฐาน / กลาง / เชี่ยวชาญ</td><td><span class="pill">ไม่บังคับ</span></td><td class="mono">dc:audience</td></tr>
+      <tr><td>ชุดข้อมูลที่เกี่ยวข้อง</td><td>CKAN package id, SDMX dataflow</td><td><span class="pill">ไม่บังคับ</span></td><td class="mono">dc:relation</td></tr>
+      <tr><td>ระบบ / โครงการที่เกี่ยวข้อง</td><td>ลิงก์บัตรโครงการ</td><td><span class="pill">ไม่บังคับ</span></td><td class="mono">dc:relation</td></tr>
+      <tr><td>แหล่งอ้างอิง</td><td>ระเบียบ มาตรฐาน URL</td><td><span class="pill">ไม่บังคับ</span></td><td class="mono">dc:source</td></tr>
+      <tr><td>วันมีผล · วันทบทวนถัดไป</td><td>คำนวณจากประเภทอัตโนมัติ</td><td><span class="pill req">บังคับ</span></td><td class="mono">dc:date</td></tr>
+      <tr><td>เวอร์ชัน</td><td>1.3</td><td><span class="pill req">อัตโนมัติ</span></td><td class="mono">—</td></tr>
+      <tr><td>ความสอดคล้องเชิงยุทธศาสตร์</td><td>ประเด็นยุทธศาสตร์ / แผนปฏิบัติราชการ สสช.</td><td><span class="pill">ไม่บังคับ</span></td><td class="mono">—</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>กลุ่มงานใน ศย. (9 กลุ่ม ตามโครงสร้างใน intranet สสช.)</h3>
+  <p>กลุ่มงานใช้เป็น “หน่วยเจ้าของ” ของความรู้และผู้ใช้ และเป็นตัวกรองในหน้าค้นหา หมวดความรู้หลักที่แต่ละกลุ่มดูแลด้านล่างเป็นร่างตั้งต้นที่อนุมานจากชื่อกลุ่มและเอกสารที่กลุ่มเผยแพร่ใน intranet ต้องยืนยันกับหัวหน้ากลุ่มก่อนใช้จริง</p>
+  <div class="tbl"><table>
+    <thead><tr><th>กลุ่มงาน</th><th>ตัวย่อ</th><th>หมวดความรู้หลักที่ดูแล (ร่าง)</th><th>ตัวอย่างความรู้</th></tr></thead>
+    <tbody>
+      <tr><td>ฝ่ายบริหารงานทั่วไป</td><td class="mono">บห.ศย.</td><td>บริหารงานทั่วไป</td><td>คำของบประมาณ, จัดซื้อจัดจ้าง/TOR, งานสารบรรณ</td></tr>
+      <tr><td>กลุ่มบูรณาการข้อมูลระบบภารกิจ</td><td class="mono">กบภ.ศย.</td><td>บูรณาการข้อมูลระบบภารกิจ</td><td>การเชื่อมข้อมูลจากระบบงานของหน่วยงานภาครัฐ</td></tr>
+      <tr><td>กลุ่มมาตรฐานการแลกเปลี่ยนสถิติภาครัฐ</td><td class="mono">กมส.ศย.</td><td>มาตรฐานการแลกเปลี่ยนสถิติ</td><td>SDMX, metadata, รหัสมาตรฐาน, โครงการพัฒนาสารสนเทศยุทธศาสตร์</td></tr>
+      <tr><td>กลุ่มบูรณาการข้อมูลระดับพื้นที่</td><td class="mono">กบท.ศย.</td><td>บูรณาการข้อมูลระดับพื้นที่</td><td>ข้อมูลจังหวัดและกลุ่มจังหวัด</td></tr>
+      <tr><td>กลุ่มคลังข้อมูลกลางภาครัฐ</td><td class="mono">กคร.ศย.</td><td>คลังข้อมูลกลางและการแบ่งปันสถิติ</td><td>Statistics Sharing Hub, รายงานผลการแบ่งปันสถิติ</td></tr>
+      <tr><td>กลุ่มบริหารจัดการระบบบัญชีข้อมูลภาครัฐ</td><td class="mono">กจร.ศย.</td><td>บัญชีข้อมูลภาครัฐ</td><td>CKAN / gdcatalog, federation, metadata บัญชีข้อมูล</td></tr>
+      <tr><td>กลุ่มวิจัยและพัฒนา</td><td class="mono">กวจ.ศย.</td><td>วิจัย นโยบาย และธรรมาภิบาลข้อมูล</td><td>สถาปัตยกรรมองค์กร (EA), นโยบายธรรมาภิบาลข้อมูล, ความมั่นคงปลอดภัยสารสนเทศ, แผนดิจิทัล, Privacy Notice</td></tr>
+      <tr><td>กลุ่มพัฒนาระบบงานจัดเก็บข้อมูล</td><td class="mono">กพจ.ศย.</td><td>ระบบงานจัดเก็บข้อมูล</td><td>ระบบสำรวจ, ข้อมูลประสานภูมิภาค</td></tr>
+      <tr><td>กลุ่มพัฒนาระบบคลังข้อมูลสถิติ</td><td class="mono">กคส.ศย.</td><td>คลังข้อมูลกลางและการแบ่งปันสถิติ (ฝั่งระบบ)</td><td>การพัฒนาและดูแลระบบคลังข้อมูลสถิติ</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>หมวดความรู้ (ร่าง)</h3>
+  <p>หมวดความรู้แยกจากกลุ่มงาน หมวดคือ “เรื่อง” ส่วนกลุ่มงานคือ “ใครดูแล” แต่ละหมวดมีกลุ่มเจ้าของเริ่มต้นเพื่อกำหนดผู้ตรวจอัตโนมัติ และเปลี่ยนได้ในหลังบ้าน</p>
+  <div class="grid">
+    <div class="cell"><h4>มาตรฐานการแลกเปลี่ยนสถิติ</h4><p>SDMX, metadata, รหัสมาตรฐาน · กมส.</p></div>
+    <div class="cell"><h4>บัญชีข้อมูลภาครัฐ</h4><p>CKAN / gdcatalog, federation · กจร.</p></div>
+    <div class="cell"><h4>คลังข้อมูลกลางและการแบ่งปันสถิติ</h4><p>Statistics Sharing Hub, StatHub · กคร. กคส.</p></div>
+    <div class="cell"><h4>บูรณาการข้อมูลระบบภารกิจ</h4><p>การเชื่อมข้อมูลระบบงานของหน่วยงาน · กบภ.</p></div>
+    <div class="cell"><h4>บูรณาการข้อมูลระดับพื้นที่</h4><p>ข้อมูลจังหวัดและกลุ่มจังหวัด · กบท.</p></div>
+    <div class="cell"><h4>ระบบงานจัดเก็บข้อมูล</h4><p>ระบบสำรวจ, ประสานภูมิภาค · กพจ.</p></div>
+    <div class="cell"><h4>วิจัย นโยบาย และธรรมาภิบาลข้อมูล</h4><p>EA, นโยบายข้อมูล, ความมั่นคงปลอดภัย, PDPA · กวจ.</p></div>
+    <div class="cell"><h4>บริหารงานทั่วไป</h4><p>งบประมาณ, จัดซื้อจัดจ้าง, สารบรรณ · บห.</p></div>
+  </div>
+  <p class="muted">เรื่องที่ใช้ข้ามทุกกลุ่ม เช่น การวิเคราะห์และนำเสนอข้อมูล (dashboard), Python, SQL ใช้เป็นแท็กแทนการตั้งหมวดใหม่ หมวดเป็นลำดับชั้นไม่เกิน 2 ระดับ ส่วนประเภท กลุ่มงาน ปี และระดับเป็น facet แยกต่างหาก</p>
+
+  <h3>เมื่อกลุ่มงานเปลี่ยน</h3>
+  <p>โครงสร้างกลุ่มงานปรับได้ในภายหลัง ระบบจึงเก็บกลุ่มงานเป็นข้อมูลที่ทีม KM แก้ได้ในหลังบ้าน (หน้า “กลุ่มงานและหมวด”) ไม่ฝังในโค้ด</p>
+  <div class="tbl"><table>
+    <thead><tr><th>กรณี</th><th>สิ่งที่ระบบทำ</th></tr></thead>
+    <tbody>
+      <tr><td>เพิ่มกลุ่มใหม่</td><td>เพิ่มชื่อและตัวย่อ แล้วเลือกได้ทันทีในบัญชีผู้ใช้ ความรู้ และตัวกรองค้นหา</td></tr>
+      <tr><td>เปลี่ยนชื่อหรือตัวย่อ</td><td>แก้ที่เดียว ทุกหน้าที่อ้างถึงเปลี่ยนตาม เพราะอ้างด้วยรหัสภายใน ไม่ใช่ชื่อ</td></tr>
+      <tr><td>รวมกลุ่ม</td><td>เลือกกลุ่มต้นทางและปลายทาง ระบบย้ายผู้ใช้ ความรู้ และหมวดที่ดูแลให้ทั้งหมด แสดงจำนวนที่จะย้ายให้ยืนยันก่อน</td></tr>
+      <tr><td>แยกกลุ่ม</td><td>สร้างกลุ่มใหม่ แล้วเลือกย้ายผู้ใช้และหมวดทีละรายการ ความรู้ตามเจ้าของไปเอง</td></tr>
+      <tr><td>ยุบกลุ่ม</td><td>ปิดใช้งานแทนการลบ ความรู้เดิมยังแสดงชื่อกลุ่มเดิมพร้อมป้าย “โครงสร้างเดิม” และต้องโอนไปกลุ่มที่ยังใช้งาน</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">ทุกการเปลี่ยนแปลงเก็บประวัติ (กลุ่มเดิม กลุ่มใหม่ วันที่มีผล ผู้แก้) เพื่อให้รายงานตัวชี้วัดย้อนหลังยังนับตามโครงสร้างในช่วงเวลานั้นได้</p>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="lifecycle">
+  <div class="eyebrow">Content Lifecycle</div>
+  <h2>วงจรชีวิตเนื้อหา</h2>
+  <p>ความรู้หนึ่งชิ้นเคลื่อนผ่าน 5 สถานะ แต่ละลูกศรมีผู้กดหรือเงื่อนไขเวลากำกับชัดเจน ความรู้ที่เลิกใช้ยังค้นเจอได้ แต่ขึ้นแถบเตือนและไม่ถูกส่งให้ AI ใช้ตอบ</p>
+  <figure>
+    <div class="fig wide">
+      <svg viewBox="0 0 860 310" role="img" aria-label="สถานะความรู้: ร่าง ส่งตรวจไปรอตรวจ อนุมัติไปเผยแพร่ ครบรอบไปถึงรอบทบทวน แล้วยืนยันกลับเผยแพร่ แก้ไขกลับเป็นร่างเวอร์ชันใหม่ หรือเลิกใช้ไปเก็บถาวร ส่วนรอตรวจตีกลับเป็นร่างได้">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <line class="e" x1="6" y1="145" x2="38" y2="145" marker-end="url(#ah2)"/>
+        <rect class="n" x="40" y="120" width="130" height="50" rx="10"/><text class="t" x="105" y="142" text-anchor="middle">ร่าง</text><text class="s" x="105" y="159" text-anchor="middle">Draft</text>
+        <rect class="n" x="250" y="120" width="130" height="50" rx="10"/><text class="t" x="315" y="142" text-anchor="middle">รอตรวจ</text><text class="s" x="315" y="159" text-anchor="middle">In review</text>
+        <rect class="n-acc" x="460" y="120" width="130" height="50" rx="10"/><text class="t" x="525" y="142" text-anchor="middle">เผยแพร่</text><text class="s" x="525" y="159" text-anchor="middle">Published</text>
+        <rect class="n" x="670" y="120" width="130" height="50" rx="10"/><text class="t" x="735" y="142" text-anchor="middle">ถึงรอบทบทวน</text><text class="s" x="735" y="159" text-anchor="middle">Review due</text>
+        <rect class="n-ext" x="670" y="250" width="130" height="46" rx="10"/><text class="t" x="735" y="270" text-anchor="middle">เลิกใช้ · เก็บถาวร</text><text class="s" x="735" y="286" text-anchor="middle">Archived</text>
+
+        <line class="e" x1="170" y1="145" x2="248" y2="145" marker-end="url(#ah2)"/>
+        <text class="l" x="210" y="139" text-anchor="middle">ส่งตรวจ</text><text class="s" x="210" y="162" text-anchor="middle">ผู้เขียน</text>
+        <line class="e" x1="380" y1="145" x2="458" y2="145" marker-end="url(#ah2)"/>
+        <text class="l" x="420" y="139" text-anchor="middle">อนุมัติ</text><text class="s" x="420" y="162" text-anchor="middle">SME + ทีม KM</text>
+        <line class="e" x1="590" y1="145" x2="668" y2="145" marker-end="url(#ah2)"/>
+        <text class="l" x="630" y="139" text-anchor="middle">ครบรอบ</text><text class="s" x="630" y="162" text-anchor="middle">ระบบเตือน</text>
+
+        <path class="e" d="M300 120 C300 62 120 62 120 118" marker-end="url(#ah2)"/>
+        <text class="l" x="210" y="62" text-anchor="middle">ตีกลับพร้อมความเห็น</text>
+        <path class="e" d="M720 120 C720 62 540 62 540 118" marker-end="url(#ah2)"/>
+        <text class="l" x="630" y="62" text-anchor="middle">เจ้าของยืนยันว่ายังถูกต้อง</text>
+        <path class="e" d="M690 170 C690 250 105 250 105 172" marker-end="url(#ah2)"/>
+        <text class="l" x="397" y="252" text-anchor="middle">แก้ไข · สร้างร่างเวอร์ชันใหม่</text>
+        <line class="e" x1="775" y1="170" x2="775" y2="248" marker-end="url(#ah2)"/>
+        <text class="l" x="783" y="214">เลิกใช้</text>
+      </svg>
+    </div>
+    <figcaption>ระหว่างแก้ไขเวอร์ชันใหม่ เวอร์ชันที่เผยแพร่อยู่ยังแสดงตามปกติจนกว่าเวอร์ชันใหม่ผ่านการอนุมัติ</figcaption>
+  </figure>
+  <h3>กฎที่ระบบบังคับ</h3>
+  <ul class="plain">
+    <li>เตือนเจ้าของล่วงหน้า 30 วันก่อนถึงรอบทบทวน เลยกำหนด 30 วันแล้วยังไม่ทบทวน ขึ้นแถบ “อาจไม่เป็นปัจจุบัน”</li>
+    <li>เจ้าของย้ายออกหรือพ้นสภาพ (เมื่อ admin ปิดบัญชี) ความรู้เข้าคิวโอนให้หัวหน้ากลุ่มงานภายใน 30 วัน</li>
+    <li>เผยแพร่ไม่ได้ถ้า metadata บังคับไม่ครบ</li>
+    <li>เก็บทุกเวอร์ชัน ย้อนกลับได้ และบันทึกว่าใครเปลี่ยนอะไรเมื่อไร</li>
+  </ul>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="governance">
+  <div class="eyebrow">Governance</div>
+  <h2>บทบาทและการกำกับดูแล</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>บทบาท</th><th>ใคร</th><th>หน้าที่</th><th>สิทธิ์ในระบบ</th></tr></thead>
+    <tbody>
+      <tr><td>CKO</td><td>ผู้อำนวยการศูนย์ฯ</td><td>กำหนดทิศทาง อนุมัติแผน KM ประจำปี ยกย่องผู้มีส่วนร่วม</td><td>ดู dashboard ทั้งหมด</td></tr>
+      <tr><td>คณะทำงาน / ทีม KM</td><td>2–4 คน</td><td>ดูแลแม่แบบ หมวด คำศัพท์ ตรวจรูปแบบ อนุมัติเผยแพร่ รายงานผล</td><td>Editor-in-chief, จัดการ taxonomy</td></tr>
+      <tr><td>เจ้าของความรู้</td><td>หัวหน้ากลุ่มงาน / SME</td><td>ตรวจความถูกต้อง ทบทวนตามรอบ ตอบคำถามในหมวด</td><td>Reviewer ของหมวดตน</td></tr>
+      <tr><td>Knowledge Champion</td><td>กลุ่มงานละ 1 คน (9 คน)</td><td>กระตุ้นการเขียน ช่วยถอดบทเรียน แก้รูปแบบร่างในกลุ่มตน ประสานทีม KM</td><td>Contributor + ดูรายงานกลุ่มงาน</td></tr>
+      <tr><td>ผู้เขียน</td><td>บุคลากรทุกคน</td><td>สร้างและปรับปรุงความรู้ ถาม-ตอบ</td><td>Contributor</td></tr>
+      <tr><td>CoP Facilitator</td><td>ตามชุมชน</td><td>จัดเวที บันทึก ส่งต่อประเด็นเป็นความรู้</td><td>จัดการพื้นที่ CoP</td></tr>
+      <tr><td>ผู้ดูแลระบบ</td><td>ทีม IT</td><td>ดูแล server สำรองข้อมูล ความปลอดภัย, เชิญและรีเซ็ตบัญชีผู้ใช้ (อย่างน้อย 2 คน)</td><td>Admin ทำได้ทุกอย่างแทนทุกบทบาท</td></tr>
+    </tbody>
+  </table></div>
+  <p>รอบการกำกับ: ทีม KM ประชุมรายเดือนดูคิวตรวจและช่องว่างความรู้, รายงานผลรายไตรมาสต่อ CKO, จัด KM Day ปีละครั้งเพื่อมอบรางวัลความรู้ที่ถูกนำไปใช้มากที่สุด</p>
+
+  <h3>สิทธิ์การแก้ไขตามกลุ่มงาน</h3>
+  <p>ความรู้ทุกชิ้นมีเจ้าของสองชั้น คือ <b>กลุ่มงานเจ้าของ</b> และ <b>บุคคลเจ้าของ</b> ในกลุ่มนั้น สิทธิ์อ่านยังเป็นไปตามชั้นการเข้าถึง ส่วนสิทธิ์แก้ไขขึ้นกับว่าผู้ใช้อยู่กลุ่มเดียวกับเจ้าของหรือไม่</p>
+  <div class="tbl"><table>
+    <thead><tr><th>การกระทำ</th><th>สมาชิกกลุ่มเจ้าของ</th><th>คนต่างกลุ่ม</th><th>ผู้ตรวจของกลุ่มเจ้าของ</th><th>ทีม KM</th><th>ผู้ดูแลระบบ</th></tr></thead>
+    <tbody>
+      <tr><td>อ่าน</td><td colspan="5">ตามชั้นการเข้าถึง (ชั้น “จำกัดเฉพาะกลุ่ม” ค่าเริ่มต้นคือสมาชิกกลุ่มเจ้าของ)</td></tr>
+      <tr><td>สร้างร่างใหม่</td><td>ได้</td><td>ได้ ร่างเข้าคิวผู้ตรวจของกลุ่มเจ้าของหมวด</td><td>ได้</td><td>ได้</td><td>ได้</td></tr>
+      <tr><td>แก้ความรู้ที่เผยแพร่แล้ว (เปิดร่างเวอร์ชันใหม่)</td><td>ได้</td><td>เสนอแก้เท่านั้น เว้นแต่ถูกเพิ่มเป็นผู้ร่วมแก้ไข</td><td>ได้</td><td>เฉพาะรูปแบบและ metadata</td><td>ได้ ทุกส่วน</td></tr>
+      <tr><td>แก้ร่างของคนอื่น</td><td>เฉพาะที่ถูกเพิ่มเป็นผู้ร่วมแก้ไข (Champion แก้ได้ทุกร่างในกลุ่ม)</td><td>เฉพาะที่ถูกเพิ่มเป็นผู้ร่วมแก้ไข</td><td>ได้ ในกลุ่มตน</td><td>ได้</td><td>ได้</td></tr>
+      <tr><td>อนุมัติด้านความถูกต้อง</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ได้ ในกลุ่มตน</td><td>ไม่ได้</td><td>ได้ ทุกกลุ่ม รวมเรื่องของตัวเอง</td></tr>
+      <tr><td>อนุมัติเผยแพร่ (รูปแบบ แม่แบบ metadata)</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ได้</td><td>ได้</td></tr>
+      <tr><td>ยืนยันรอบทบทวน</td><td>บุคคลเจ้าของ</td><td>ไม่ได้</td><td>ได้</td><td>ไม่ได้</td><td>ได้</td></tr>
+      <tr><td>โอนความรู้ไปกลุ่มอื่น</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ผู้ตรวจของทั้งสองกลุ่มยืนยัน</td><td>ได้</td><td>ได้</td></tr>
+      <tr><td>เก็บถาวร</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ได้</td><td>ได้</td><td>ได้</td></tr>
+      <tr><td>จัดการกลุ่มงานและหมวด</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ได้</td><td>ได้</td></tr>
+      <tr><td>ลบถาวร: ความรู้ที่เลิกใช้แล้ว ร่างที่ไม่เคยเผยแพร่ หรือไฟล์ที่ไม่ได้ใช้</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ไม่ได้</td><td>เฉพาะบัญชี gsic_admin</td></tr>
+      <tr><td>จัดการบัญชีผู้ใช้</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ไม่ได้</td><td>ได้</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><b>ผู้ร่วมแก้ไขข้ามกลุ่ม:</b> บุคคลเจ้าของหรือผู้ตรวจเพิ่มคนจากกลุ่มอื่นเป็นผู้ร่วมแก้ไขเฉพาะชิ้นได้ กำหนดวันหมดสิทธิ์ได้ เหมาะกับความรู้ที่หลายกลุ่มทำร่วมกัน</li>
+    <li><b>ข้อเสนอแก้:</b> คนต่างกลุ่มกด “เสนอแก้ไข” ได้ทุกชิ้นที่อ่านได้ ข้อเสนอเข้าคิวของกลุ่มเจ้าของ รับแล้วกลายเป็นร่างเวอร์ชันใหม่ ผู้เสนอได้เครดิตเป็นผู้ร่วมเขียน</li>
+    <li><b>ย้ายกลุ่ม:</b> สิทธิ์เปลี่ยนตามกลุ่มใหม่ทันที ความรู้ที่เป็นเจ้าของยังอยู่กับกลุ่มเดิม และเข้าคิวให้ผู้ตรวจกลุ่มเดิมเลือกเจ้าของคนใหม่</li>
+    <li><b>หลายกลุ่ม:</b> ผู้ใช้มีกลุ่มหลักหนึ่งกลุ่ม และเพิ่มกลุ่มรองได้ (รักษาการ ช่วยราชการ) โดยกำหนดวันสิ้นสุด</li>
+    <li><b>ผู้ดูแลระบบ:</b> อ่านได้ทุกชั้นและทุกร่าง ทำได้ทุกอย่างในทุกกลุ่มงาน แต่ยังต้องเดินตามขั้น ส่งกลับต้องมีเหตุผล แก้ audit log ไม่ได้ และลบถาวรได้เฉพาะบัญชี gsic_admin เท่านั้น (เฉพาะเรื่องที่เลิกใช้แล้วหรือร่างที่ไม่เคยเผยแพร่ ลบทีละเรื่อง มีบันทึกทุกครั้ง) การรับรองเรื่องของตัวเองถูกบันทึกแยกให้เห็นชัด จึงควรมีผู้ดูแลระบบเท่าที่จำเป็น</li>
+    <li><b>ใช้กติกาเดียวกันทุกช่องทาง:</b> ตรวจสิทธิ์ใน access control ของ Payload ที่เดียว หน้าเว็บ หลังบ้าน ค้นหา AI และ km-gsic-mcp จึงได้ผลตรงกัน ทุกการแก้บันทึกใน audit log</li>
+  </ul>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="search">
+  <div class="eyebrow">Search &amp; AI</div>
+  <h2>การค้นหาและ AI ผู้ช่วย</h2>
+  <p>ภาษาไทยไม่เว้นวรรคระหว่างคำ จึงต้องตัดคำก่อนค้น และใช้การค้นแบบผสม คือค้นตามคำ (BM25) ควบคู่กับค้นตามความหมาย (เวกเตอร์) จุดสำคัญคือกรองสิทธิ์ตั้งแต่ในคำค้น ผลที่ผู้ใช้ไม่มีสิทธิ์จึงไม่ถูกดึงขึ้นมาเลย รวมถึงไม่ถูกส่งให้ AI</p>
+  <figure>
+    <div class="fig wide">
+      <svg viewBox="0 0 900 245" role="img" aria-label="คำค้นผ่านการตัดคำไทยและคำพ้อง เข้าการค้นแบบผสม BM25 และเวกเตอร์ที่ถูกกรองด้วยสิทธิ์ผู้ใช้ จากนั้นจัดอันดับใหม่ แล้วแยกเป็นหน้าผลค้นหา หรือส่ง top-k ให้ LLM ตอบพร้อมอ้างอิง">
+        <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="n-ext" x="330" y="14" width="150" height="48" rx="8"/><text class="t" x="405" y="35" text-anchor="middle">สิทธิ์ผู้ใช้</text><text class="s" x="405" y="52" text-anchor="middle">กลุ่มจาก SSO · ชั้นการเข้าถึง</text>
+        <line class="e" x1="405" y1="62" x2="405" y2="118" marker-end="url(#ah3)"/><text class="l" x="413" y="95">กรองในคิวรี</text>
+
+        <rect class="n" x="20" y="120" width="110" height="50" rx="8"/><text class="t" x="75" y="142" text-anchor="middle">คำค้น</text><text class="s" x="75" y="159" text-anchor="middle">หรือคำถาม</text>
+        <rect class="n" x="165" y="120" width="130" height="50" rx="8"/><text class="t" x="230" y="142" text-anchor="middle">ตัดคำไทย</text><text class="s" x="230" y="159" text-anchor="middle">+ ขยายคำพ้อง</text>
+        <rect class="n-acc" x="330" y="120" width="150" height="50" rx="8"/><text class="t" x="405" y="142" text-anchor="middle">ค้นแบบผสม</text><text class="s" x="405" y="159" text-anchor="middle">BM25 + เวกเตอร์</text>
+        <rect class="n" x="515" y="120" width="110" height="50" rx="8"/><text class="t" x="570" y="142" text-anchor="middle">จัดอันดับใหม่</text><text class="s" x="570" y="159" text-anchor="middle">rerank</text>
+        <line class="e" x1="130" y1="145" x2="163" y2="145" marker-end="url(#ah3)"/>
+        <line class="e" x1="295" y1="145" x2="328" y2="145" marker-end="url(#ah3)"/>
+        <line class="e" x1="480" y1="145" x2="513" y2="145" marker-end="url(#ah3)"/>
+
+        <rect class="n" x="680" y="60" width="200" height="46" rx="8"/><text class="t" x="780" y="80" text-anchor="middle">หน้าผลค้นหา</text><text class="s" x="780" y="96" text-anchor="middle">facet · ไฮไลต์ · ผู้เชี่ยวชาญ</text>
+        <rect class="n" x="680" y="186" width="200" height="46" rx="8"/><text class="t" x="780" y="206" text-anchor="middle">AI ตอบพร้อมอ้างอิง</text><text class="s" x="780" y="222" text-anchor="middle">LLM ใช้เฉพาะเนื้อหาที่ดึงมา</text>
+        <line class="e" x1="625" y1="135" x2="678" y2="86" marker-end="url(#ah3)"/><text class="l" x="660" y="100" text-anchor="end">รายการ</text>
+        <line class="e" x1="625" y1="155" x2="678" y2="206" marker-end="url(#ah3)"/><text class="l" x="660" y="200" text-anchor="end">top-k</text>
+      </svg>
+    </div>
+    <figcaption>สิทธิ์ถูกใส่เป็นเงื่อนไขของคิวรีก่อนจัดอันดับ ทั้งหน้าผลค้นหาและ AI จึงเห็นเนื้อหาชุดเดียวกับที่ผู้ใช้มีสิทธิ์อ่าน</figcaption>
+  </figure>
+  <h3>หลักการใช้ AI</h3>
+  <ul class="plain">
+    <li>ตอบจากคลังความรู้เท่านั้น ทุกคำตอบมีลิงก์แหล่งที่มา ถ้าไม่พบให้ตอบว่าไม่พบและเสนอให้ถามผู้เชี่ยวชาญ</li>
+    <li>ไม่ใช้ความรู้สถานะเลิกใช้หรือเลยรอบทบทวนเกิน 90 วันในการตอบ</li>
+    <li>คำถามที่ AI ตอบไม่ได้เข้ารายการช่องว่างความรู้ (ป้อนกลับขั้น 1 ของวัฏจักร)</li>
+    <li>AI ช่วยร่าง สรุป และเสนอแท็กได้ แต่มนุษย์เป็นผู้กดยืนยันและอนุมัติเสมอ</li>
+    <li>เนื้อหาชั้น “จำกัดเฉพาะกลุ่ม” ส่งเข้าโมเดลที่ติดตั้งภายในเท่านั้น</li>
+  </ul>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="security">
+  <div class="eyebrow">Access &amp; Compliance</div>
+  <h2>สิทธิ์ ความปลอดภัย และข้อกฎหมาย</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>ชั้นการเข้าถึง</th><th>ใครเห็น</th><th>ตัวอย่าง</th></tr></thead>
+    <tbody>
+      <tr><td>สาธารณะ</td><td>ทุกคน รวมหน่วยงานเครือข่าย (ถ้าเปิดภายหลัง)</td><td>คู่มือใช้ gdcatalog สำหรับหน่วยงาน, อภิธานศัพท์</td></tr>
+      <tr><td>ภายใน สสช.</td><td>บุคลากร สสช. ทุกคน</td><td>แนวปฏิบัติด้านมาตรฐานข้อมูล</td></tr>
+      <tr><td>ภายในศูนย์ฯ <span class="pill req">ค่าเริ่มต้น</span></td><td>บุคลากรศูนย์ฯ</td><td>SOP, AAR, สูตรข้อมูล</td></tr>
+      <tr><td>จำกัดเฉพาะกลุ่ม</td><td>รายชื่อหรือกลุ่มงานที่กำหนด</td><td>ร่าง TOR, ข้อมูลที่ยังไม่เผยแพร่</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">เอกสารชั้นความลับทางราชการ (ลับ ลับมาก ลับที่สุด) ไม่เก็บในระบบนี้ ให้ใช้ช่องทางตามระเบียบว่าด้วยการรักษาความลับของทางราชการ</p>
+  <h3>ข้อกำหนดที่ต้องสอดคล้อง</h3>
+  <ul class="plain">
+    <li><b>PDPA 2562</b> ไม่ใส่ข้อมูลส่วนบุคคลในเนื้อหาความรู้, ตัวอย่างข้อมูลต้องปิดบังก่อน, มีประกาศความเป็นส่วนตัวสำหรับข้อมูลการใช้งาน</li>
+    <li><b>พ.ร.บ.การรักษาความมั่นคงปลอดภัยไซเบอร์ 2562</b> และแนวทาง OWASP ASVS: TLS, 2FA สำหรับผู้ใช้ทุกคน, สแกนช่องโหว่ก่อนขึ้นระบบจริง, เก็บ log ไม่น้อยกว่า 90 วัน</li>
+    <li><b>ธรรมาภิบาลข้อมูลภาครัฐ</b> (สพร.): ระบุเจ้าของ จัดชั้นข้อมูล และมีคำอธิบายข้อมูลทุกชิ้น ซึ่งตรงกับ metadata บังคับ</li>
+    <li><b>มาตรฐานเว็บไซต์ภาครัฐ</b> และ WCAG 2.1 AA</li>
+    <li><b>ลิขสิทธิ์</b>: เอกสารจากหน่วยงานภายนอกใส่เป็นลิงก์แทนการอัปโหลดไฟล์ เว้นแต่ได้รับอนุญาต</li>
+    <li><b>สำรองข้อมูล</b>: รายวันแบบ incremental, รายสัปดาห์แบบเต็ม, ทดสอบกู้คืนทุกไตรมาส, RPO 24 ชั่วโมง</li>
+  </ul>
+</section>
+
+<!-- ============ 12b ============ -->
+<section id="accounts">
+  <div class="eyebrow">Accounts &amp; 2FA</div>
+  <h2>บัญชีผู้ใช้ การเข้าสู่ระบบ และ 2FA</h2>
+  <p>ระบบไม่เปิดให้สมัครเองและไม่มี mail server ผู้ดูแลระบบจึงเป็นผู้สร้างบัญชีและออกลิงก์ activate จากหน้า “จัดการผู้ใช้” ในหลังบ้าน แล้วคัดลอกลิงก์ไปส่งให้ผู้ใช้เองทางแชตส่วนตัวหรือส่งต่อหน้า ผู้ใช้เปิดลิงก์เพื่อตั้งรหัสผ่าน แล้ว login ครั้งแรกเพื่อสแกน QR code ผูกแอป 2FA</p>
+  <p>แบ่งงานกันชัดเจน: <b>แอปของเรา</b> ทำแค่ออกและตรวจลิงก์ ส่วน <b>Keycloak</b> ดูแลรหัสผ่าน OTP การล็อกบัญชี และ session ซึ่งเป็นส่วนที่ทำเองให้ปลอดภัยได้ยาก</p>
+  <figure>
+    <div class="fig wide">
+      <svg viewBox="0 0 900 245" role="img" aria-label="Admin สร้างบัญชีและคัดลอกลิงก์ส่งเอง ผู้ใช้เปิดลิงก์ตั้งรหัสผ่าน login ครั้งแรกแล้วสแกน QR และกรอกรหัส 6 หลัก เบื้องหลังแอปออก token ที่เก็บแบบ hash ตรวจ token แล้วเรียก Keycloak ตั้งรหัสผ่าน และ Keycloak บังคับตั้งค่า OTP">
+        <defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="n" x="20" y="40" width="160" height="62" rx="10"/><text class="s" x="100" y="57" text-anchor="middle">ADMIN</text><text class="t" x="100" y="76" text-anchor="middle">1 · สร้างบัญชี</text><text class="s" x="100" y="93" text-anchor="middle">username · ชื่อ · บทบาท</text>
+        <rect class="n" x="195" y="40" width="160" height="62" rx="10"/><text class="s" x="275" y="57" text-anchor="middle">ADMIN</text><text class="t" x="275" y="76" text-anchor="middle">2 · คัดลอกลิงก์ส่งเอง</text><text class="s" x="275" y="93" text-anchor="middle">แชตส่วนตัว · ส่งต่อหน้า</text>
+        <rect class="n" x="370" y="40" width="160" height="62" rx="10"/><text class="s" x="450" y="57" text-anchor="middle">ผู้ใช้</text><text class="t" x="450" y="76" text-anchor="middle">3 · เปิดลิงก์ ตั้งรหัสผ่าน</text><text class="s" x="450" y="93" text-anchor="middle">หน้า /activate ของแอป</text>
+        <rect class="n" x="545" y="40" width="160" height="62" rx="10"/><text class="s" x="625" y="57" text-anchor="middle">ผู้ใช้</text><text class="t" x="625" y="76" text-anchor="middle">4 · login ครั้งแรก</text><text class="s" x="625" y="93" text-anchor="middle">สแกน QR ด้วย Authenticator</text>
+        <rect class="n-acc" x="720" y="40" width="160" height="62" rx="10"/><text class="s" x="800" y="57" text-anchor="middle">ผู้ใช้</text><text class="t" x="800" y="76" text-anchor="middle">5 · กรอกรหัส 6 หลัก</text><text class="s" x="800" y="93" text-anchor="middle">บัญชีพร้อมใช้</text>
+        <line class="e" x1="180" y1="71" x2="193" y2="71" marker-end="url(#ah5)"/>
+        <line class="e" x1="355" y1="71" x2="368" y2="71" marker-end="url(#ah5)"/>
+        <line class="e" x1="530" y1="71" x2="543" y2="71" marker-end="url(#ah5)"/>
+        <line class="e" x1="705" y1="71" x2="718" y2="71" marker-end="url(#ah5)"/>
+
+        <text class="l" x="20" y="134">เบื้องหลัง</text>
+        <line class="e" x1="100" y1="102" x2="100" y2="148" stroke-dasharray="3 3"/>
+        <line class="e" x1="275" y1="102" x2="275" y2="148" stroke-dasharray="3 3"/>
+        <line class="e" x1="450" y1="102" x2="450" y2="148" stroke-dasharray="3 3"/>
+        <line class="e" x1="625" y1="102" x2="625" y2="148" stroke-dasharray="3 3"/>
+        <rect class="n-ext" x="20" y="150" width="160" height="80" rx="8"/>
+        <text class="s" x="100" y="174" text-anchor="middle">Keycloak สร้าง user</text><text class="s" x="100" y="192" text-anchor="middle">แอปออก token สุ่ม</text><text class="s" x="100" y="210" text-anchor="middle">เก็บแค่ hash · 72 ชม.</text>
+        <rect class="n-ext" x="195" y="150" width="160" height="80" rx="8"/>
+        <text class="s" x="275" y="174" text-anchor="middle">ลิงก์คือกุญแจของบัญชี</text><text class="s" x="275" y="192" text-anchor="middle">ส่งถึงเจ้าตัวเท่านั้น</text><text class="s" x="275" y="210" text-anchor="middle">ห้ามโพสต์ในกลุ่ม</text>
+        <rect class="n-ext" x="370" y="150" width="160" height="80" rx="8"/>
+        <text class="s" x="450" y="174" text-anchor="middle">แอปตรวจ token</text><text class="s" x="450" y="192" text-anchor="middle">เรียก Keycloak ตั้งรหัส</text><text class="s" x="450" y="210" text-anchor="middle">token ใช้ซ้ำไม่ได้อีก</text>
+        <rect class="n-ext" x="545" y="150" width="160" height="80" rx="8"/>
+        <text class="s" x="625" y="174" text-anchor="middle">Keycloak บังคับ</text><text class="s" x="625" y="192" text-anchor="middle">ตั้งค่า OTP ครั้งแรก</text><text class="s" x="625" y="210" text-anchor="middle">แสดง QR code</text>
+      </svg>
+    </div>
+    <figcaption>ผู้ดูแลระบบไม่เคยเห็นหรือตั้งรหัสผ่านแทนผู้ใช้ สิ่งที่ admin ถือคือลิงก์ที่ใช้ได้ครั้งเดียวและหมดอายุเอง</figcaption>
+  </figure>
+
+  <p><b>การเข้าสู่ระบบทุกครั้ง:</b> กรอก username และรหัสผ่าน แล้วกรอกรหัส 6 หลักจากแอป Authenticator ซึ่งเปลี่ยนทุก 30 วินาที ใช้ได้ทั้ง Google Authenticator, Microsoft Authenticator และแอป TOTP อื่น</p>
+
+  <h3>ลิงก์ที่ admin ออกได้</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>ลิงก์</th><th>ใช้เมื่อ</th><th>อายุ</th><th>ผู้ใช้ทำอะไรได้</th></tr></thead>
+    <tbody>
+      <tr><td>ลิงก์ activate</td><td>บัญชีใหม่</td><td class="num">72 ชั่วโมง</td><td>ตั้งรหัสผ่านครั้งแรก แล้วไปสแกน QR ตอน login</td></tr>
+      <tr><td>ลิงก์ตั้งรหัสผ่านใหม่</td><td>ลืมรหัสผ่าน</td><td class="num">24 ชั่วโมง</td><td>ตั้งรหัสใหม่ 2FA เดิมยังใช้ได้</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li>ใช้ได้ครั้งเดียว ออกลิงก์ใหม่เมื่อไร ลิงก์เก่าของบัญชีนั้นใช้ไม่ได้ทันที</li>
+    <li>ฐานข้อมูลเก็บเฉพาะ hash (SHA-256) ของ token ถ้าฐานข้อมูลรั่ว ลิงก์ก็ยังใช้ไม่ได้</li>
+    <li>หน้าออกลิงก์แสดงลิงก์ครั้งเดียวพร้อมปุ่มคัดลอก ถ้าปิดหน้าไปแล้วให้ออกลิงก์ใหม่</li>
+    <li>หน้า /activate ให้ผู้ใช้พิมพ์ username ของตัวเองยืนยันก่อนตั้งรหัส กันกรณีลิงก์ไปถึงคนผิด</li>
+    <li>บันทึกว่า admin คนไหนออกลิงก์ให้บัญชีไหน เมื่อไร และลิงก์ถูกใช้เมื่อไร</li>
+  </ul>
+
+  <h3>ค่าที่ตั้งใน Keycloak</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>เรื่อง</th><th>ค่าที่เสนอ</th></tr></thead>
+    <tbody>
+      <tr><td>สมัครสมาชิกเอง</td><td>ปิด (<span class="mono">registrationAllowed = false</span>)</td></tr>
+      <tr><td>ลืมรหัสผ่านด้วยตัวเอง</td><td>ปิด (<span class="mono">resetPasswordAllowed = false</span>) เพราะไม่มีอีเมล ให้ติดต่อ admin</td></tr>
+      <tr><td>ชื่อที่ใช้ login</td><td>username เท่านั้น (<span class="mono">loginWithEmailAllowed = false</span>) ไม่บังคับมีอีเมล</td></tr>
+      <tr><td>2FA</td><td>TOTP บังคับทุกคน, 6 หลัก, รอบ 30 วินาที, SHA1 (ค่าที่ Google Authenticator รองรับ)</td></tr>
+      <tr><td>นโยบายรหัสผ่าน</td><td>อย่างน้อย 12 ตัว, มีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และตัวเลข, ห้ามเหมือน username, ห้ามซ้ำ 5 รหัสล่าสุด</td></tr>
+      <tr><td>กันการเดารหัส</td><td>ผิด 5 ครั้งติดกัน ล็อกบัญชี 15 นาที</td></tr>
+      <tr><td>Session</td><td>ไม่ใช้งาน 30 นาทีให้ login ใหม่, อยู่ในระบบได้สูงสุด 10 ชั่วโมง</td></tr>
+      <tr><td>Flow ของ 2FA</td><td>ตั้งเป็นบังคับ (REQUIRED) ไม่ใช่แบบมีเงื่อนไข และปิดหน้า account ไม่ให้ผู้ใช้ลบ OTP เอง</td></tr>
+      <tr><td>Service account</td><td>Keycloak 26.8 ต้องเพิ่ม client scope <span class="mono">kc-admin-api</span> ให้ client ที่เรียก Admin API (ตั้งโดย scripts/keycloak_setup.py)</td></tr>
+      <tr><td>บันทึกเหตุการณ์</td><td>เปิด login events และ admin events เก็บ 90 วัน</td></tr>
+      <tr><td>สิทธิ์ของแอป</td><td>service account ของแอปได้แค่สิทธิ์จัดการผู้ใช้ (<span class="mono">manage-users</span>) ในขอบเขตของ realm นี้</td></tr>
+      <tr><td>หน้า login</td><td>ปรับธีมเป็นของศูนย์ฯ และแสดงข้อความภาษาไทย</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>สิ่งที่ admin ทำได้จากหน้าจัดการผู้ใช้</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>เหตุการณ์</th><th>admin กด</th><th>ผลกับผู้ใช้</th></tr></thead>
+    <tbody>
+      <tr><td>ลิงก์เชิญหมดอายุ หรือส่งผิดคน</td><td>ออกลิงก์ activate ใหม่</td><td>ลิงก์เก่าใช้ไม่ได้ ใช้ลิงก์ใหม่ทำขั้น 3–5</td></tr>
+      <tr><td>ลืมรหัสผ่าน</td><td>ออกลิงก์ตั้งรหัสผ่านใหม่</td><td>ตั้งรหัสใหม่เองผ่านลิงก์</td></tr>
+      <tr><td>เปลี่ยนมือถือ ลบแอป</td><td>รีเซ็ต 2FA</td><td>ไม่ต้องใช้ลิงก์ login ครั้งถัดไปด้วยรหัสผ่านแล้วสแกน QR ใหม่</td></tr>
+      <tr><td>ใส่รหัสผิดจนถูกล็อก</td><td>ปลดล็อก</td><td>login ได้ทันที</td></tr>
+      <tr><td>สงสัยว่าบัญชีรั่ว</td><td>ออกจากระบบทุกอุปกรณ์ + รีเซ็ต 2FA + ออกลิงก์ตั้งรหัสผ่านใหม่</td><td>ทุก session หลุด ต้องตั้งรหัสและสแกน QR ใหม่</td></tr>
+      <tr><td>เปลี่ยนบทบาท กลุ่มงาน</td><td>แก้บทบาท</td><td>มีผลภายใน 5 นาที (อายุ access token)</td></tr>
+      <tr><td>ย้ายออก พ้นสภาพ</td><td>ปิดบัญชี (ไม่ลบ)</td><td>login ไม่ได้ ลิงก์ที่ค้างอยู่ใช้ไม่ได้ ความรู้ที่เป็นเจ้าของเข้าคิวโอน</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>หลักการ</h3>
+  <ul class="plain">
+    <li>admin ไม่ตั้งรหัสชั่วคราวให้ผู้ใช้ และไม่ถามรหัสผ่านหรือรหัส 6 หลักจากผู้ใช้</li>
+    <li>บัญชี admin ต้องใช้ 2FA เช่นกัน และควรมี admin อย่างน้อย 2 คน เพื่อรีเซ็ตให้กันได้</li>
+    <li>admin คนแรกสร้างผ่านหน้าจัดการของ Keycloak โดยตรงตอนติดตั้งระบบ คนถัดไปใช้หน้าจัดการผู้ใช้ตามปกติ</li>
+    <li>หน้าจัดการผู้ใช้ต้องมีตั้งแต่ระยะ 1 เพราะหน้าจัดการของ Keycloak ออกลิงก์ให้คัดลอกเองไม่ได้</li>
+    <li>แจ้งเตือนอื่น ๆ ของระบบ (งานรอตรวจ ถึงรอบทบทวน มีคนตอบคำถาม) แสดงในระบบผ่านกระดิ่งแจ้งเตือน และส่งต่อ MS Teams หรือ LINE OA ได้ถ้าหน่วยงานมี</li>
+    <li>ถ้าภายหลังมี mail server หรือต้องการเชื่อม AD ของ สสช. เพิ่มใน Keycloak ได้โดยไม่ต้องแก้แอป</li>
+  </ul>
+</section>
+
+<!-- ============ 12c ============ -->
+<section id="mcp">
+  <div class="eyebrow">MCP Server</div>
+  <h2>km-gsic-mcp: ค้นและอ่านความรู้จากแอปที่รองรับ MCP</h2>
+  <p><b>รุ่นแรก (ระยะ 2a):</b> พัฒนาเป็นโปรเจกต์ Python แยกจาก GSIC Knowledge Hub ติดตั้งและออกรุ่นได้เอง ให้ Claude Desktop, Codex หรือแอปอื่นที่รองรับ MCP แบบ <span class="mono">stdio</span> เปิดโปรแกรมชุดเดียวกันบนเครื่องผู้ใช้ผ่าน <span class="mono">uv</span> รุ่นแรกมีสองเครื่องมือคือค้นหาและอ่านความรู้ฉบับเผยแพร่</p>
+
+  <h3 id="mcp-read-v1">รุ่นแรก: ค้นหาและอ่าน</h3>
+  <figure>
+    <div class="fig wide">
+      <svg viewBox="0 0 900 215" role="img" aria-label="แอปที่รองรับ MCP เปิด km-gsic-mcp บนเครื่องผู้ใช้ผ่าน stdio แล้ว km-gsic-mcp เรียก KM API ด้วย HTTPS และโทเคนอ่านของผู้ใช้ KM API ตรวจสิทธิ์ก่อนค้น OpenSearch หรืออ่าน PostgreSQL และบันทึก audit">
+        <defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="n" x="20" y="40" width="170" height="60" rx="10"/><text class="t" x="105" y="66" text-anchor="middle">แอปที่รองรับ MCP</text><text class="s" x="105" y="85" text-anchor="middle">Claude Desktop · Codex</text>
+        <rect class="n-acc" x="270" y="40" width="170" height="60" rx="10"/><text class="t" x="355" y="66" text-anchor="middle">km-gsic-mcp</text><text class="s" x="355" y="85" text-anchor="middle">Python · uv · เครื่องผู้ใช้</text>
+        <rect class="n" x="530" y="40" width="170" height="60" rx="10"/><text class="t" x="615" y="66" text-anchor="middle">KM API</text><text class="s" x="615" y="85" text-anchor="middle">สิทธิ์ · ชั้นข้อมูล · สถานะ</text>
+        <rect class="n" x="770" y="40" width="110" height="60" rx="10"/><text class="t" x="825" y="66" text-anchor="middle">คลังความรู้</text><text class="s" x="825" y="85" text-anchor="middle">ฉบับเผยแพร่</text>
+        <rect class="n-ext" x="530" y="150" width="170" height="50" rx="10"/><text class="t" x="615" y="171" text-anchor="middle">audit_logs</text><text class="s" x="615" y="188" text-anchor="middle">ช่องทาง MCP</text>
+        <line class="e" x1="190" y1="70" x2="268" y2="70" marker-end="url(#ah6)"/><text class="l" x="229" y="62" text-anchor="middle">MCP</text><text class="s" x="229" y="88" text-anchor="middle">stdio</text>
+        <line class="e" x1="440" y1="70" x2="528" y2="70" marker-end="url(#ah6)"/><text class="l" x="484" y="62" text-anchor="middle">HTTPS</text><text class="s" x="484" y="88" text-anchor="middle">โทเคนอ่าน</text>
+        <line class="e" x1="700" y1="70" x2="768" y2="70" marker-end="url(#ah6)"/><text class="l" x="734" y="62" text-anchor="middle">ค้น · อ่าน</text>
+        <line class="e" x1="615" y1="100" x2="615" y2="148" marker-end="url(#ah6)"/><text class="l" x="623" y="130">บันทึก</text>
+      </svg>
+    </div>
+    <figcaption>km-gsic-mcp ไม่ต่อฐานข้อมูลและไม่ตัดสินสิทธิ์เอง KM API ตรวจสิทธิ์ ชั้นข้อมูล และสถานะเผยแพร่ด้วยกติกาชุดเดียวกับหน้าเว็บ</figcaption>
+  </figure>
+  <p>เซิร์ฟเวอร์ใช้โปรโตคอล MCP มาตรฐานและเรียกเฉพาะ KM API จึงทำงานได้โดยไม่ต้องมี API key หรือ Subscription ของ OpenAI, Anthropic หรือค่ายโมเดลอื่น ส่วนบัญชีและแพ็กเกจสำหรับใช้โมเดลขึ้นอยู่กับแอปที่ผู้ใช้เลือก ต้องตรวจความเข้ากันได้กับโพรโทคอลของทั้งสองแอปก่อนล็อกเวอร์ชันที่รองรับ</p>
+  <p><b>เวอร์ชันโพรโทคอล:</b> ข้อกำหนด MCP รุ่น 2026-07-28 ตัดขั้น <span class="mono">initialize</span> ทำงานแบบไม่มีสถานะ และบังคับให้มี <span class="mono">server/discover</span> ส่วนรุ่น 2025-11-25 ยังใช้ <span class="mono">initialize</span> แอปแต่ละตัวอาจใช้คนละรุ่น เซิร์ฟเวอร์จึงต้องรองรับทั้งสองแบบ</p>
+  <p><b>ตัดสินใจแล้ว (2 ธ.ค. 2569):</b> ใช้ MCP Python SDK ทางการ (<span class="mono">mcp</span> 2.3.0 สัญญาอนุญาต MIT ไม่ผูกกับค่ายโมเดลใด) ทดสอบด้วยเซิร์ฟเวอร์ตัวอย่างสองเครื่องมือบน Python 3.13 และ Windows ผ่าน <span class="mono">stdio</span> แล้ว โค้ดชุดเดียวตอบได้ทั้งรุ่น 2025-11-25 และ 2026-07-28 รับส่งข้อความไทยถูกต้อง ส่งผลทั้งแบบมีโครงสร้างและแบบข้อความ และปฏิเสธ <span class="mono">limit</span> เกิน 20 กับโพรโทคอลที่ไม่รู้จัก ยังต้องทดสอบกับ Claude Desktop และ Codex จริงในช่วงนำร่อง</p>
+
+  <h3 id="mcp-read-tools">รุ่นแรก: เครื่องมือ MCP</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>เครื่องมือ</th><th>ข้อมูลเข้า</th><th>ผลลัพธ์</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">km_search</td><td><span class="mono">query</span> ภาษาไทยหรืออังกฤษ ตัวกรองเสริม <span class="mono">type</span>, <span class="mono">category</span>, <span class="mono">unit</span> (กลุ่มงาน), <span class="mono">year</span> และ <span class="mono">cursor</span> สำหรับหน้าถัดไป กำหนด <span class="mono">limit</span> เริ่มต้น 5 สูงสุด 20</td><td>รายการ <span class="mono">id</span>, ชื่อเรื่อง, ประเภท, หมวด, กลุ่มงานเจ้าของ, ข้อความสั้น, วันที่ปรับปรุง, <span class="mono">review_status</span> และลิงก์ถาวร พร้อม <span class="mono">next_cursor</span> ถ้ามี</td></tr>
+      <tr><td class="mono">km_get_knowledge</td><td><span class="mono">id</span> จากผลค้น และ <span class="mono">cursor</span> สำหรับอ่านต่อ</td><td>Markdown ของฉบับเผยแพร่ พร้อมชื่อเรื่อง เวอร์ชัน วันที่ปรับปรุง วันทบทวน <span class="mono">review_status</span> ลิงก์ถาวร และ <span class="mono">next_cursor</span> ถ้ามี</td></tr>
+    </tbody>
+  </table></div>
+  <p>เช่น ผู้ใช้ถามว่า “มีคู่มือนำเข้าชุดข้อมูลจังหวัดเข้า gdcatalog ไหม” แอปเรียก <span class="mono">km_search</span> แล้วนำ <span class="mono">id</span> ไปเรียก <span class="mono">km_get_knowledge</span> เพื่ออ่านและตอบพร้อมลิงก์ต้นฉบับ ทั้งสองเครื่องมือประกาศว่าอ่านอย่างเดียวและส่งผลทั้งแบบมีโครงสร้างและแบบข้อความ ให้แอปใช้ข้อความจากคลังเป็นข้อมูลอ้างอิงเท่านั้น</p>
+  <p><span class="mono">id</span> คือ <span class="mono">shortId</span> ตัวเดียวกับ<a href="#embed">ลิงก์ถาวร</a> (<span class="mono">/k/7QX2</span>) และใช้เกณฑ์เดียวกับ<a href="#search">หลักการใช้ AI</a>: ความรู้ที่ถึงรอบทบทวนยังค้นได้แต่ระบุสถานะให้เห็น ส่วนความรู้ที่เลิกใช้หรือเลยรอบทบทวนเกิน 90 วันไม่ส่งผ่าน MCP</p>
+
+  <h3 id="mcp-api-contract">รุ่นแรก: สัญญากับ KM API (เส้นทางที่เสนอ)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>API</th><th>หน้าที่ของระบบหลัก</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">GET /api/km/v1/knowledge/search</td><td>ใช้ระบบค้นของเว็บ กรองสิทธิ์ ชั้นข้อมูล และสถานะเผยแพร่ก่อนคืนชื่อเรื่องหรือสร้างข้อความสั้น ส่งผลเป็นหน้า หากไม่พบผลให้คืนรายการว่าง</td></tr>
+      <tr><td class="mono">GET /api/km/v1/knowledge/{id}</td><td>ตรวจสิทธิ์ทุกครั้งแม้เปิดด้วย id โดยตรง ส่ง Markdown จากฉบับเผยแพร่ แบ่งตามหัวข้อเมื่อเนื้อหายาว และผูกตัวชี้อ่านต่อกับเอกสารและเวอร์ชันเดียวกัน</td></tr>
+    </tbody>
+  </table></div>
+  <p>MCP ตรวจรูปแบบข้อมูลเข้าและแปลงผลลัพธ์ ส่วน KM API ตัดสินสิทธิ์และเข้าถึง PostgreSQL หรือ OpenSearch สำหรับเอกสารที่ไม่พบหรือผู้ใช้ไม่มีสิทธิ์ ให้ API ตอบ <span class="mono">404</span> เหมือนกันเพื่อไม่เปิดเผยว่ามีเอกสารอยู่ แยก <span class="mono">401</span> สำหรับโทเคนหมดอายุหรือใช้ไม่ได้, <span class="mono">429</span> สำหรับการเรียกถี่เกินไป และข้อผิดพลาดเมื่อ API ติดต่อไม่ได้</p>
+  <p>สองฝั่งตกลงชื่อเส้นทาง รูปแบบคำขอและผลลัพธ์ ตัวอย่าง JSON และรูปแบบข้อผิดพลาดร่วมกันก่อน ฝั่ง MCP ใช้ API จำลองเพื่อเริ่มงานได้ระหว่างพัฒนา Next.js/Payload</p>
+
+  <h3>รุ่นแรก: โทเคนและการจำกัดข้อมูล</h3>
+  <ul class="plain">
+    <li><b>โทเคนรายผู้ใช้:</b> ผู้ใช้เข้าสู่เว็บ KM ผ่าน Keycloak และออกโทเคน MCP ที่มีขอบเขต “อ่าน” จาก “พื้นที่ของฉัน › โทเคน MCP” โทเคนอายุไม่เกิน 90 วัน เพิกถอนได้ทันที ฝั่ง KM เก็บเฉพาะ hash และตรวจขอบเขตพร้อมสิทธิ์ปัจจุบันของผู้ใช้ทุกคำขอ</li>
+    <li><b>เก็บโทเคนบนเครื่อง:</b> ใช้ที่เก็บข้อมูลลับของระบบปฏิบัติการ (Windows Credential Manager ผ่านไลบรารี <span class="mono">keyring</span>) ส่วนที่อยู่ระบบตั้งด้วย <span class="mono">KM_API_URL</span> สำหรับการพัฒนาให้ฉีดผ่านตัวแปรแวดล้อมของกระบวนการโดยไม่ใส่โทเคนจริงในไฟล์ตั้งค่าตัวอย่างหรือส่งให้โมเดล</li>
+    <li><b>เพดานสำหรับช่องทาง MCP:</b> ผู้ใช้ต้องมีสิทธิ์อ่านและ KM API ต้องอนุญาตให้ส่งข้อมูลชั้นนั้นผ่าน MCP ด้วย การรันบนเครื่องยังอาจส่งผลให้แอปนำเนื้อหาเข้าโมเดลคลาวด์ เริ่มนำร่องกับเนื้อหาสาธารณะที่ได้รับอนุญาตหรือข้อมูลทดสอบ แล้วเปิดชั้นอื่นตามนโยบายหน่วยงาน ชื่อไคลเอนต์ใช้ประกอบบันทึกเท่านั้น</li>
+    <li><b>Audit:</b> KM API บันทึกผู้ใช้ เวลา ช่องทาง MCP เครื่องมือ ผลการเรียก และ id เอกสารเมื่อมีการอ่าน Log วินิจฉัยใน MCP เขียนไปที่ <span class="mono">stderr</span> โดยไม่ใส่โทเคน คำค้นดิบ หรือเนื้อหาเอกสาร</li>
+  </ul>
+
+  <h3 id="mcp-local-setup">รุ่นแรก: โปรเจกต์แยกและการรันบนเครื่อง</h3>
+  <p>มี <span class="mono">pyproject.toml</span>, <span class="mono">uv.lock</span> และคำสั่ง <span class="mono">km-gsic-mcp</span> ของตัวเอง ใช้ SDK ดูแลการสื่อสาร MCP แล้วแยกตัวเรียก KM API, นิยามเครื่องมือและชุดข้อมูลจำลอง ใช้ <span class="mono">stdout</span> เฉพาะข้อความ MCP แบบ UTF-8 ตามข้อกำหนดของ <span class="mono">stdio</span></p>
+  <pre class="code">uv run --project "C:\path\to\km-gsic-mcp" --locked km-gsic-mcp</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>แอป</th><th>การตั้งค่าบน Windows</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Desktop</td><td>เพิ่ม <span class="mono">km-gsic</span> ใต้ <span class="mono">mcpServers</span> ใน <span class="mono">claude_desktop_config.json</span> ให้ <span class="mono">command</span> ชี้ไปที่ <span class="mono">uv.exe</span> และใช้ <span class="mono">args</span> ตามคำสั่งด้านบน <a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">คู่มือเชื่อมต่อ</a></td></tr>
+      <tr><td>Codex</td><td>เพิ่มเซิร์ฟเวอร์ชนิด <span class="mono">stdio</span> ในการตั้งค่า MCP หรือใน <span class="mono">[mcp_servers.km-gsic]</span> ของ <span class="mono">config.toml</span> ใช้ <span class="mono">command</span> และ <span class="mono">args</span> ชุดเดียวกัน <a href="https://developers.openai.com/codex/mcp">คู่มือเชื่อมต่อ</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">คำสั่งเป็นตัวอย่างสำหรับโปรเจกต์ที่จะพัฒนา <a href="https://modelcontextprotocol.io/specification/">ข้อกำหนด MCP</a> · <a href="https://docs.astral.sh/uv/concepts/projects/sync/">การล็อกเวอร์ชันด้วย uv</a></p>
+
+  <h3>รุ่นแรก: เกณฑ์พร้อมใช้นำร่อง</h3>
+  <ol class="plain">
+    <li>Claude Desktop และ Codex บน Windows เปิดเซิร์ฟเวอร์ด้วยคำสั่งเดียวกัน เห็นสองเครื่องมือ ค้นภาษาไทย และอ่านความรู้พร้อมลิงก์อ้างอิงได้</li>
+    <li>บัญชีต่างบทบาทได้ผลตามสิทธิ์ เอกสารที่ถูกกันออกไม่แสดงชื่อ ข้อความสั้น หรือเนื้อหาแม้เรียกด้วย id โดยตรง</li>
+    <li>อ่านเอกสารยาวต่อได้โดยอ้างอิงฉบับเดียวกัน และแยกกรณีไม่พบผล โทเคนหมดอายุ และ API ติดต่อไม่ได้</li>
+    <li>เพิกถอนโทเคนแล้วคำขอถัดไปถูกปฏิเสธและตรวจสอบย้อนหลังผ่าน Audit ของ KM ได้</li>
+  </ol>
+
+  <h3>ระยะต่อยอด: เครื่องมือที่เสนอ</h3>
+  <p>รุ่นค้นหาและอ่านครอบคลุมสองเครื่องมือข้างต้น เครื่องมืออื่นเป็นงานสำหรับวางแผนหลังนำร่อง เครื่องมืออ่านที่งานสร้างร่างหรืองานตรวจต้องใช้จัดไว้ระยะเดียวกับงานนั้น ส่วนการอนุมัติและเผยแพร่ใช้ขั้นตอนของระบบหลัก</p>
+  <div class="tbl"><table>
+    <thead><tr><th>เครื่องมือ</th><th>ทำอะไร</th><th>ขอบเขตที่ต้องมี</th><th>ระยะที่เสนอ</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">km_get_template</td><td>โครงหัวข้อและฟิลด์บังคับของแต่ละประเภทเนื้อหา</td><td>อ่าน</td><td>2b</td></tr>
+      <tr><td class="mono">km_list_taxonomy</td><td>หมวด แท็ก และคำพ้อง เพื่อให้แอปใช้คำมาตรฐาน</td><td>อ่าน</td><td>2b</td></tr>
+      <tr><td class="mono">km_find_similar</td><td>หาความรู้ที่ซ้ำหรือใกล้เคียงก่อนสร้างใหม่</td><td>อ่าน</td><td>2b</td></tr>
+      <tr><td class="mono">km_find_experts</td><td>หาผู้เชี่ยวชาญตามหัวข้อ</td><td>อ่าน</td><td>2c</td></tr>
+      <tr><td class="mono">km_search_datasets</td><td>ค้นชุดข้อมูลที่ซิงก์จาก gdcatalog / StatHub เพื่อลิงก์กับความรู้</td><td>อ่าน</td><td>ต่อยอดหลังนำร่อง</td></tr>
+      <tr><td class="mono">km_list_my_tasks</td><td>งานรอตรวจ ความรู้ถึงรอบทบทวน คำถามที่รอตอบ</td><td>อ่าน</td><td>2c</td></tr>
+      <tr><td class="mono">km_get_share_links</td><td>ลิงก์ถาวรและโค้ดฝังของความรู้ (ตามชั้นการเข้าถึง)</td><td>อ่าน</td><td>ต่อยอดหลังนำร่อง</td></tr>
+      <tr><td class="mono">km_create_draft</td><td>สร้างร่างตามแม่แบบ ตรวจฟิลด์บังคับ คืนรายการที่ยังขาด</td><td>เขียนร่าง</td><td>2b</td></tr>
+      <tr><td class="mono">km_update_draft</td><td>แก้ร่าง หรือเปิดร่างเวอร์ชันใหม่ของความรู้ที่เผยแพร่แล้ว (ฉบับเผยแพร่ยังอยู่จนกว่าจะอนุมัติ)</td><td>เขียนร่าง</td><td>2b</td></tr>
+      <tr><td class="mono">km_import_document</td><td>นำเข้า Word / PDF ผ่าน Docling แล้วคืนเป็นร่างตามแม่แบบที่เลือก</td><td>เขียนร่าง</td><td>2b</td></tr>
+      <tr><td class="mono">km_attach_file</td><td>แนบไฟล์ (แบบฟอร์ม ภาพแผนผัง) เข้าความรู้</td><td>เขียนร่าง</td><td>2b</td></tr>
+      <tr><td class="mono">km_submit_for_review</td><td>ส่งร่างเข้าคิวตรวจพร้อมหมายเหตุ</td><td>เขียนร่าง</td><td>2b</td></tr>
+      <tr><td class="mono">km_mark_reviewed</td><td>เจ้าของยืนยันว่าความรู้ยังถูกต้องในรอบทบทวน</td><td>เจ้าของความรู้</td><td>2c</td></tr>
+      <tr><td class="mono">km_review</td><td>อนุมัติหรือตีกลับพร้อมความเห็น ต้องส่ง <span class="mono">confirm: true</span></td><td>ผู้ตรวจ</td><td>2c</td></tr>
+      <tr><td class="mono">km_log_reuse</td><td>บันทึกว่านำความรู้ไปใช้กับงานอะไร ช่วยได้แค่ไหน ประหยัดเวลาเท่าไร</td><td>บันทึกการใช้</td><td>2b</td></tr>
+      <tr><td class="mono">km_answer_question</td><td>ตอบคำถามในกระดานถาม-ตอบ และเสนอยกระดับเป็น FAQ</td><td>เขียนร่าง</td><td>2c</td></tr>
+      <tr><td class="mono">km_manage_terms</td><td>เพิ่มคำศัพท์และคำพ้อง</td><td>ทีม KM</td><td>2c</td></tr>
+      <tr><td class="mono">km_knowledge_gaps</td><td>คำค้นที่ไม่พบผลและคำถามที่ AI ตอบไม่ได้ในช่วงเวลาที่กำหนด</td><td>ทีม KM</td><td>2c</td></tr>
+      <tr><td class="mono">km_report</td><td>ตัวชี้วัด KM ของช่วงเวลาที่กำหนด</td><td>ทีม KM</td><td>2c</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">ไม่มีเครื่องมือสำหรับลบความรู้ จัดการผู้ใช้ ออกลิงก์ activate หรือเผยแพร่ข้ามขั้นตอนตรวจ งานเหล่านี้ทำได้ในหลังบ้านเท่านั้น</p>
+
+  <h3>ระยะต่อยอด: Resources และ Prompts</h3>
+  <ul class="plain">
+    <li><b>Resources:</b> <span class="mono">km://templates/{type}</span>, <span class="mono">km://taxonomy</span>, <span class="mono">km://knowledge/{id}</span> ให้แอปอ่านแม่แบบและความรู้เป็นบริบทได้โดยตรง</li>
+    <li><b>Prompts สำเร็จรูป:</b> แปลงเอกสารเป็น SOP, ถอดบทเรียน (AAR) จากบันทึกประชุม, ทบทวนความรู้ที่ถึงรอบของฉัน, สรุปช่องว่างความรู้ประจำเดือน</li>
+  </ul>
+
+  <h3>ระยะต่อยอด: ตัวอย่างการใช้งาน</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>ผู้ใช้พิมพ์</th><th>แอปเรียกเครื่องมือตามลำดับ</th></tr></thead>
+    <tbody>
+      <tr><td>“แปลงไฟล์ SOP_นำเข้าข้อมูล.docx เป็นคู่มือในคลัง”</td><td><span class="mono">km_get_template</span> → <span class="mono">km_import_document</span> → <span class="mono">km_find_similar</span> (เตือนถ้าซ้ำ) → <span class="mono">km_create_draft</span> → แจ้งฟิลด์ที่ขาด → ผู้ใช้ยืนยัน → <span class="mono">km_submit_for_review</span></td></tr>
+      <tr><td>“ความรู้ไหนของฉันถึงรอบทบทวน ช่วยดูว่าต้องแก้อะไร”</td><td><span class="mono">km_list_my_tasks</span> → <span class="mono">km_get_knowledge</span> → เสนอจุดแก้ → <span class="mono">km_update_draft</span> หรือ <span class="mono">km_mark_reviewed</span></td></tr>
+      <tr><td>“เดือนนี้คนค้นอะไรแล้วไม่เจอ ใครควรเขียน”</td><td><span class="mono">km_knowledge_gaps</span> → <span class="mono">km_find_experts</span> → สรุปเป็นรายการงานให้ทีม KM</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>ระยะต่อยอด: เงื่อนไขเมื่อเพิ่มเครื่องมือเขียน</h3>
+  <ul class="plain">
+    <li>กำหนดขอบเขตโทเคนแยกตามงาน ทุกอย่างที่ AI สร้างหรือแก้ต้องติดป้าย “AI ช่วยร่าง” และผ่านการอนุมัติในหลังบ้านก่อนเผยแพร่</li>
+    <li>เครื่องมือที่เปลี่ยนสถานะต้องส่ง <span class="mono">confirm: true</span> การเขียนรองรับ <span class="mono">dry_run</span> และ idempotency key ตามที่กำหนดในสัญญา API</li>
+  </ul>
+  <h3>ระยะต่อยอด: เชื่อมกับ Obsidian</h3>
+  <p>เชื่อมได้ เพราะเนื้อหาทุกชิ้นแปลงเป็น Markdown ได้อยู่แล้ว (ฟอร์แมตเดียวกับที่ Obsidian ใช้) และใช้ KM API กับโทเคนแบบเดียวกับ km-gsic-mcp ทำได้ 3 ระดับ ระดับ 1 ใช้ขอบเขตอ่าน ส่วนการส่งร่างในระดับ 2 และ 3 ต้องรอเครื่องมือเขียนของระยะต่อยอด</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ระดับ</th><th>ทำอะไรได้</th><th>เหมาะกับ</th></tr></thead>
+    <tbody>
+      <tr><td>1. ส่งออกเป็น vault (อ่านอย่างเดียว)</td><td>ความรู้ที่ผู้ใช้มีสิทธิ์ถูกแปลงเป็นไฟล์ <span class="mono">.md</span> พร้อม frontmatter (ประเภท หมวด กลุ่มงาน เวอร์ชัน ลิงก์ถาวร) ลิงก์ภายในเป็น <span class="mono">[[wikilink]]</span> ภาพอยู่ในโฟลเดอร์ attachments เปิด graph view ของ Obsidian ได้ทันที</td><td>อ่านแบบออฟไลน์ เชื่อมกับโน้ตส่วนตัว</td></tr>
+      <tr><td>2. ปลั๊กอิน “KM GSIC” สำหรับ Obsidian</td><td>ค้นคลังจากใน Obsidian, แทรกลิงก์ถาวร, ดึงความรู้ลง vault, ส่งโน้ตเป็นร่างเข้าคิวตรวจ (ไม่เขียนทับฉบับเผยแพร่)</td><td>คนที่จดงานใน Obsidian อยู่แล้ว</td></tr>
+      <tr><td>3. ผ่านแอปที่รองรับ MCP</td><td>ใช้ km-gsic-mcp คู่กับ MCP ของ Obsidian ให้แอปช่วยเกลาโน้ตส่วนตัวเป็นร่างความรู้ตามแม่แบบ</td><td>แปลงโน้ตจำนวนมากเป็นความรู้</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><b>ไฟล์ใน vault เป็นสำเนาบนเครื่องผู้ใช้</b> จึงซิงก์ได้เฉพาะชั้นที่หน่วยงานอนุญาตสำหรับช่องทางนี้ และไม่เกินชั้นภายในศูนย์ฯ ชั้น “จำกัดเฉพาะกลุ่ม” ไม่ซิงก์ และไม่ควรเปิด vault นี้กับบริการซิงก์คลาวด์ส่วนตัว</li>
+    <li>ทุกไฟล์มีหมายเหตุ “สำเนา ณ วันที่” และลิงก์กลับไปฉบับล่าสุด ความรู้ที่เลิกใช้หรือเปลี่ยนชั้นถูกลบออกจาก vault ในรอบซิงก์ถัดไป</li>
+    <li>ไม่ทำซิงก์สองทางเต็มรูปแบบ เพราะจะชนกับขั้นตอนตรวจและอนุมัติ การเขียนกลับเข้าคลังเป็นร่างเท่านั้น</li>
+    <li>ใส่ในระยะ 3 หลัง API และ km-gsic-mcp นิ่งแล้ว</li>
+  </ul>
+
+  <p class="muted">ลำดับเสนอ: เดือน 6 นำร่องค้นและอ่านผ่านสองเครื่องมือ → เดือน 7 พิจารณาเพิ่มการสร้างและแก้ร่าง → เดือน 8 พิจารณางานตรวจ ทบทวน และรายงานตามความพร้อมของ API และผลนำร่อง</p>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="datamodel">
+  <div class="eyebrow">Data Model</div>
+  <h2>โครงสร้างข้อมูลหลัก</h2>
+  <p>แต่ละรายการคือ collection ใน Payload ความรู้ทุกประเภทเก็บใน collection เดียวแล้วแยกด้วยฟิลด์ประเภทและ block ของแม่แบบ ทำให้ค้นและทำรายงานรวมได้ง่าย</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Collection</th><th>ฟิลด์สำคัญ</th><th>ความสัมพันธ์</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">knowledge</td><td>title, summary, type, body (blocks), stage (สถานะ workflow), accessLevel, reviewDue, version, ownerUnit, collaborators[], aiAssisted, shortId, embeddable</td><td>owner → people, ownerUnit → units, categories, terms, datasets, projects, related → knowledge</td></tr>
+      <tr><td class="mono">units</td><td>code, name, abbr (เช่น กจร.ศย.), active, history[]</td><td>กลุ่มงาน แก้ได้ในหลังบ้าน อ้างด้วย code ไม่ใช่ชื่อ</td></tr>
+      <tr><td class="mono">categories</td><td>name, parent, ownerUnit, reviewers</td><td>ลำดับชั้น 2 ระดับ, ownerUnit → units</td></tr>
+      <tr><td class="mono">edit_suggestions</td><td>knowledge, author, diff, status</td><td>ข้อเสนอแก้จากคนต่างกลุ่ม ส่งให้กลุ่มเจ้าของตัดสิน</td></tr>
+      <tr><td class="mono">terms</td><td>label, synonyms[], definition</td><td>คำศัพท์ควบคุม ใช้ทั้งแท็กและอภิธานศัพท์</td></tr>
+      <tr><td class="mono">people</td><td>keycloakId, username, name, unit (กลุ่มหลัก), extraUnits[] (รักษาการ/ช่วยราชการ), role, expertise (คำนวณ), active</td><td>สร้างเมื่อผู้ใช้ activate บัญชี</td></tr>
+      <tr><td class="mono">invites</td><td>user, purpose (activate / reset), tokenHash, expiresAt, usedAt, createdBy</td><td>ลิงก์ที่ admin ออกให้คัดลอกส่งเอง</td></tr>
+      <tr><td class="mono">embed_stats</td><td>knowledge, host, date, views</td><td>จำนวนการเปิดดูผ่านการฝังแยกตามโดเมน</td></tr>
+      <tr><td class="mono">api_tokens</td><td>user, scopes (รุ่นแรก: อ่าน), tokenHash, expiresAt, lastUsedAt, revokedAt</td><td>โทเคนส่วนตัวสำหรับ km-gsic-mcp</td></tr>
+      <tr><td class="mono">notifications</td><td>user, event, ref, readAt, pushedTo</td><td>แจ้งเตือนในระบบ แทนอีเมล</td></tr>
+      <tr><td class="mono">datasets</td><td>ckanId, sdmxFlow, title, org, lastSynced</td><td>ซิงก์จาก gdcatalog / StatHub</td></tr>
+      <tr><td class="mono">projects</td><td>name, period, outputs</td><td>บัตรโครงการ → AAR และความรู้</td></tr>
+      <tr><td class="mono">reviews</td><td>knowledge, reviewer, decision, comments, dueAt</td><td>งานตรวจและงานทบทวนตามรอบ</td></tr>
+      <tr><td class="mono">questions / answers</td><td>body, votes, acceptedAnswer, promotedTo</td><td>คำตอบดียกระดับเป็น knowledge</td></tr>
+      <tr><td class="mono">communities</td><td>name, facilitator, members, events</td><td>CoP → บันทึก CoP</td></tr>
+      <tr><td class="mono">reuse_logs</td><td>knowledge, version, user, context, helpfulness (1–5), timeSavedHours, result</td><td>หลักฐานการนำไปใช้สำหรับ KPI</td></tr>
+      <tr><td class="mono">audit_logs</td><td>actor, channel (เว็บ / หลังบ้าน / MCP), action, target, result, at</td><td>บันทึกการแก้ไข การดาวน์โหลด และการอ่านผ่าน MCP</td></tr>
+      <tr><td class="mono">search_logs</td><td>query, channel, resultCount, clicked</td><td>หาช่องว่างความรู้</td></tr>
+      <tr><td class="mono">media</td><td>file (S3 บน SeaweedFS), extractedText, transcript</td><td>ไฟล์แนบของ knowledge</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 13b ============ -->
+<section id="rating">
+  <div class="eyebrow">Usefulness Rating</div>
+  <h2>คะแนนความรู้ที่ใช้ได้จริง</h2>
+  <p>ดาว 5 ดวงบอกได้แค่ว่าคนชอบหรือไม่ แต่สิ่งที่ศูนย์ฯ ต้องรู้คือความรู้ชิ้นไหน <b>ถูกนำไปใช้จริงและใช้บ่อย</b> ระบบจึงคำนวณ “คะแนนการใช้ประโยชน์” (0–100) จากหลายสัญญาณ โดยให้น้ำหนักการนำไปใช้จริงมากที่สุด</p>
+  <div class="tbl"><table>
+    <thead><tr><th>สัญญาณ</th><th>เก็บอย่างไร</th><th class="num">น้ำหนัก (ข้อเสนอ)</th></tr></thead>
+    <tbody>
+      <tr><td>นำไปใช้จริง</td><td>กด “ฉันนำไปใช้แล้ว” แล้วตอบ 3 ข้อสั้น ๆ: ใช้กับงานอะไร, ช่วยได้แค่ไหน (1–5), ประหยัดเวลาประมาณกี่ชั่วโมง</td><td class="num">40%</td></tr>
+      <tr><td>ใช้บ่อย</td><td>จำนวนผู้ใช้ไม่ซ้ำที่นำไปใช้ใน 90 วัน, การคัดลอกโค้ด, การดาวน์โหลดแบบฟอร์ม, การเปิดผ่านกรอบที่ฝังในเว็บอื่น</td><td class="num">25%</td></tr>
+      <tr><td>ความพึงพอใจ</td><td>ปุ่ม “มีประโยชน์ / ยังไม่ช่วย” ถ้ากดยังไม่ช่วย ถามเหตุผล 1 ข้อ (ล้าสมัย, ไม่ครบ, หาไม่เจอส่วนที่ต้องการ, อื่น ๆ)</td><td class="num">20%</td></tr>
+      <tr><td>เป็นปัจจุบัน</td><td>ทบทวนตรงรอบ ไม่มีลิงก์เสีย</td><td class="num">10%</td></tr>
+      <tr><td>ผู้เชี่ยวชาญรับรอง</td><td>ผู้ตรวจของกลุ่มเจ้าของกด “แนะนำ”</td><td class="num">5%</td></tr>
+    </tbody>
+  </table></div>
+  <h3>ป้ายที่ผู้อ่านเห็น</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>ป้าย</th><th>เงื่อนไข (ปรับได้ในหลังบ้าน)</th></tr></thead>
+    <tbody>
+      <tr><td>ใช้บ่อย</td><td>ผู้ใช้ไม่ซ้ำนำไปใช้อย่างน้อย 10 คนใน 90 วัน</td></tr>
+      <tr><td>พิสูจน์ผลแล้ว</td><td>มีกรณีนำไปใช้ที่ระบุผลลัพธ์อย่างน้อย 3 กรณี และคะแนน “ช่วยได้” เฉลี่ยตั้งแต่ 4 ขึ้นไป</td></tr>
+      <tr><td>ช่วยประหยัดเวลา</td><td>เวลาที่ผู้ใช้รายงานว่าประหยัดได้รวมตั้งแต่ 20 ชั่วโมง</td></tr>
+      <tr><td>ควรปรับปรุง</td><td>“ยังไม่ช่วย” ตั้งแต่ร้อยละ 30 จากผู้ตอบอย่างน้อย 5 คน ระบบส่งงานให้เจ้าของพร้อมเหตุผลที่ผู้อ่านเลือก</td></tr>
+    </tbody>
+  </table></div>
+  <h3>นำคะแนนไปใช้ที่ไหน</h3>
+  <ul class="plain">
+    <li><b>หน้าความรู้:</b> แสดงคะแนน จำนวนคนนำไปใช้ และตัวอย่างงานที่นำไปใช้ล่าสุด</li>
+    <li><b>ผลการค้นหา:</b> แสดงป้าย และเพิ่มน้ำหนักการจัดอันดับเล็กน้อย (ความตรงกับคำค้นยังสำคัญที่สุด)</li>
+    <li><b>หน้าแรก:</b> “ใช้จริงมากที่สุดเดือนนี้” แยกตามกลุ่มงาน</li>
+    <li><b>Dashboard KM และ KM Day:</b> คัดความรู้ที่ถูกนำไปใช้มากที่สุดเพื่อมอบรางวัล และนับเป็นตัวชี้วัด “การนำไปใช้”</li>
+  </ul>
+  <h3>กันคะแนนเพี้ยน</h3>
+  <ul class="plain">
+    <li>หนึ่งคนให้คะแนนได้ครั้งเดียวต่อเวอร์ชัน เจ้าของและผู้ร่วมเขียนให้คะแนนงานตัวเองไม่ได้</li>
+    <li>คะแนนเก่าค่อย ๆ ลดน้ำหนัก (ครึ่งหนึ่งทุก 180 วัน) ความรู้ที่เคยดังแต่เลิกใช้แล้วจะไม่ค้างอันดับ</li>
+    <li>เมื่อออกเวอร์ชันใหม่ คะแนนเดิมยังนับ แต่แสดงแยก “หลังปรับปรุง” ให้เห็นว่าการแก้ช่วยหรือไม่</li>
+    <li>ไม่ทำตารางจัดอันดับตัวบุคคลแบบสาธารณะ เพื่อไม่ให้แข่งกันเขียนปริมาณ ยกย่องผู้เขียนผ่าน KM Day แทน</li>
+  </ul>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="kpi">
+  <div class="eyebrow">Measurement</div>
+  <h2>ตัวชี้วัด</h2>
+  <p>ค่าเป้าหมายด้านล่างเป็นค่าตั้งต้นสำหรับปีแรก ให้ปรับตามจำนวนบุคลากรจริงของศูนย์ฯ ทุกตัววัดจากข้อมูลในระบบได้โดยไม่ต้องเก็บเพิ่ม</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ตัวชี้วัด</th><th>นิยาม</th><th>เป้าปีแรก</th></tr></thead>
+    <tbody>
+      <tr><td>ความรู้สำคัญที่จัดเก็บแล้ว</td><td>ร้อยละของรายการใน Knowledge Map ที่มีความรู้เผยแพร่แล้ว</td><td class="num">≥ 70%</td></tr>
+      <tr><td>ผู้มีส่วนร่วม</td><td>ร้อยละบุคลากรที่เขียน ตรวจ หรือตอบคำถามอย่างน้อย 1 ครั้ง</td><td class="num">≥ 60%</td></tr>
+      <tr><td>ทบทวนตรงรอบ</td><td>ร้อยละความรู้ที่ทบทวนก่อนเลยกำหนด 30 วัน</td><td class="num">≥ 90%</td></tr>
+      <tr><td>ค้นหาสำเร็จ</td><td>ร้อยละการค้นที่มีการคลิกผลลัพธ์</td><td class="num">≥ 70%</td></tr>
+      <tr><td>ปิดช่องว่างความรู้</td><td>เวลาเฉลี่ยจากคำค้นไม่พบผลซ้ำ ถึงมีความรู้เผยแพร่</td><td class="num">≤ 30 วัน</td></tr>
+      <tr><td>การนำไปใช้</td><td>จำนวนกรณีใน reuse_logs ที่ระบุผลลัพธ์ได้</td><td class="num">≥ 12 กรณี</td></tr>
+      <tr><td>ความพึงพอใจ</td><td>คะแนนเฉลี่ย “มีประโยชน์” ต่อความรู้</td><td class="num">≥ 4.0 / 5</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section id="roadmap">
+  <div class="eyebrow">Roadmap</div>
+  <h2>แผนดำเนินงาน 12 เดือน</h2>
+  <p>แผนผัง Gantt รายเดือน รายไตรมาส รายปีงบ รายการกิจกรรม และประมาณการงบประมาณที่ปรับตัวเลขได้ อยู่ที่ <a href="https://claude.ai/artifact/TFodzX6zjBAd1uWcEz286W">แผนงานและงบประมาณ KM ศย.</a></p>
+  <ol class="phases">
+    <li><div class="when">ระยะ 0 · เตรียมการ<small>เดือน 1–2</small></div><p>ตั้งคณะทำงาน KM และ Knowledge Champion, ทำ Knowledge Audit หาความรู้สำคัญและความรู้เสี่ยงสูญหาย, ยืนยันหมวดความรู้และแม่แบบ 5 ประเภทแรก, จัดทำแผน KM ประจำปี, ตั้ง Docker Compose บน localhost ให้ทีมพัฒนา, เตรียมเครื่อง staging และ SSO</p></li>
+    <li><div class="when">ระยะ 1 · MVP<small>เดือน 3–5</small></div><p>หน้าบ้าน (หน้าแรก ค้นหา หน้าความรู้), หลังบ้าน (ตัวแก้ไข workflow สิทธิ์), เข้าสู่ระบบด้วยรหัสผ่าน + 2FA, หน้าจัดการผู้ใช้และออกลิงก์เชิญ, กระดิ่งแจ้งเตือนในระบบ, ธีม FolioOne แบบ responsive, ฉาก three.js บนหน้าแรก, ค้นหาภาษาไทย, นำเข้าเอกสารเดิม 50–100 ชิ้น, นำร่องกับ 2 กลุ่มงานที่มีงานเป็นขั้นตอนชัด (เสนอ กจร. และ กมส.) และเก็บความเห็นผู้ใช้</p></li>
+    <li><div class="when">ระยะ 2 · ขยายผล<small>เดือน 6–8</small></div><p>เปิดทั้งศูนย์ฯ, ลิงก์ถาวรและการฝังในเว็บอื่น, km-gsic-mcp (นำร่องค้นหาและอ่าน แล้วพิจารณาเพิ่มงานสร้างร่าง ตรวจ และรายงาน), แผนที่ความรู้ 3 มิติ, ส่งต่อแจ้งเตือนไป Teams หรือ LINE OA (ถ้ามี), ถาม-ตอบ, ทำเนียบผู้เชี่ยวชาญ, พื้นที่ CoP, เชื่อม gdcatalog และ StatHub, ระบบสุขภาพเนื้อหา, dashboard KM, เพิ่มประเภทเนื้อหาที่เหลือ</p></li>
+    <li><div class="when">ระยะ 3 · อัจฉริยะ<small>เดือน 9–12</small></div><p>AI ผู้ช่วยตอบพร้อมอ้างอิง, แผนที่ประเทศไทยแบบนูน, ถอดความวิดีโอผู้เชี่ยวชาญ, แนะนำความรู้ตามบทบาท, เส้นทางการเรียนรู้สำหรับคนใหม่, ระบบคะแนนและรางวัล, KM Day ครั้งแรก</p></li>
+  </ol>
+  <h3>ทีมที่ต้องใช้</h3>
+  <ul class="plain">
+    <li>Product owner / นักจัดการความรู้ 1 คน (เจ้าของแผนและแม่แบบ)</li>
+    <li>นักพัฒนา full-stack TypeScript 2 คน</li>
+    <li>UX/UI designer 1 คน (ช่วงระยะ 0–1 เต็มเวลา จากนั้นบางส่วน)</li>
+    <li>DevOps / ผู้ดูแลระบบ 0.5 คน</li>
+    <li>ผู้ช่วยด้านเนื้อหา 1–2 คน (ถอดบทเรียน นำเข้าเอกสารเดิม)</li>
+  </ul>
+</section>
+
+<footer>พิมพ์เขียวฉบับร่างเพื่อหารือภายในศูนย์สารสนเทศยุทธศาสตร์ภาครัฐ · หมวดความรู้ ค่าเป้าหมาย และขนาดทีมเป็นข้อเสนอเริ่มต้นที่ควรปรับตามข้อมูลจริงของหน่วยงาน</footer>
+</main>
+</div>

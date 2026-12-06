@@ -1,0 +1,61 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { th } from '@payloadcms/translations/languages/th'
+import path from 'path'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+import { fileURLToPath } from 'url'
+import { ApiTokens } from './collections/ApiTokens'
+import { AuditLogs } from './collections/AuditLogs'
+import { SourceRefs } from './collections/SourceRefs'
+import { Categories } from './collections/Categories'
+import { Invites } from './collections/Invites'
+import { Knowledge } from './collections/Knowledge'
+import { Media } from './collections/Media'
+import { Synonyms } from './collections/Synonyms'
+import { Templates } from './collections/Templates'
+import { Units } from './collections/Units'
+import { Users } from './collections/Users'
+import { s3Config } from './lib/s3'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    dateFormat: 'd MMM yo HH:mm' /* yo = ปี พ.ศ. ดู patches/date-fns */,
+    importMap: { baseDir: dirname },
+    meta: { titleSuffix: ' · หลังบ้าน KM', icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' }] },
+    avatar: { Component: '/components/admin/UserBadge#UserBadge' },
+    components: {
+      graphics: { Logo: '/components/Icon#AdminLogo', Icon: '/components/Icon#AdminIcon' },
+      providers: ['/components/admin/Fonts#Fonts'],
+      beforeNavLinks: ['/components/admin/Nav#NavTop'],
+      afterNavLinks: ['/components/admin/Nav#NavBottom'],
+      views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' } },
+    },
+  },
+  collections: [Knowledge, SourceRefs, Media, Categories, Units, Templates, Synonyms, Users, Invites, ApiTokens, AuditLogs].map((c) => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })), // แท็บ API ไม่ได้ใช้
+  editor: lexicalEditor(),
+  i18n: { supportedLanguages: { th }, fallbackLanguage: 'th' },
+  graphQL: { disable: true },
+  telemetry: false,
+  serverURL: process.env.APP_URL,
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  db: postgresAdapter({
+    push: false, // เปลี่ยนโครงสร้างผ่าน migration เท่านั้น
+    migrationDir: path.resolve(dirname, 'migrations'),
+    pool: { connectionString: process.env.DATABASE_URL || '' },
+  }),
+  sharp,
+  upload: { limits: { fileSize: 500 * 1024 * 1024 } },
+  plugins: [
+    s3Storage({
+      collections: { media: true }, // ไฟล์ส่งผ่าน Payload เพื่อให้ตรวจสิทธิ์ทุกครั้ง
+      bucket: process.env.S3_BUCKET || '',
+      config: s3Config(),
+    }),
+  ],
+})

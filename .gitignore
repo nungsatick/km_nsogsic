@@ -1,0 +1,22 @@
+# ค่าลับของเครื่อง (ใช้ .env.example เป็นแม่แบบ)
+.env
+.env.*
+!.env.example
+web/.env.test
+
+# ของที่สร้างใหม่ได้
+node_modules/
+.next/
+.next-*/
+*.tsbuildinfo
+*.log
+__pycache__/
+.pytest_cache/
+
+# ไฟล์สำรองชั่วคราว
+*.bak
+*.bak-*
+
+# ไม่ขึ้น git: ต้นแบบธีม FolioOne ของ BootstrapMade (ห้ามแจกต่อ) และแผนงบประมาณภายใน
+ex_html/
+km-plan-budget.html

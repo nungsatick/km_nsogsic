@@ -1,0 +1,86 @@
+import type { Access, FieldAccess, Where } from 'payload'
+
+type U = { id: number | string; role?: string; unit?: unknown; extraUnits?: unknown[] | null }
+
+export const idOf = (v: unknown) =>
+  (v && typeof v === 'object' ? (v as { id: number }).id : v) as number | undefined
+const asUser = (u: unknown) => (u || null) as U | null
+export const isAdmin = (u: unknown) => asUser(u)?.role === 'km-admin'
+/** ผู้ดูแลระบบทำได้ทุกอย่างแทนทุกบทบาท (ตัดสินใจ 2 ธ.ค. 2569) */
+export const hasRole = (u: unknown, ...roles: string[]) => roles.includes(asUser(u)?.role ?? '') || isAdmin(u)
+/** ลบถาวรได้เพียงบัญชีเดียวตาม KM_DELETE_USERNAME (username เปลี่ยนไม่ได้) ไม่ตั้งค่า = ไม่มีใครลบได้ */
+export const canDelete = (u: unknown) => {
+  const x = u as { username?: string; active?: boolean; role?: string } | null
+  const only = process.env.KM_DELETE_USERNAME?.trim().toLowerCase()
+  return Boolean(only && x?.username === only && x.active && isAdmin(x))
+}
+export const deleteOnly: Access = ({ req }) => canDelete(req.user)
+const deletable: Where[] = [{ stage: { equals: 'archived' } }, { and: [{ _status: { equals: 'draft' } }, { publishedAt: { exists: false } }] }]
+/** ลบได้เฉพาะเรื่องที่เลิกใช้แล้ว หรือร่างที่ไม่เคยเผยแพร่ */
+export const deleteArchived: Access = ({ req }) =>
+  canDelete(req.user) ? { or: deletable } : false
+export const unitIds = (u: unknown): number[] =>
+  [asUser(u)?.unit, ...(asUser(u)?.extraUnits ?? [])].map(idOf).filter((x): x is number => x != null)
+export const inUnit = (u: unknown, unit: unknown) => isAdmin(u) || unitIds(u).includes(idOf(unit) as number)
+
+export const loggedIn: Access = ({ req }) => Boolean(req.user)
+export const never: Access = () => false
+export const kmTeam: Access = ({ req }) => hasRole(req.user, 'km-team')
+export const adminOnly: Access = ({ req }) => hasRole(req.user, 'km-admin')
+export const writers: Access = ({ req }) => hasRole(req.user, 'contributor', 'reviewer', 'km-team')
+export const kmTeamField: FieldAccess = ({ req }) => hasRole(req.user, 'km-team')
+export const adminField: FieldAccess = ({ req }) => hasRole(req.user, 'km-admin')
+
+/** เงื่อนไขตามชั้นการเข้าถึง ผู้ใช้ที่ไม่มีกลุ่มงานใน ศย. เห็นถึงชั้น "ภายใน สสช." */
+const levelWhere = (user: unknown): Where => {
+  const u = asUser(user)
+  if (!u) return { accessLevel: { equals: 'public' } }
+  const units = unitIds(u)
+  const center = units.length > 0 || hasRole(u, 'km-team', 'km-admin')
+  const or: Where[] = [{ accessLevel: { in: center ? ['public', 'nso', 'center'] : ['public', 'nso'] } }]
+  if (units.length) or.push({ ownerUnit: { in: units } })
+  return { or }
+}
+
+export const readKnowledge: Access = ({ req }) => {
+  const u = asUser(req.user)
+  if (isAdmin(u)) return true
+  const live: Where = { and: [{ _status: { equals: 'published' } }, levelWhere(u)] }
+  if (!u) return live
+  const or: Where[] = [live, { owner: { equals: u.id } }, { collaborators: { contains: u.id } }]
+  const units = unitIds(u)
+  if (units.length && hasRole(u, 'reviewer')) or.push({ ownerUnit: { in: units } })
+  // ทีม KM เห็นร่างทุกกลุ่ม ยกเว้นชั้นจำกัดเฉพาะกลุ่มที่ยังไม่ผ่านผู้ตรวจ
+  if (hasRole(u, 'km-team')) or.push({ accessLevel: { not_equals: 'restricted' } }, { stage: { equals: 'approved' } })
+  return { or }
+}
+
+export const updateKnowledge: Access = ({ req }) => {
+  const u = asUser(req.user)
+  if (isAdmin(u)) return true
+  if (!u || !hasRole(u, 'contributor', 'reviewer', 'km-team')) return false
+  const or: Where[] = [{ owner: { equals: u.id } }, { collaborators: { contains: u.id } }]
+  const units = unitIds(u)
+  if (hasRole(u, 'km-team')) or.push({ accessLevel: { not_equals: 'restricted' } }, { stage: { equals: 'approved' } })
+  else if (units.length && hasRole(u, 'reviewer')) or.push({ ownerUnit: { in: units } })
+  else if (units.length) or.push({ and: [{ ownerUnit: { in: units } }, { _status: { equals: 'published' } }] })
+  return { or }
+}
+
+export const readMedia: Access = ({ req }) => {
+  if (isAdmin(req.user)) return true
+  const w = levelWhere(req.user)
+  return req.user ? { or: [w, { createdBy: { equals: req.user.id } }] } : w
+}
+
+/** ประวัติเวอร์ชันมีร่างทุกฉบับ เปิดเฉพาะเจ้าของ ผู้ตรวจของกลุ่ม และทีม KM */
+export const readKnowledgeVersions: Access = ({ req }) => {
+  const u = asUser(req.user)
+  if (!u) return false
+  if (isAdmin(u)) return true
+  const or: Where[] = [{ 'version.owner': { equals: u.id } }]
+  const units = unitIds(u)
+  if (units.length && hasRole(u, 'reviewer')) or.push({ 'version.ownerUnit': { in: units } })
+  if (hasRole(u, 'km-team')) or.push({ 'version.accessLevel': { not_equals: 'restricted' } })
+  return { or }
+}

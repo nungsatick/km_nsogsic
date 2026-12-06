@@ -1,0 +1,82 @@
+@font-face { font-family: 'KM Thai'; font-weight: 400; font-display: swap; src: url(../fonts/plex-thai-400.woff2) format('woff2'); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC }
+@font-face { font-family: 'KM Thai'; font-weight: 400; font-display: swap; src: url(../fonts/plex-latin-400.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201D, U+2026 }
+@font-face { font-family: 'KM Thai'; font-weight: 600; font-display: swap; src: url(../fonts/plex-thai-600.woff2) format('woff2'); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC }
+@font-face { font-family: 'KM Thai'; font-weight: 600; font-display: swap; src: url(../fonts/plex-latin-600.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201D, U+2026 }
+/* หน้า login ตามธีม GSIC Knowledge Hub (ตามโหมดของระบบปฏิบัติการ) */
+.login-pf, .login-pf body { background: #f4f7f9 !important }
+:root { --pf-v5-global--primary-color--100: #0e6a99; --pf-v5-global--primary-color--200: #0b4f73; --pf-v5-global--link--Color: #0e6a99 }
+body, button, input, select, h1, label, p { font-family: 'KM Thai', 'Noto Sans Thai', sans-serif !important }
+#kc-header-wrapper { color: #0b1a22 !important; font-weight: 600; text-transform: none; letter-spacing: 0 }
+.pf-v5-c-login__main { border-radius: 18px; border: 1px solid #d3dde2; box-shadow: none; overflow: hidden }
+.pf-v5-c-button.pf-m-primary { background: #0e6a99; border-radius: 10px; min-height: 46px }
+@media (prefers-color-scheme: dark) {
+  .login-pf, .login-pf body { background: #101a20 !important }
+  #kc-header-wrapper { color: #fff !important }
+  .pf-v5-c-login__main { background: #141f26; border-color: #22333d }
+  :root { --pf-v5-global--link--Color: #4db3e6 }
+}
+.pf-v5-c-form__label-text, .pf-v5-c-form-control, .pf-v5-c-form-control > *, .pf-v5-c-button { font-size: 16px !important }
+#kc-header-wrapper::before { content: ''; display: block; width: 48px; height: 48px; margin: 0 auto 12px; background: url(../img/logo.svg) center / contain no-repeat }
+/* ช่องกรอก: กรอบมนเต็มรอบ (แทนเส้นใต้ของ PatternFly) ช่องรหัสผ่านรวมปุ่มแสดงรหัสเป็นกล่องเดียว */
+.pf-v5-c-form__label-text { font-weight: 600 }
+.pf-v5-c-form-control:not(.otp-shell)::before, .pf-v5-c-form-control:not(.otp-shell)::after, .pf-v5-c-input-group .pf-m-control::after { display: none !important }
+.pf-v5-c-form-control:not(.otp-shell), .pf-v5-c-input-group { border: 1.5px solid #c5d1d8; border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s }
+.pf-v5-c-form-control:not(.otp-shell) { min-height: 48px }
+.pf-v5-c-form-control:not(.otp-shell) > input { padding: 12px 14px !important; background: transparent; outline: none }
+.pf-v5-c-form-control:not(.otp-shell):hover, .pf-v5-c-input-group:hover { border-color: #8fa3ae }
+.pf-v5-c-form-control:not(.otp-shell):focus-within, .pf-v5-c-input-group:focus-within { border-color: #0e6a99; box-shadow: 0 0 0 3px #0e6a9933 }
+.pf-v5-c-form-control:not(.otp-shell):has(input[aria-invalid='true']), .pf-v5-c-input-group:has(input[aria-invalid='true']) { border-color: #c9190b }
+.pf-v5-c-input-group { overflow: hidden }
+.pf-v5-c-input-group .pf-v5-c-form-control { border: 0 !important; box-shadow: none !important; border-radius: 0 }
+.pf-v5-c-input-group .pf-m-control { background: none; color: #5b6f7a; min-width: 48px; border-radius: 0 }
+.pf-v5-c-input-group .pf-m-control:hover { color: #0e6a99 }
+.pf-v5-c-input-group .pf-m-control:focus-visible { outline: 2px solid #0e6a99; outline-offset: -4px; border-radius: 8px }
+@media (prefers-color-scheme: dark) {
+  .pf-v5-c-form-control:not(.otp-shell), .pf-v5-c-input-group { background: #101a20; border-color: #3a4d58 }
+  .pf-v5-c-form-control:not(.otp-shell):hover, .pf-v5-c-input-group:hover { border-color: #6f838f }
+  .pf-v5-c-form-control:not(.otp-shell):focus-within, .pf-v5-c-input-group:focus-within { border-color: #4db3e6; box-shadow: 0 0 0 3px #4db3e640 }
+  .pf-v5-c-input-group .pf-m-control { color: #9fb2bd }
+}
+/* จอกว้าง: ภาพประกอบฝั่งซ้ายตาม mockup */
+@media (min-width: 900px) {
+  .login-pf body::before { content: ''; position: fixed; inset: 0 56% 0 0; background: #04121f url(../img/login.webp) center / cover no-repeat }
+  .pf-v5-c-login { padding-left: 44vw }
+}
+/* รหัส 2FA 6 ช่อง (js/otp.js) */
+.otp-shell { display: block !important; border: 0; background: none !important; --pf-v5-c-form-control--before--BorderWidth: 0; --pf-v5-c-form-control--after--BorderBottomWidth: 0 }
+.otp-shell::before, .otp-shell::after { display: none !important }
+.otp-shell .pf-v5-c-form-control__utilities { display: none }
+.otp-boxes { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(6px, 2vw, 12px) }
+.otp-boxes span { height: 56px; display: grid; place-items: center; border: 1.5px solid #c5d1d8; border-radius: 12px; background: #fff; color: #0b1a22; font-size: 24px; font-weight: 600; transition: border-color .15s, box-shadow .15s }
+.otp-boxes:hover span:not(.on) { border-color: #8fa3ae }
+.otp-boxes span:not(:empty):not(.on) { border-color: #8fa3ae; background: #f4f7f9 }
+.otp-boxes span.on { border-color: #0e6a99; box-shadow: 0 0 0 3px #0e6a9933; outline: 2px solid transparent }
+.otp-boxes span.on:empty::after { content: ''; width: 2px; height: 24px; background: #0e6a99; animation: otp-caret 1.1s steps(1) infinite }
+.otp-boxes:has(input[aria-invalid='true']) span:not(.on) { border-color: #c9190b }
+.otp-boxes:has(input:read-only) span { opacity: .6 }
+.otp-boxes input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text }
+@keyframes otp-caret { 50% { opacity: 0 } }
+@media (prefers-color-scheme: dark) {
+  .otp-boxes span { background: #101a20; border-color: #3a4d58; color: #fff }
+  .otp-boxes:hover span:not(.on), .otp-boxes span:not(:empty):not(.on) { border-color: #6f838f; background: #141f26 }
+  .otp-boxes span.on { border-color: #4db3e6; box-shadow: 0 0 0 3px #4db3e640 }
+  .otp-boxes span.on:empty::after { background: #4db3e6 }
+  .otp-boxes:has(input[aria-invalid='true']) span:not(.on) { border-color: #ff7b6e }
+}
+@media (prefers-reduced-motion: reduce) { .otp-boxes span.on:empty::after { animation: none } }
+/* เลือกอุปกรณ์ 2FA (มีมากกว่า 1 เครื่อง) และหน้าตั้ง 2FA ครั้งแรก */
+#kc-otp-login-form .pf-v5-c-tile { display: block; width: 100%; margin-bottom: 8px; padding: 12px 14px; border: 1.5px solid #c5d1d8; border-radius: 12px; background: #fff; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s }
+#kc-otp-login-form .pf-v5-c-tile::before, #kc-otp-login-form .pf-v5-c-tile::after { display: none }
+#kc-otp-login-form .pf-v5-c-tile:hover { border-color: #8fa3ae }
+#kc-otp-login-form .pf-v5-c-tile.pf-m-selected { border-color: #0e6a99; box-shadow: 0 0 0 3px #0e6a9933 }
+#kc-otp-login-form .pf-v5-c-tile__header { flex-direction: row; align-items: center; gap: 10px }
+#kc-otp-login-form .pf-v5-c-tile__icon { margin: 0; color: #0e6a99; font-size: 20px }
+.kc-qr-code img { padding: 10px; border: 1.5px solid #c5d1d8; border-radius: 12px; background: #fff }
+#kc-totp-secret-key { display: inline-block; padding: 8px 12px; border: 1.5px dashed #c5d1d8; border-radius: 10px; font-family: ui-monospace, Consolas, monospace !important; letter-spacing: .08em; word-break: break-all }
+@media (prefers-color-scheme: dark) {
+  #kc-otp-login-form .pf-v5-c-tile { background: #101a20; border-color: #3a4d58 }
+  #kc-otp-login-form .pf-v5-c-tile:hover { border-color: #6f838f }
+  #kc-otp-login-form .pf-v5-c-tile.pf-m-selected { border-color: #4db3e6; box-shadow: 0 0 0 3px #4db3e640 }
+  #kc-otp-login-form .pf-v5-c-tile__icon { color: #4db3e6 }
+  #kc-totp-secret-key { border-color: #3a4d58 }
+}

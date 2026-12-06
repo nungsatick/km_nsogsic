@@ -1,0 +1,139 @@
+import config from '@payload-config'
+import { randomBytes } from 'crypto'
+import { getPayload, type Payload } from 'payload'
+import sharp from 'sharp'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { searchKnowledge } from '../src/lib/data'
+import { ensureBucket } from '../src/lib/s3'
+import { reindex } from '../src/lib/search'
+import { seed } from '../src/lib/seedData'
+
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+let payload: Payload
+let cat: number
+const u: Record<string, Any> = {}
+const run = randomBytes(4).toString('hex')
+const before = process.env.KM_DELETE_USERNAME
+
+beforeAll(async () => {
+  payload = await getPayload({ config })
+  await ensureBucket()
+  await seed(payload)
+  await reindex(payload)
+  const A = (await payload.find({ collection: 'units', where: { code: { equals: 'กจร' } } })).docs[0].id
+  cat = (await payload.find({ collection: 'categories', where: { slug: { equals: 'data-catalog' } } })).docs[0].id
+  for (const [n, role] of [['boss', 'km-admin'], ['admin2', 'km-admin'], ['km', 'km-team'], ['reviewer', 'reviewer'], ['writer', 'contributor'], ['reader', 'reader']] as const) {
+    const d = await payload.create({ collection: 'users', context: { skipKeycloak: true }, data: { username: `${n}-${run}`, keycloakId: `${n}-${run}`, name: n, role, unit: A, active: true } as Any })
+    u[n] = { ...(await payload.findByID({ collection: 'users', id: d.id, depth: 0 })), collection: 'users' }
+  }
+  process.env.KM_DELETE_USERNAME = `boss-${run}`
+})
+afterAll(async () => {
+  process.env.KM_DELETE_USERNAME = before
+  await payload?.destroy()
+})
+const stages = async (id: number, ...list: string[]) => {
+  for (const stage of list) await payload.update({ collection: 'knowledge', id, user: u.boss, overrideAccess: false, data: { stage } as Any })
+}
+const make = async (data: Any = {}) => {
+  const k: Any = await payload.create({ collection: 'knowledge', user: u.boss, overrideAccess: false, data: { title: `ลบทดสอบ ${run}`, summary: 's', type: 'sop', category: cat, accessLevel: 'public', ...data } as Any })
+  for (const stage of ['in_review', 'approved', 'published']) await payload.update({ collection: 'knowledge', id: k.id, user: u.boss, overrideAccess: false, data: { stage } as Any })
+  return k
+}
+const del = (who: string | null, collection: Any, id: number) => payload.delete({ collection, id, user: who ? u[who] : undefined, overrideAccess: false })
+const count = async (id: number) => [
+  (await payload.count({ collection: 'knowledge', where: { id: { equals: id } } })).totalDocs,
+  (await payload.countVersions({ collection: 'knowledge', where: { parent: { equals: id } } })).totalDocs,
+]
+
+describe('ลบได้เพียงบัญชีเดียว', () => {
+  it('บัญชีอื่นทุกบทบาทลบไม่ได้ รวมผู้ดูแลระบบคนอื่น', async () => {
+    const k = await make()
+    await stages(k.id, 'archived')
+    for (const who of [null, 'reader', 'writer', 'reviewer', 'km', 'admin2']) await expect(del(who, 'knowledge', k.id), String(who)).rejects.toThrow()
+    expect((await count(k.id))[0]).toBe(1)
+  })
+  it('บัญชีที่กำหนดลบได้ หายทั้งเนื้อหา ประวัติ และผลค้นหา พร้อมบันทึก', async () => {
+    const k = await make({ title: `มังคุดลบ ${run}` })
+    const find = async () => {
+      await fetch(`${process.env.OPENSEARCH_URL}/${process.env.OPENSEARCH_INDEX}/_refresh`, { method: 'POST' })
+      return (await searchKnowledge({ payload, user: null }, `มังคุดลบ ${run}`)).docs.some((d) => d.id === k.id)
+    }
+    expect(await find()).toBe(true)
+    expect((await count(k.id))[1]).toBeGreaterThan(2)
+    await stages(k.id, 'archived')
+    await del('boss', 'knowledge', k.id)
+    expect(await count(k.id)).toEqual([0, 0])
+    expect(await find()).toBe(false)
+    const src = await fetch(`${process.env.OPENSEARCH_URL}/${process.env.OPENSEARCH_INDEX}/_doc/${k.id}`)
+    expect(src.status).toBe(404)
+    const log = await payload.find({ collection: 'audit_logs', where: { and: [{ action: { equals: 'knowledge.delete' } }, { target: { like: k.shortId } }] } })
+    expect(log.totalDocs).toBe(1)
+  })
+  it('ต้องเลิกใช้ก่อน สถานะอื่นลบไม่ได้', async () => {
+    const d: Any = await payload.create({ collection: 'knowledge', user: u.boss, overrideAccess: false, data: { title: `x ${run}`, summary: 's', type: 'sop', category: cat, accessLevel: 'public' } as Any })
+    for (const s of ['in_review', 'approved', 'published', 'review_due']) {
+      await stages(d.id, s)
+      await expect(del('boss', 'knowledge', d.id), s).rejects.toThrow()
+    }
+    await stages(d.id, 'archived', 'draft')
+    await expect(del('boss', 'knowledge', d.id), 'เปิดร่างใหม่หลังเลิกใช้').rejects.toThrow()
+    await stages(d.id, 'in_review', 'approved', 'published', 'archived')
+    await del('boss', 'knowledge', d.id)
+    expect(await count(d.id)).toEqual([0, 0])
+  })
+  it('ร่างที่ไม่เคยเผยแพร่ลบได้ ร่างของเรื่องที่เคยเผยแพร่ลบไม่ได้', async () => {
+    const d: Any = await payload.create({ collection: 'knowledge', user: u.writer, overrideAccess: false, data: { title: `ร่าง ${run}`, summary: 's', type: 'sop', category: cat, accessLevel: 'restricted' } as Any })
+    for (const who of ['writer', 'reviewer', 'km', 'admin2']) await expect(del(who, 'knowledge', d.id), who).rejects.toThrow()
+    await del('boss', 'knowledge', d.id)
+    expect(await count(d.id)).toEqual([0, 0])
+    const k = await make()
+    await stages(k.id, 'draft')
+    await expect(del('boss', 'knowledge', k.id)).rejects.toThrow()
+  })
+  it('ภาพในเนื้อหาที่ใช้อยู่ลบไม่ได้ แม้เป็นฉบับเผยแพร่ที่เปิดร่างใหม่เอาออกแล้ว', async () => {
+    const data = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#1387c1' } }).png().toBuffer()
+    const m: Any = await payload.create({ collection: 'media', user: u.writer, overrideAccess: false, data: { alt: 'x', accessLevel: 'public' } as Any, file: { data, mimetype: 'image/png', name: `img-${run}.png`, size: data.length } })
+    const body = { root: { type: 'root', direction: 'ltr', format: '', indent: 0, version: 1, children: [{ type: 'upload', version: 3, format: '', id: randomBytes(12).toString('hex'), fields: null, relationTo: 'media', value: m.id }] } }
+    const k = await make({ body })
+    await expect(del('boss', 'media', m.id)).rejects.toThrow('ใช้อยู่')
+    await stages(k.id, 'draft')
+    await payload.update({ collection: 'knowledge', id: k.id, user: u.boss, overrideAccess: false, data: { body: null } as Any })
+    await expect(del('boss', 'media', m.id)).rejects.toThrow('ใช้อยู่')
+  })
+  it('ลบหลายเรื่องพร้อมกันไม่ได้', async () => {
+    const k = await make()
+    await stages(k.id, 'archived')
+    await expect(payload.delete({ collection: 'knowledge', where: { id: { equals: k.id } }, user: u.boss, overrideAccess: false })).rejects.toThrow('ทีละเรื่อง')
+    expect((await count(k.id))[0]).toBe(1)
+  })
+  it('ปิดบัญชี ลดบทบาท หรือไม่ตั้งค่า ลบไม่ได้', async () => {
+    const k = await make()
+    const as = (x: Any) => payload.delete({ collection: 'knowledge', id: k.id, user: { ...u.boss, ...x }, overrideAccess: false })
+    await stages(k.id, 'archived')
+    await expect(as({ active: false })).rejects.toThrow()
+    await expect(as({ role: 'km-team' })).rejects.toThrow()
+    process.env.KM_DELETE_USERNAME = ''
+    await expect(del('boss', 'knowledge', k.id)).rejects.toThrow()
+    process.env.KM_DELETE_USERNAME = `boss-${run}`
+  })
+  it('เปลี่ยน username เพื่อแอบอ้างไม่ได้', async () => {
+    await payload.update({ collection: 'users', id: u.admin2.id, user: u.admin2, overrideAccess: false, data: { username: `boss-${run}` } as Any }).catch(() => null)
+    expect((await payload.findByID({ collection: 'users', id: u.admin2.id })).username).toBe(`admin2-${run}`)
+  })
+  it('ไฟล์: ลบได้เฉพาะบัญชีนี้ และต้องไม่แนบอยู่', async () => {
+    const data = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#1387c1' } }).png().toBuffer()
+    const m: Any = await payload.create({ collection: 'media', user: u.writer, overrideAccess: false, data: { alt: 'x', accessLevel: 'center' } as Any, file: { data, mimetype: 'image/png', name: `ลบ-${run}.png`, size: data.length } })
+    await expect(del('admin2', 'media', m.id)).rejects.toThrow()
+    const k = await make({ attachments: [m.id] })
+    await expect(del('boss', 'media', m.id)).rejects.toThrow('ใช้อยู่')
+    await stages(k.id, 'archived')
+    await del('boss', 'knowledge', k.id)
+    await del('boss', 'media', m.id)
+    expect((await payload.count({ collection: 'media', where: { id: { equals: m.id } } })).totalDocs).toBe(0)
+  })
+  it('ผู้ใช้ กลุ่มงาน หมวด แม่แบบ และบันทึก ยังลบไม่ได้แม้เป็นบัญชีนี้', async () => {
+    const first = async (c: Any) => (await payload.find({ collection: c, limit: 1, depth: 0 })).docs[0].id as number
+    for (const c of ['users', 'units', 'categories', 'templates', 'audit_logs']) await expect(del('boss', c, await first(c)), c).rejects.toThrow()
+  })
+})

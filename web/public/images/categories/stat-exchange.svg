@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70" viewBox="0 0 70 70">
+  <rect width="70" height="70" rx="12" fill="#C4E6F5"/>
+  <defs>
+    <g id="table">
+      <rect x="12" y="14" width="23" height="18" rx="3" fill="#F6FCFF"/>
+      <path d="M12 20h23M12 26h23m-15-6v12m7-12v12" fill="none" stroke-width="1.4"/>
+      <path d="M13 19v-2a2 2 0 0 1 2-2h17a2 2 0 0 1 2 2v2Z" fill="#65BCE2" stroke="none"/>
+    </g>
+  </defs>
+  <g stroke="#07527A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#table" x="0" y="0"/>
+    <use href="#table" x="22" y="22"/>
+    <path fill="none" d="M34 19h6a9 9 0 0 1 9 9v3m-4-4 4 4 4-4M36 51h-6a9 9 0 0 1-9-9v-3m-4 4 4-4 4 4"/>
+  </g>
+</svg>

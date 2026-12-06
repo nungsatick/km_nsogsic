@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+patchedDependencies:
+  date-fns@4.1.0: patches/date-fns@4.1.0.patch

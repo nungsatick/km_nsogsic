@@ -1,0 +1,24 @@
+diff --git a/locale/th/_lib/localize.cjs b/locale/th/_lib/localize.cjs
+index d590c2d82bb7cc69a9c6607805cdd6469e2e6de4..6302df45cc94dac10c65fa074a7eaeac3d6ea9b9 100644
+--- a/locale/th/_lib/localize.cjs
++++ b/locale/th/_lib/localize.cjs
+@@ -135,6 +135,7 @@ const formattingDayPeriodValues = {
+ };
+ 
+ const ordinalNumber = (dirtyNumber, _options) => {
++  if (_options?.unit === "year") return String(Number(dirtyNumber) + 543); // พ.ศ.
+   return String(dirtyNumber);
+ };
+ 
+diff --git a/locale/th/_lib/localize.js b/locale/th/_lib/localize.js
+index 66c9b8ab100827abf5476b703fcde3cdf79483b6..86db58c33a5b5f50cdf084d7e43cc8138e2d06a9 100644
+--- a/locale/th/_lib/localize.js
++++ b/locale/th/_lib/localize.js
+@@ -133,6 +133,7 @@ const formattingDayPeriodValues = {
+ };
+ 
+ const ordinalNumber = (dirtyNumber, _options) => {
++  if (_options?.unit === "year") return String(Number(dirtyNumber) + 543); // พ.ศ.
+   return String(dirtyNumber);
+ };
+ 

@@ -1,0 +1,439 @@
+// ธีมหลังบ้าน: สีตามหน้าเว็บ เมนูเป็นพื้นเข้มทั้งสองโหมด
+:root {
+  --km-brand: #1387c1; --km-btn: #0e6a99; --km-link: #0e6a99; --km-chip: #ddeef7; --km-chip-t: #0b5a82;
+  --km-card: #fff; --km-line: #dde5ea; --km-muted: #51656f; --km-soft: #f7f9fb; --km-edge: #7d909a; --km-shadow: 0 1px 2px #0b1a220a, 0 4px 16px #0b1a220a;
+  --style-radius-s: 8px; --style-radius-m: 10px; --style-radius-l: 14px;
+}
+html[data-theme='dark'] {
+  --km-link: #4db3e6; --km-chip: #14303d; --km-chip-t: #8ed0f1; --km-card: #141f26; --km-line: #22333d; --km-muted: #9fb3bd;
+  --km-soft: #18252d; --km-edge: #6f838f; --km-shadow: none;
+  --theme-bg: #101a20; --theme-elevation-0: #101a20; --theme-elevation-50: #18252d; --theme-elevation-100: #1f2f38; --theme-elevation-150: #2a3d48; --theme-elevation-200: #354b57; --theme-input-bg: #101a20;
+}
+html[data-theme='light'] {
+  --theme-bg: #f5f8fa; --theme-elevation-50: #f3f6f8; --theme-elevation-100: #e8eef2; --theme-elevation-150: #dbe4e9; --theme-elevation-200: #c9d5dc; --theme-elevation-400: #6b7f89; --theme-elevation-500: #5c707a; --theme-elevation-800: #10202a;
+}
+body { font-size: 15px; line-height: 1.6 }
+.template-default { --gutter-h: clamp(16px, 2.6vw, 44px) }
+.btn--style-primary { --bg-color: #0e6a99; --hover-bg: #0b4f73; --color: #fff; --hover-color: #fff }
+.template-default--nav-animate { transition: none }
+.btn { border-radius: 10px }
+.btn.btn--size-medium, .btn.btn--size-small { &:not(.btn--icon-only) { display: inline-flex; align-items: center; justify-content: center } }
+@media (min-width: 769px) and (max-width: 1024px) { .app-header:not(.app-header--nav-open) .app-header__step-nav-wrapper { padding-left: clamp(0px, calc(52px - var(--gutter-h)), 40px) } }
+.checkbox-input__input, .checkbox-input__input input { border-radius: 5px !important }
+.btn.btn--size-medium, .btn.btn--size-small { min-height: 40px; padding: 4px 18px; font-size: 15px; font-weight: 600 }
+.btn.doc-tab { min-height: 38px; padding: 4px 14px; font-weight: 400 }
+.btn.list-create-new-doc__create-new-button, .list-drawer .list-header .btn--style-pill { background: var(--km-btn); color: #fff; &:hover { background: #0b4f73; color: #fff } }
+.list-create-new-doc__create-new-button .btn__label::before { content: '+ ' }
+.km-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--km-btn); border-radius: 10px; background: var(--km-btn); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer }
+.km-btn:hover { filter: brightness(1.1) }
+.km-btn:disabled { opacity: .5; cursor: not-allowed }
+.km-btn.light { background: #fff; border-color: #fff; color: #0b5a82 }
+.km-btn.ghost { background: none; color: inherit; border-color: var(--km-line) }
+
+// ไอคอนเมนู วาดด้วย mask จึงเปลี่ยนสีตามข้อความ
+@function icon($d) {
+  @return url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="#{$d}"/%3E%3C/svg%3E');
+}
+$icons: (
+  '#nav-knowledge': 'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',
+  '#nav-media': 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+  '#nav-categories': 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  '#nav-units': 'M12 3v6M6 21v-6M18 21v-6M6 15h12M12 9v6M9 3h6v4H9z',
+  '#nav-templates': 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
+  '#nav-source_refs': 'M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12l2 2 4-4',
+  '#nav-synonyms': 'M4 7h9M4 12h6M4 17h9M17 5l3 3-3 3M20 8h-4M17 13l3 3-3 3M20 16h-4',
+  '#nav-users': 'M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M2 20c1-4 4-5 7-5s6 1 7 5M16 5a3.5 3.5 0 0 1 0 7M18 15c2 .5 3.500 2 4 5',
+  '#nav-invites': 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+  '#nav-audit_logs': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
+  '.km-i-home': 'M3 11l9-7 9 7v9h-6v-6H9v6H3z',
+  '.km-i-site': 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  '.km-i-review': 'M9 11l3 3 8-8M20 12v7H4V5h11',
+  '.km-i-publish': 'M12 15V4M8 8l4-4 4 4M4 15v5h16v-5',
+  '.km-i-due': 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4M12 13v3l2 1',
+  '.km-i-drafts': 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  '.km-i-sent': 'M21 3L3 11l7 3 3 7zM10 14l5-5',
+  '.km-i-users': 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6',
+  '.km-i-invites': 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+  '.km-i-new': 'M12 5v14M5 12h14'
+);
+@each $sel, $d in $icons {
+  #{$sel}::before { --km-icon: #{icon($d)} }
+  @if str-index($sel, '#nav-') { .km-m-#{str-slice($sel, 6)}::before { --km-icon: #{icon($d)} } }
+}
+.nav__link::before, .km-card__icon::before { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--km-icon) center / contain no-repeat; mask: var(--km-icon) center / contain no-repeat }
+
+// เมนู
+.nav {
+  --theme-elevation-100: #1f2f38; --theme-elevation-400: #9fb3bd; --theme-elevation-200: #5f7681; --theme-elevation-1000: #fff; --theme-text: #e7f2f7;
+  background: linear-gradient(#0b2231, #0a1a25 40%, #0a151d); color: #e7f2f7; border-right: 0;
+  svg .stroke { stroke: #9fb3bd }
+}
+.nav__wrap { gap: 4px }
+.nav .nav__link { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 1px 0; transition: background .15s, color .15s; padding: 8px 12px; border-radius: 10px; color: #c3d3da; text-decoration: none; font-size: 15px }
+.nav a.nav__link:hover { background: #ffffff12; color: #fff }
+.nav .nav__link:focus-visible, .nav .nav-group__toggle:focus-visible, .km-nav a:focus-visible { outline: 2px solid #4db3e6; outline-offset: 2px }
+.nav .nav__link:has(.nav__link-indicator) { background: #0e6a99; color: #fff; font-weight: 600 }
+.nav .nav__link-indicator { display: none }
+.nav .nav__link-label { color: inherit }
+.nav-group { margin-top: 14px }
+.nav-group__label, .km-nav__label { margin: 0; font-size: 13px; color: #9fb3bd }
+.nav .nav-group__toggle { min-height: 32px; align-items: center; padding: 0 12px }
+.km-nav { display: grid; gap: 2px; width: 100% }
+.km-nav__brand { display: flex; gap: 12px; align-items: center; padding: 6px 12px; border-radius: 10px; color: #fff; text-decoration: none; line-height: 1.4; overflow-wrap: anywhere;
+  > span:last-child { display: grid; min-width: 0 }
+  small { color: #9fb3bd; font-size: 13px }
+}
+.km-nav__brand { margin-bottom: 14px }
+.km-nav__new { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-bottom: 8px; border-radius: 10px; background: #0e6a99; color: #fff; font-weight: 600; text-decoration: none }
+.km-nav__new:hover { background: #1387c1 }
+.km-nav__queues { margin-top: 10px; display: grid }
+.km-nav__label { padding: 4px 12px }
+.km-count { margin-left: auto; min-width: 24px; padding: 0 7px; border-radius: 12px; background: #22333d; color: #e7f2f7; font-size: 13px; line-height: 24px; text-align: center; font-variant-numeric: tabular-nums }
+.km-count.todo { background: #e0a84a; color: #101a20; font-weight: 600 }
+
+// สถานะ
+.km-stage { display: inline-block; padding: 1px 12px; border-radius: 99px; font-size: 13px; line-height: 24px; white-space: nowrap; background: #e3eaee; color: #3c505a }
+.km-stage.in_review { background: #fbf0da; color: #7a4f07 }
+.km-stage.approved { background: #ddeef7; color: #0b5a82 }
+.km-stage.published { background: #dcf3e6; color: #16603b }
+.km-stage.review_due { background: #fde4d8; color: #8a3310 }
+.km-stage.archived { background: #e6e6e9; color: #55555f }
+html[data-theme='dark'] {
+  .km-stage { background: #22333d; color: #c3d3da }
+  .km-stage.in_review { background: #3a2e17; color: #f0c477 }
+  .km-stage.approved { background: #14303d; color: #8ed0f1 }
+  .km-stage.published { background: #173628; color: #7fdcae }
+  .km-stage.review_due { background: #45261a; color: #f5b596 }
+  .km-stage.archived { background: #2a2a31; color: #b5b5c0 }
+}
+
+// หน้าหลัก
+.km-dash { padding-top: 12px; padding-bottom: 64px;
+  h2 { font-size: 18px; font-weight: 600; line-height: 1.4; margin: 0 0 12px }
+  p { margin: 0; color: var(--km-muted) }
+  section { margin-bottom: 28px; min-width: 0 }
+  ul { list-style: none; margin: 0; padding: 0 }
+}
+.km-hello { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; margin-bottom: 28px; padding: clamp(22px, 3vw, 34px) clamp(20px, 3vw, 38px); border-radius: 20px; color: #fff;
+  background: radial-gradient(60% 160% at 100% 0, #17a59a66, transparent), radial-gradient(60% 180% at 55% 120%, #1387c199, transparent), #0b2f45;
+  h1 { font-size: clamp(24px, 2.4vw, 32px); font-weight: 600; line-height: 1.45; margin: 0; color: #fff; overflow-wrap: anywhere }
+  p { color: #cfe6f1 }
+  p b { color: #fff }
+}
+.km-cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)) }
+.km-card { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; height: 100%; padding: 16px 18px; border: 1px solid var(--km-line); border-radius: 16px; background: var(--km-card); box-shadow: var(--km-shadow); color: inherit; text-decoration: none; transition: border-color .2s, transform .2s;
+  &:hover { border-color: var(--km-brand); transform: translateY(-2px) }
+  b { grid-row: 1; font-size: 30px; line-height: 1.4; font-variant-numeric: tabular-nums }
+  strong, span:last-child { grid-column: 1 / -1 }
+  span:last-child { color: var(--km-muted); font-size: 14px }
+  &.hot .km-card__icon { background: #fbe6bf; color: #7a4f07 }
+}
+html[data-theme='dark'] .km-card.hot .km-card__icon { background: #3a2e17; color: #f0c477 }
+.km-card__icon { grid-column: 2; grid-row: 1; flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--km-chip); color: var(--km-chip-t) }
+.km-cols { display: grid; gap: 28px; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr) }
+.km-recent, .km-stages, .km-empty { border: 1px solid var(--km-line); border-radius: 16px; background: var(--km-card); box-shadow: var(--km-shadow); overflow: hidden }
+.km-recent li + li, .km-stages li + li { border-top: 1px solid var(--km-line) }
+.km-recent a, .km-stages a { display: flex; gap: 8px 12px; align-items: center; justify-content: space-between; min-height: 46px; padding: 9px 18px; color: inherit; text-decoration: none }
+.km-stages a { flex-wrap: wrap; b { font-variant-numeric: tabular-nums } &.more { color: var(--km-link); font-weight: 600 } }
+.km-recent a:hover, .km-stages a:hover, .km-tiles a:hover { background: var(--km-soft) }
+.km-recent a > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere }
+.km-recent small, .km-tiles small { color: var(--km-muted); font-size: 13px }
+.km-bar { flex-basis: 100%; height: 5px; border-radius: 5px; background: var(--km-soft); overflow: hidden;
+  span { display: block; height: 100%; border-radius: 5px; background: #7d909a }
+  &.in_review span { background: #d9962b } &.approved span { background: #1387c1 } &.published span { background: #2c9a63 } &.review_due span { background: #d9622b }
+}
+.km-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  a { display: flex; gap: 12px; align-items: center; height: 100%; padding: 12px 16px; border: 1px solid var(--km-line); border-radius: 14px; background: var(--km-card); color: inherit; text-decoration: none }
+  a:hover { border-color: var(--km-brand) }
+  a > span:nth-child(2) { display: grid; min-width: 0; flex: 1 }
+  b { font-variant-numeric: tabular-nums }
+}
+.km-empty { display: grid; justify-items: center; gap: 8px; padding: 24px; text-align: center }
+
+// ป้ายในตาราง
+.km-tag { display: inline-block; padding: 0 10px; border-radius: 8px; background: var(--km-soft); box-shadow: inset 0 0 0 1px var(--km-line); font-size: 14px; line-height: 26px; white-space: nowrap;
+  &.true, &.public, &.used { background: #dcf3e6; color: #16603b; box-shadow: none }
+  &.false { background: #e6e6e9; color: #55555f; box-shadow: none }
+  &.restricted { background: #fde4d8; color: #8a3310; box-shadow: none }
+  &.km-admin, &.km-team { background: var(--km-chip); color: var(--km-chip-t); box-shadow: none }
+}
+html[data-theme='dark'] .km-tag {
+  &.true, &.public, &.used { background: #173628; color: #7fdcae }
+  &.false { background: #2a2a31; color: #b5b5c0 }
+  &.restricted { background: #45261a; color: #f5b596 }
+}
+.km-none { color: var(--km-muted) }
+
+// หน้ารายการ
+.list-header__title { font-size: 28px; font-weight: 600; line-height: 1.4 }
+.list-header .custom-description, .collection-list__sub-header { color: var(--km-muted) }
+.collection-list .search-bar, .list-drawer .search-bar { min-height: 48px; padding: 4px 8px 4px 16px; border: 1px solid var(--km-line); border-radius: 12px; background: var(--km-card); box-shadow: var(--km-shadow);
+  &:focus-within { border-color: var(--km-brand); box-shadow: 0 0 0 3px #1387c12e }
+  .search-filter__input { font-size: 15px; background: none }
+  .pill { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px }
+}
+.list-controls__columns .pill-selector { padding: 12px; border: 1px solid var(--km-line); border-radius: 12px; background: var(--km-card); .pill { min-height: 34px; border-radius: 8px; font-size: 14px } }
+.collection-list__tables .table, .list-drawer .table { border: 1px solid var(--km-line); border-radius: 16px; background: var(--km-card); box-shadow: var(--km-shadow); overflow-x: auto; margin: 0 0 16px; display: block; position: static; width: 100%; padding: 0;
+  &::after { content: none }
+  table { min-width: 100% }
+  thead { color: var(--km-muted) }
+  th { padding: 12px 14px; background: var(--km-soft); border-bottom: 1px solid var(--km-line); font-size: 14px; font-weight: 600; white-space: nowrap }
+  th, td { min-width: 110px }
+  #heading-_select, .cell-_select { min-width: 0; width: 48px }
+  .cell-title, .cell-filename { min-width: 220px }
+  td { padding: 12px 14px; font-size: 15px; vertical-align: middle; border-radius: 0 !important }
+  tbody tr, tbody tr:nth-child(odd) { background: none }
+  tbody tr + tr td { border-top: 1px solid var(--km-line) }
+  tbody tr:hover { background: var(--km-soft) }
+  td :is(a, button.default-cell__first-cell, .default-cell__first-cell) { color: inherit; font-weight: 600; text-decoration: none; &:hover { color: var(--km-link); text-decoration: underline } }
+  .sort-column__label { color: inherit }
+}
+.page-controls { font-size: 15px }
+.paginator__page, .clickable-arrow { min-width: 36px; min-height: 36px; border-radius: 8px }
+.paginator__page--is-current { background: var(--km-btn); color: #fff }
+.collection-list__no-results, .no-results { padding: 40px 24px; border: 1px dashed var(--km-line); border-radius: 16px; background: var(--km-card); text-align: center }
+
+// หน้าแก้ไข
+.doc-header__title { font-size: 26px; font-weight: 600; line-height: 1.4 }
+.doc-tab--active { background: var(--km-chip) !important; color: var(--km-chip-t) !important }
+.field-label { font-size: 15px; font-weight: 600; padding-bottom: 6px }
+.field-description { font-size: 14px; color: var(--km-muted) }
+.field-type { input[type='text'], input[type='number'], input[type='email'], textarea, .textarea-outer, .rs__control, .react-datepicker__input-container input { border: 1px solid var(--km-edge); border-radius: 10px; box-shadow: none; background: var(--km-card); font-size: 15px } }
+.field-type.text input, .field-type .rs__control, .field-type.number input, .react-datepicker__input-container input { min-height: 44px }
+.field-type .rs__input input, .field-type .textarea-outer textarea, .field-type .textarea-inner { border: 0 }
+.field-type :is(input[type='text'], input[type='number'], .textarea-outer):focus, .field-type :is(.textarea-outer:focus-within, .rs__control--is-focused) { border-color: var(--km-brand); box-shadow: 0 0 0 3px #1387c12e; outline: 0 }
+.field-type :is(input, .textarea-outer, .rs__control):is(:disabled, .read-only) { background: var(--km-soft) }
+.document-fields__main > .document-fields__edit { padding-top: 24px }
+html[data-theme='dark'] .field-type { input[type='text'], input[type='number'], .textarea-outer, textarea, .rs__control { background: #101a20 } }
+.document-fields__main .document-fields__fields { padding: clamp(16px, 2vw, 28px); border: 1px solid var(--km-line); border-radius: 18px; background: var(--km-card); box-shadow: var(--km-shadow) }
+.document-fields__main .document-fields__fields .document-fields__fields, .render-fields .render-fields { padding: 0; border: 0; box-shadow: none }
+// แท็บในฟอร์มแบบสันแฟ้ม: แถบมีกรอบมุมบนมน แท็บที่เลือกต่อเนื่องกับเนื้อหาด้านล่าง
+.tabs-field__tabs-wrap { margin-bottom: 20px }
+.tabs-field__tabs { gap: 6px; align-items: flex-end; border-bottom: 1px solid var(--km-line) }
+.tabs-field__tab-button {
+  font-size: 15px; margin: 0 0 -1px !important; padding: 10px 18px; opacity: 1; color: var(--km-muted);
+  border: 1px solid var(--km-line); border-bottom-color: transparent; border-radius: 12px 12px 0 0; background: var(--km-soft);
+  transition: background .15s, color .15s;
+  &::after { display: none }
+  &:hover { color: var(--km-link); background: var(--km-chip) }
+  &:focus-visible { outline: 2px solid var(--km-brand); outline-offset: 2px }
+  &--active, &--active:hover {
+    color: var(--km-link); font-weight: 600; background: var(--km-card); border-bottom-color: var(--km-card);
+    box-shadow: inset 0 3px 0 var(--km-brand);
+  }
+  &--has-error, &--has-error:hover { color: var(--theme-error-500) }
+}
+.doc-controls { background: var(--theme-bg) }
+.popup__content, .rs__menu { border-radius: 12px !important; overflow: hidden }
+
+// ตัวกรองเหนือตาราง (ListFilters) ใช้แทนตัวสร้างเงื่อนไขเดิม
+.collection-list:has(.km-filters), .list-drawer:has(.km-filters) { .list-controls__toggle-where, .list-controls__where { display: none } }
+.km-filters { display: grid; gap: 12px; margin-bottom: 16px;
+  button { font: inherit; color: inherit; cursor: pointer }
+  ul { list-style: none; margin: 0; padding: 0 }
+  :is(button, input):focus-visible { outline: 2px solid var(--km-brand); outline-offset: 2px }
+}
+.km-tabs, .km-filters__row, .km-filters__chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.km-tabs button { min-height: 40px; padding: 0 16px; border: 1px solid var(--km-line); border-radius: 99px; background: none;
+  &:hover { border-color: var(--km-brand) }
+  &[aria-pressed='true'] { background: var(--km-btn); border-color: var(--km-btn); color: #fff }
+}
+.km-filters__label { color: var(--km-muted); margin-right: 4px }
+.km-drop { position: relative;
+  > button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--km-edge); border-radius: 10px; background: var(--km-card);
+    &::after { content: ''; width: 8px; height: 8px; margin: -4px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) }
+    &[aria-expanded='true']::after { transform: rotate(-135deg); margin-top: 4px }
+    &:hover { border-color: var(--km-brand) }
+    &.on { border-color: var(--km-brand); background: var(--km-chip); color: var(--km-chip-t) }
+    b { min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--km-btn); color: #fff; font-size: 13px; line-height: 22px; text-align: center }
+  }
+}
+.km-drop__panel { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: max-content; min-width: 240px; max-width: min(380px, calc(100vw - 24px)); padding: 10px; border: 1px solid var(--km-line); border-radius: 14px; background: var(--km-card); box-shadow: 0 12px 32px #0003;
+  > p { margin: 8px; color: var(--km-muted); font-size: 14px }
+  ul { max-height: min(320px, 45vh); overflow-y: auto }
+  li label { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere;
+    &:hover { background: var(--km-chip) }
+    &.child { padding-left: 30px }
+    &:has(:checked) { color: var(--km-link); font-weight: 600 }
+  }
+  input:is([type='checkbox'], [type='radio']) { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--km-btn) }
+  input:is([type='search'], [type='date']) { min-height: 42px; padding: 0 12px; border: 1px solid var(--km-edge); border-radius: 8px; background: none; color: inherit; font: inherit }
+  input[type='search'] { width: 100%; margin-bottom: 8px }
+}
+html[data-theme='dark'] .km-drop__panel { color-scheme: dark }
+.km-drop__presets { display: grid; gap: 4px; margin-bottom: 8px;
+  button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; text-align: left }
+  button:hover { background: var(--km-chip) }
+  button[aria-pressed='true'] { background: var(--km-chip); color: var(--km-chip-t); font-weight: 600 }
+}
+.km-drop__date { display: grid; grid-template-columns: 64px 1fr; align-items: center; padding: 4px 12px }
+.km-drop__foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--km-line);
+  button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: none }
+  button:disabled { opacity: .45; cursor: default }
+  .main { background: var(--km-btn); color: #fff }
+}
+.km-filters__chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 2px 12px; border: 0; border-radius: 99px; background: var(--km-chip); color: var(--km-chip-t); font-size: 14px; text-align: left; overflow-wrap: anywhere;
+  span { font-size: 18px; line-height: 1 }
+  &.clear { background: none; color: var(--km-link); text-decoration: underline }
+}
+
+// ขั้นตอนในหน้าแก้ไข
+.km-flow { display: grid; gap: 10px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--km-line); border-radius: 14px; background: var(--km-card);
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+  li { display: flex; align-items: center; gap: 10px; color: var(--km-muted) }
+  li::before { content: ''; flex: none; width: 14px; height: 14px; border: 2px solid var(--km-muted); border-radius: 50% }
+  li.done::before { background: #2c9a63; border-color: #2c9a63 }
+  li.now { color: inherit; font-weight: 600 }
+  li.now::before { border-color: var(--km-brand); background: var(--km-brand); box-shadow: 0 0 0 4px var(--km-chip) }
+  p { margin: 0; font-size: 14px; color: var(--km-muted) }
+  .err { color: var(--theme-error-600) }
+  a { color: var(--km-link) }
+  .km-stage { justify-self: start }
+}
+@media (max-width: 768px) {
+  .km-cols { grid-template-columns: minmax(0, 1fr) }
+  .km-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .km-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; button { flex: none } }
+  .collection-list .search-bar { padding: 8px; .search-filter { background: none } }
+}
+@media (prefers-reduced-motion: reduce) { .km-card, .km-card:hover { transition: none; transform: none } }
+.step-nav__home { width: 28px; height: 28px }
+.km-icon, .km-icon svg { display: block; width: 28px; height: 28px }
+:root { --font-body: var(--km-font), 'Noto Sans Thai', sans-serif; --font-serif: var(--font-body) }
+html, body { font-family: var(--font-body) }
+.km-flow__note { padding: 12px; border-radius: 10px; background: #fbf0da; color: #6d4706; p { color: inherit; white-space: pre-wrap } }
+html[data-theme='dark'] .km-flow__note { background: #3a2e17; color: #f0c477 }
+.km-flow label { display: grid; gap: 6px; font-size: 14px }
+.km-confirm { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--km-line); border-radius: 16px; background: var(--km-card); color: inherit; box-shadow: 0 24px 60px #0b1a2240;
+  &::backdrop { background: #0b1a2299; backdrop-filter: blur(2px) }
+  h2 { margin: 0 0 8px; font-size: 20px }
+  p { margin: 0 0 20px; color: var(--km-muted); line-height: 1.6 }
+  .err { color: var(--theme-error-500) }
+  div { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap }
+  .km-btn { min-width: 120px }
+}
+.km-flow textarea { width: 100%; padding: 10px; border: 1px solid var(--km-edge); border-radius: 8px; background: transparent; color: inherit; font: inherit }
+.km-template { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 16px; margin-bottom: 20px; border: 1px dashed var(--km-brand); border-radius: 12px; p { flex-basis: 100%; margin: 0 } .km-btn { min-height: 40px } }
+.km-code textarea, .km-code .textarea-outer { font-family: Consolas, 'Cascadia Mono', var(--km-font), monospace; tab-size: 4 }
+
+// ปุ่มออกจากระบบของ Payload มีแต่ไอคอน เพิ่มข้อความและแถบให้เห็นชัด
+.nav__wrap { width: 100% }
+.nav__controls { position: sticky; bottom: 0; z-index: 1; width: 100%; padding: 12px 0 16px; background: #0a151d; > :first-child { margin-top: 0 } }
+.nav__scroll { padding-bottom: 0 !important }
+.nav .nav__log-out { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; min-height: 44px; border: 1px solid #ffffff40; border-radius: 10px; color: #fff; text-decoration: none; transition: background .15s, border-color .15s;
+  &::after { content: 'ออกจากระบบ'; font-weight: 600 }
+  svg { flex: none; width: 20px; height: 20px; margin: 0 }
+  svg .stroke { stroke: currentColor }
+  &:hover { background: #b3392c; border-color: #b3392c }
+  &:focus-visible { outline: 2px solid #4db3e6; outline-offset: 2px }
+}
+
+// ผู้ใช้ มุมบนขวา
+.app-header__account { text-decoration: none; border-radius: 99px; &:focus-visible { outline: 2px solid var(--km-brand); outline-offset: 2px } }
+.km-user { display: flex; align-items: center; gap: 10px; padding: 3px 3px 3px 14px; border-radius: 99px; color: var(--theme-text); transition: background .15s;
+  &:hover { background: var(--km-chip) }
+}
+.km-user__text { display: grid; text-align: right; line-height: 1.35; b { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px } small { color: var(--km-muted); font-size: 13px } }
+.km-user__icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #0e6a99; color: #fff; font-weight: 600 }
+@media (max-width: 768px) { .km-user { padding-left: 3px } .km-user__text { display: none } }
+
+// พับเมนูบนจอกว้าง: เหลือแถบไอคอนที่คลิกและเลื่อนได้
+@media (min-width: 1025px) {
+  .template-default:not(.template-default--nav-open) { grid-template-columns: 72px minmax(0, 1fr) }
+  div:has(> .template-default:not(.template-default--nav-open)) > .template-default__nav-toggler-wrapper { width: 72px }
+  .nav.nav:not(.nav--nav-open) { display: block; width: 72px; opacity: 1;
+    .nav__scroll { padding-inline: 12px; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #ffffff40 transparent }
+    .nav__link, .km-nav__new { justify-content: center; padding: 0; font-size: 0; gap: 0 }
+    .nav__link { width: 48px; min-height: 44px; span { font-size: 0 } }
+    .nav__link::before { width: 22px; height: 22px }
+    .km-nav__new::after { content: '+'; font-size: 24px; line-height: 1 }
+    .km-nav__brand { display: none }
+    .km-nav__label { display: none }
+    .km-nav__queues, .nav-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff1f }
+    .nav-group { width: 100% }
+    .nav-group__toggle { display: none }
+    .km-count { position: absolute; top: 7px; right: 8px; min-width: 0; width: 10px; height: 10px; padding: 0; border: 2px solid #0a1a25; box-sizing: content-box; border-radius: 50% }
+    .nav__log-out { gap: 0; &::after { content: none } }
+  }
+}
+// รายการเมนูเลื่อนใต้ปุ่มพับ ไม่ทับกัน
+.nav .nav__scroll { height: calc(100% - var(--app-header-height)); margin-top: var(--app-header-height); padding-top: 4px }
+
+// กล่องไฟล์แนบที่ยังว่าง ("สร้างใหม่ หรือ เลือกจากที่มีอยู่ หรือ ลากและวางไฟล์"): ภาพจอคอมกับโฟลเดอร์ บนกรอบเส้นประพื้นลายจุด
+@function km-str-replace($s, $from, $to) {
+  $i: str-index($s, $from);
+  @while $i { $s: str-slice($s, 1, $i - 1) + $to + str-slice($s, $i + str-length($from)); $i: str-index($s, $from) }
+  @return $s;
+}
+@function km-drop-art($line, $body, $screen, $back, $front, $paper, $rule) {
+  $svg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 104' fill='none'>"
+    + "<rect x='10' y='8' width='110' height='70' rx='9' fill='#{$body}' stroke='#{$line}' stroke-width='3'/>"
+    + "<rect x='18' y='16' width='94' height='54' rx='5' fill='#{$screen}'/>"
+    + "<path d='M55 78h20l3 13H52z' fill='#{$line}'/><rect x='40' y='90' width='50' height='6' rx='3' fill='#{$line}'/>"
+    + "<path d='M37 30a3 3 0 0 1 3-3h13l5 5h31a3 3 0 0 1 3 3v25a3 3 0 0 1-3 3H40a3 3 0 0 1-3-3z' fill='#{$back}'/>"
+    + "<rect x='46' y='26' width='36' height='24' rx='2' fill='#{$paper}' stroke='#{$rule}' stroke-width='1.5'/>"
+    + "<path d='M52 33h16M52 38h22M52 43h12' stroke='#{$rule}' stroke-width='2' stroke-linecap='round'/>"
+    + "<path d='M34 42.5a3 3 0 0 1 3-3.5h55a3 3 0 0 1 3 3.5l-2.6 17a3 3 0 0 1-3 2.5H39.6a3 3 0 0 1-3-2.5z' fill='#{$front}'/>"
+    + "<circle cx='114' cy='16' r='12.5' fill='#{$line}' stroke='#{$body}' stroke-width='3'/>"
+    + "<path d='M114 22V10.5M108.8 15.7l5.2-5.2 5.2 5.2' stroke='#{$paper}' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>"
+    + "</svg>";
+  $svg: km-str-replace(km-str-replace(km-str-replace($svg, '#', '%23'), '<', '%3C'), '>', '%3E');
+  @return url("data:image/svg+xml,#{$svg}");
+}
+:root {
+  --km-drop-bg: #f7fbfd; --km-drop-dot: #c6deeb; --km-drop-line: #6ea8c7; --km-drop-glow: #1387c126;
+  --km-drop-art: #{km-drop-art('#0e6a99', '#ffffff', '#e3f1f8', '#7cc0e4', '#1387c1', '#ffffff', '#b8d7e7')};
+}
+html[data-theme='dark'] {
+  --km-drop-bg: #13222a; --km-drop-dot: #213b48; --km-drop-line: #3b6a80; --km-drop-glow: #4db3e633;
+  --km-drop-art: #{km-drop-art('#4db3e6', '#18252d', '#10232d', '#2f6f8f', '#1b8fc8', '#e7f2f7', '#8fb6c9')};
+}
+// ใช้แบบเดียวกันทุกกล่องลากวางไฟล์: ช่องไฟล์แนบ (.upload) หน้าสร้างไฟล์ (.file-field) และหน้าต่างเพิ่มหลายไฟล์ (.bulk-upload--add-files)
+$km-drop-box: '.upload__dropzoneAndUpload .dropzone, .file-field .dropzone, .bulk-upload--add-files .dropzone';
+// ส่วนที่วางภาพไว้บนและคำอธิบายไว้ล่าง (กล่องเพิ่มหลายไฟล์ไม่มีตัวห่อ จึงใช้ตัวกล่องเอง)
+$km-drop-body: '.upload__dropzoneContent, .file-field__dropzoneContent, .bulk-upload--add-files .dropzone';
+$km-drop-buttons: '.upload__dropzoneContent__buttons, .file-field__dropzoneButtons';
+$km-drop-text: '.upload__dropzoneContent__orText, .upload__dragAndDropText, .file-field__orText, .file-field__dragAndDropText, .bulk-upload--add-files__dragAndDropText';
+
+#{$km-drop-box} {
+  min-height: 236px; padding: 28px 20px; border: 2px dashed var(--km-drop-line); border-radius: var(--style-radius-l);
+  background: radial-gradient(circle, var(--km-drop-dot) 1.2px, transparent 1.7px) 0 0 / 18px 18px, var(--km-drop-bg);
+  transition: border-color .15s, background-color .15s, box-shadow .15s;
+  &:hover { border-color: var(--km-brand) }
+  &.dragging { border-style: solid; border-color: var(--km-brand); background-color: var(--km-chip); box-shadow: 0 0 0 5px var(--km-drop-glow) }
+}
+#{$km-drop-body} { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 12px; width: 100%; text-align: center;
+  &::before { content: ''; display: block; flex-shrink: 0; width: 132px; height: 104px; background: var(--km-drop-art) center / contain no-repeat; transition: transform .2s ease }
+  &::after { content: 'PDF, Word, Excel, CSV, ข้อความ, รูปภาพ, วิดีโอ MP4 · ไฟล์ละไม่เกิน 500 MB'; max-width: 440px; color: var(--km-muted); font-size: 13px; line-height: 1.5 }
+}
+.dropzone.dragging .upload__dropzoneContent::before, .dropzone.dragging .file-field__dropzoneContent::before, .bulk-upload--add-files .dropzone.dragging::before { transform: translateY(-6px) scale(1.05) }
+// กล่องเพิ่มหลายไฟล์ใช้ความสูงเต็มหน้าต่าง
+.bulk-upload--add-files .dropzone { min-height: 100% }
+#{$km-drop-buttons} { position: static; left: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px }
+// ปุ่มหลัก (สร้างใหม่ / เลือกไฟล์) สีน้ำเงิน ปุ่มรอง (เลือกจากที่มีอยู่ / วาง URL) ขอบเทา
+#{$km-drop-buttons}, .bulk-upload--add-files .dropzone { .btn.btn--size-small { min-height: 40px; padding: 4px 18px; border-radius: 10px; font-weight: 600 } }
+.upload__createNewToggler, .file-field__dropzoneButtons > .btn:first-child, .bulk-upload--add-files .dropzone > .btn {
+  background: var(--km-btn); color: #fff; &:hover { background: #0b4f73; color: #fff }
+}
+.upload__listToggler, .file-field__dropzoneButtons > .btn:not(:first-child) {
+  border: 1px solid var(--km-edge); background: var(--km-card); color: var(--theme-text); &:hover { border-color: var(--km-brand); color: var(--km-link) }
+}
+#{$km-drop-text} { margin: 0; color: var(--km-muted); text-transform: none }
+.upload__dragAndDropText, .file-field__dragAndDropText, .bulk-upload--add-files__dragAndDropText { align-self: center; font-size: 14px }
+@media (max-width: 768px) {
+  #{$km-drop-box} { min-height: 0; padding: 22px 14px }
+  .bulk-upload--add-files .dropzone { display: flex }
+  #{$km-drop-body} { &::before { width: 104px; height: 82px } }
+}
+@media (prefers-reduced-motion: reduce) {
+  #{$km-drop-body} { &::before { transition: none !important; transform: none !important } }
+}
+
+/* คำอธิบายตัวเลือกใต้ช่อง ประเภท หมวดหลัก ชั้นการเข้าถึง */
+.km-hint { margin-top: 6px }
+.km-hint .field-description { margin: 0 0 4px }
+.km-hint summary { cursor: pointer; font-size: 14px; color: var(--km-muted) }
+.km-hint summary:hover { color: inherit }
+.km-hint dl { margin: 8px 0 0; display: grid; gap: 2px; font-size: 14px }
+.km-hint dt { font-weight: 600; margin-top: 6px }
+.km-hint dd { margin: 0; color: var(--km-muted) }
