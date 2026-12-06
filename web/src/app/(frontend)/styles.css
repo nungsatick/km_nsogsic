@@ -181,3 +181,41 @@ button, input, select, textarea { font-family: inherit }
 .token-list { list-style: none; padding: 0; display: grid; gap: 8px }
 .token-list li { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) }
 .token-list li > div { min-width: 0; overflow-wrap: anywhere }
+
+/* คะแนน 5 ดาว (components/Rating.tsx) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.stars { position: relative; display: inline-block; line-height: 1; letter-spacing: 2px; color: var(--line); white-space: nowrap }
+.stars-on { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #e8a317 }
+.rating { margin: 32px 0; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card) }
+.rating h2 { margin-top: 0 }
+.rating-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px 40px; align-items: start }
+.rating-big { display: flex; gap: 12px; align-items: center; margin: 0 }
+.rating-big b { font-size: 44px; line-height: 1; color: var(--head) }
+.rating-dist { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px }
+.rating-dist li { display: grid; grid-template-columns: 36px 1fr 36px; gap: 10px; align-items: center }
+.rating-dist i { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden }
+.rating-dist i b { display: block; height: 100%; border-radius: 99px; background: #e8a317 }
+.rating-dist .num { text-align: right; color: var(--muted) }
+.rating-note { align-self: center; margin: 0 }
+.rating-form { display: grid; gap: 16px }
+.rating-form fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0 }
+.rating-form legend { margin-bottom: 8px; font-weight: 600; color: var(--head) }
+.star-pick { display: flex; gap: 4px }
+.star-pick label { position: relative; cursor: pointer; font-size: 36px; line-height: 1; color: var(--line); transition: color .1s, transform .1s }
+.star-pick label.on { color: #e8a317 }
+.star-pick label:hover { transform: scale(1.1) }
+.star-pick input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.star-pick label:has(input:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 6px }
+.star-text { margin: 0; font-size: 15px; color: var(--muted) }
+.rating-form .chips { display: flex; flex-wrap: wrap; gap: 8px }
+.rating-form .chips label { display: flex; gap: 6px; align-items: center; padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; font-size: 15px; cursor: pointer }
+.rating-form .chips label:has(input:checked) { border-color: var(--link); background: var(--soft); color: var(--chip-t) }
+.rating-form .field { display: grid; gap: 6px; font-size: 14px; color: var(--muted) }
+.rating-form .field :is(input, textarea) { min-height: 44px; padding: 10px 14px; border: 1px solid var(--field); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 16px; resize: vertical }
+.rating-form .check { display: flex; gap: 8px; align-items: center; cursor: pointer }
+.rating-form .check input { width: 20px; height: 20px; accent-color: var(--link) }
+.rating-form .reuse { display: grid; grid-template-columns: 2fr 1fr; gap: 12px }
+.rating-form .button { justify-self: start }
+.rating-form .button:disabled { opacity: .5; cursor: not-allowed }
+@media (max-width: 560px) { .rating-form .reuse { grid-template-columns: 1fr } }
+@media (prefers-reduced-motion: reduce) { .star-pick label { transition: none } .star-pick label:hover { transform: none } }

@@ -30,6 +30,7 @@ import { Workflow as Workflow_9983a05a05bb2557c9428eda7e43b563 } from '../../../
 import { TagCell as TagCell_0dfa4e5bca4e533b688b55b6fe0bb95e } from '../../../components/admin/Stage'
 import { FieldHint as FieldHint_684c903546dc4d5ec26a928ac8db8b2c } from '../../../components/admin/FieldHint'
 import { ListFilters as ListFilters_744010add209a33c9051e78b813fcc64 } from '../../../components/admin/ListFilters'
+import { Creator as Creator_ff48374f1a2fd37d1a969b7d54c83737 } from '../../../components/admin/Creator'
 import { NoButton as NoButton_9983a05a05bb2557c9428eda7e43b563 } from '../../../components/admin/Workflow'
 import { TemplateReset as TemplateReset_9bf8864b8d6ec5de05a7a05455b47dc7 } from '../../../components/admin/TemplatePicker'
 import { UserActions as UserActions_68b9f90d5ee3e0326c24d12d602d30c1 } from '../../../components/UserActions'
@@ -40,6 +41,7 @@ import { NavBottom as NavBottom_965175d01b56876a09418037afb35340 } from '../../.
 import { NavTop as NavTop_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { Fonts as Fonts_95a9374df274076d267f23f8512d7c1a } from '../../../components/admin/Fonts'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
+import { Stats as Stats_6a513a5d8430e39183a8f1af1b5ea57a } from '../../../components/admin/Stats'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -77,6 +79,7 @@ export const importMap = {
   "/components/admin/Stage#TagCell": TagCell_0dfa4e5bca4e533b688b55b6fe0bb95e,
   "/components/admin/FieldHint#FieldHint": FieldHint_684c903546dc4d5ec26a928ac8db8b2c,
   "/components/admin/ListFilters#ListFilters": ListFilters_744010add209a33c9051e78b813fcc64,
+  "/components/admin/Creator#Creator": Creator_ff48374f1a2fd37d1a969b7d54c83737,
   "/components/admin/Workflow#NoButton": NoButton_9983a05a05bb2557c9428eda7e43b563,
   "/components/admin/TemplatePicker#TemplateReset": TemplateReset_9bf8864b8d6ec5de05a7a05455b47dc7,
   "/components/UserActions#UserActions": UserActions_68b9f90d5ee3e0326c24d12d602d30c1,
@@ -87,6 +90,7 @@ export const importMap = {
   "/components/admin/Nav#NavTop": NavTop_965175d01b56876a09418037afb35340,
   "/components/admin/Fonts#Fonts": Fonts_95a9374df274076d267f23f8512d7c1a,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
+  "/components/admin/Stats#Stats": Stats_6a513a5d8430e39183a8f1af1b5ea57a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

@@ -69,6 +69,10 @@ export interface Config {
   collections: {
     knowledge: Knowledge;
     source_refs: SourceRef;
+    ratings: Rating;
+    view_stats: ViewStat;
+    view_events: ViewEvent;
+    search_logs: SearchLog;
     media: Media;
     categories: Category;
     units: Unit;
@@ -87,6 +91,10 @@ export interface Config {
   collectionsSelect: {
     knowledge: KnowledgeSelect<false> | KnowledgeSelect<true>;
     source_refs: SourceRefsSelect<false> | SourceRefsSelect<true>;
+    ratings: RatingsSelect<false> | RatingsSelect<true>;
+    view_stats: ViewStatsSelect<false> | ViewStatsSelect<true>;
+    view_events: ViewEventsSelect<false> | ViewEventsSelect<true>;
+    search_logs: SearchLogsSelect<false> | SearchLogsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     units: UnitsSelect<false> | UnitsSelect<true>;
@@ -207,6 +215,7 @@ export interface Knowledge {
   reviewNote?: string | null;
   reviewNoteBy?: (number | null) | User;
   authors?: (number | User)[] | null;
+  edition?: number | null;
   publishedAt?: string | null;
   reviewDue?: string | null;
   updatedAt: string;
@@ -308,6 +317,63 @@ export interface SourceRef {
   ref: string;
   knowledge: number | Knowledge;
   createdBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ratings".
+ */
+export interface Rating {
+  id: number;
+  knowledge: number | Knowledge;
+  user: number | User;
+  edition: number;
+  stars: number;
+  reason?: ('outdated' | 'wrong' | 'incomplete' | 'not_found' | 'other') | null;
+  note?: string | null;
+  reused?: boolean | null;
+  reuseContext?: string | null;
+  timeSavedHours?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "view_stats".
+ */
+export interface ViewStat {
+  id: number;
+  knowledge: number | Knowledge;
+  day: string;
+  channel: string;
+  views: number;
+  readers: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "view_events".
+ */
+export interface ViewEvent {
+  id: number;
+  knowledge: number | Knowledge;
+  user?: (number | null) | User;
+  channel: string;
+  at: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search_logs".
+ */
+export interface SearchLog {
+  id: number;
+  query: string;
+  channel: string;
+  results: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -552,6 +618,7 @@ export interface KnowledgeSelect<T extends boolean = true> {
   reviewNote?: T;
   reviewNoteBy?: T;
   authors?: T;
+  edition?: T;
   publishedAt?: T;
   reviewDue?: T;
   updatedAt?: T;
@@ -567,6 +634,59 @@ export interface SourceRefsSelect<T extends boolean = true> {
   ref?: T;
   knowledge?: T;
   createdBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ratings_select".
+ */
+export interface RatingsSelect<T extends boolean = true> {
+  knowledge?: T;
+  user?: T;
+  edition?: T;
+  stars?: T;
+  reason?: T;
+  note?: T;
+  reused?: T;
+  reuseContext?: T;
+  timeSavedHours?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "view_stats_select".
+ */
+export interface ViewStatsSelect<T extends boolean = true> {
+  knowledge?: T;
+  day?: T;
+  channel?: T;
+  views?: T;
+  readers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "view_events_select".
+ */
+export interface ViewEventsSelect<T extends boolean = true> {
+  knowledge?: T;
+  user?: T;
+  channel?: T;
+  at?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search_logs_select".
+ */
+export interface SearchLogsSelect<T extends boolean = true> {
+  query?: T;
+  channel?: T;
+  results?: T;
   updatedAt?: T;
   createdAt?: T;
 }

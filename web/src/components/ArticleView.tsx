@@ -6,7 +6,10 @@ import { Icon } from './Icon'
 import { RichBody } from './RichBody'
 
 /** เนื้อหาความรู้ ใช้ร่วมกันระหว่างหน้าเผยแพร่และหน้าตัวอย่าง */
-export function ArticleView({ k, banner, children }: { k: Knowledge; banner?: React.ReactNode; children?: React.ReactNode }) {
+type Views = { views: number; readers: number }
+const n = (x: number) => x.toLocaleString('th-TH')
+
+export function ArticleView({ k, banner, views, children }: { k: Knowledge; banner?: React.ReactNode; views?: Views; children?: React.ReactNode }) {
   const cat = k.category && typeof k.category === 'object' ? k.category : null
   const owner = k.owner && typeof k.owner === 'object' ? k.owner.name : ''
   const meta = [
@@ -14,6 +17,8 @@ export function ArticleView({ k, banner, children }: { k: Knowledge; banner?: Re
     owner && `เจ้าของ ${owner}`,
     `ปรับปรุง ${thaiDate(k.updatedAt)}`,
     k.reviewDue && `ทบทวนครั้งถัดไป ${thaiDate(k.reviewDue)}`,
+    views && `อ่าน ${n(views.views)} ครั้ง`,
+    views && views.readers > 0 && `ผู้อ่าน ${n(views.readers)} คนใน 90 วัน`,
   ]
   return (
     <main className="article">

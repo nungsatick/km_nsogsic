@@ -13,10 +13,13 @@ import { Categories } from './collections/Categories'
 import { Invites } from './collections/Invites'
 import { Knowledge } from './collections/Knowledge'
 import { Media } from './collections/Media'
+import { SearchLogs } from './collections/SearchLogs'
+import { Ratings } from './collections/Ratings'
 import { Synonyms } from './collections/Synonyms'
 import { Templates } from './collections/Templates'
 import { Units } from './collections/Units'
 import { Users } from './collections/Users'
+import { ViewEvents, ViewStats } from './collections/Views'
 import { s3Config } from './lib/s3'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -33,10 +36,10 @@ export default buildConfig({
       providers: ['/components/admin/Fonts#Fonts'],
       beforeNavLinks: ['/components/admin/Nav#NavTop'],
       afterNavLinks: ['/components/admin/Nav#NavBottom'],
-      views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' } },
+      views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' }, stats: { Component: '/components/admin/Stats#Stats', path: '/stats', meta: { title: 'สถิติ' } } },
     },
   },
-  collections: [Knowledge, SourceRefs, Media, Categories, Units, Templates, Synonyms, Users, Invites, ApiTokens, AuditLogs].map((c) => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })), // แท็บ API ไม่ได้ใช้
+  collections: [Knowledge, SourceRefs, Ratings, ViewStats, ViewEvents, SearchLogs, Media, Categories, Units, Templates, Synonyms, Users, Invites, ApiTokens, AuditLogs].map((c) => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })), // แท็บ API ไม่ได้ใช้
   editor: lexicalEditor(),
   i18n: { supportedLanguages: { th }, fallbackLanguage: 'th' },
   graphQL: { disable: true },

@@ -62,7 +62,7 @@ export const Knowledge: CollectionConfig = {
     components: {
       beforeListTable: [{ path: '/components/admin/ListFilters#ListFilters', clientProps: { collection: 'knowledge' } }],
       // การเผยแพร่ทำผ่านขั้นตอนในช่องสถานะเท่านั้น
-      edit: { PublishButton: '/components/admin/Workflow#NoButton', UnpublishButton: '/components/admin/Workflow#NoButton', Status: '/components/admin/Workflow#NoButton' },
+      edit: { beforeDocumentControls: ['/components/admin/Creator#Creator'], PublishButton: '/components/admin/Workflow#NoButton', UnpublishButton: '/components/admin/Workflow#NoButton', Status: '/components/admin/Workflow#NoButton' },
     },
   },
   access: { read: readKnowledge, readVersions: readKnowledgeVersions, create: writers, update: updateKnowledge, delete: deleteArchived },
@@ -165,6 +165,8 @@ export const Knowledge: CollectionConfig = {
         data._status = LIVE.includes(to) ? 'published' : 'draft'
         if (to === 'published' && from !== to) {
           data.publishedAt = originalDoc?.publishedAt ?? new Date().toISOString()
+          // ฉบับใหม่เมื่อเนื้อหาผ่านการตรวจรอบใหม่ (ไม่นับการยืนยันตอนถึงรอบทบทวน) คะแนน 5 ดาวผูกกับฉบับ
+          if (from === 'approved') data.edition = (Number(originalDoc?.edition) || 0) + 1
           const months = TYPES.find((t) => t.value === data.type)?.months
           const due = new Date()
           if (months) due.setMonth(due.getMonth() + months)
@@ -232,6 +234,7 @@ export const Knowledge: CollectionConfig = {
     { name: 'reviewNote', label: 'เหตุผลที่ส่งกลับ', type: 'textarea', maxLength: 1000, access: { create: () => false, read: ({ req }) => Boolean(req.user) }, admin: { hidden: true } },
     { name: 'reviewNoteBy', label: 'ผู้ส่งกลับ', type: 'relationship', relationTo: 'users', access: { ...locked, read: ({ req }) => Boolean(req.user) }, admin: { hidden: true } },
     { name: 'authors', label: 'ผู้เขียนรอบนี้', type: 'relationship', relationTo: 'users', hasMany: true, access: { ...locked, read: ({ req }) => Boolean(req.user) }, admin: { hidden: true } },
+    { name: 'edition', label: 'ฉบับที่', type: 'number', access: locked, admin: { ...side, readOnly: true } },
     { name: 'publishedAt', label: 'วันเผยแพร่', type: 'date', access: locked, admin: { ...side, readOnly: true, date: { displayFormat: 'd MMM yo' } } },
     { name: 'reviewDue', label: 'วันทบทวนถัดไป', type: 'date', index: true, access: locked, admin: { ...side, readOnly: true, date: { displayFormat: 'd MMM yo' } } },
   ]),

@@ -20,3 +20,4 @@ __pycache__/
 # ไม่ขึ้น git: ต้นแบบธีม FolioOne ของ BootstrapMade (ห้ามแจกต่อ) และแผนงบประมาณภายใน
 ex_html/
 km-plan-budget.html
+backups/

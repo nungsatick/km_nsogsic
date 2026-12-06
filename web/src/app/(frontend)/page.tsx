@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React from 'react'
-import { levelLabel, thaiDate, typeLabel, unitOf } from '@/components/Card'
+import { briefText, levelLabel, thaiDate, typeLabel, unitOf } from '@/components/Card'
 import { CountUp } from '@/components/CountUp'
 import { HeroWave } from '@/components/HeroWave'
 import { Icon } from '@/components/Icon'
@@ -8,6 +8,7 @@ import { KnowledgeScene } from '@/components/KnowledgeScene'
 import { SearchBox } from '@/components/SearchBox'
 import { TypedWords } from '@/components/TypedWords'
 import { findKnowledge, getContext, LIVE_WHERE } from '@/lib/data'
+import { briefs } from '@/lib/stats'
 import './landing.css'
 
 export const dynamic = 'force-dynamic'
@@ -38,6 +39,7 @@ export default async function Home() {
       ),
     ),
   ])
+  const stats = await briefs(payload, latest.docs.map((k) => k.id))
   return (
     <main className="landing">
       <section className="band hero">
@@ -123,7 +125,7 @@ export default async function Home() {
                     <strong>{k.title}</strong>
                     <span>{k.summary}</span>
                     <span className="pills"><span className="pill type">{typeLabel(k.type)}</span><span className="pill">{levelLabel(k.accessLevel)}</span></span>
-                    <small>{[unitOf(k), `ปรับปรุง ${thaiDate(k.updatedAt)}`].filter(Boolean).join(' · ')}</small>
+                    <small>{[unitOf(k), `ปรับปรุง ${thaiDate(k.updatedAt)}`, ...briefText(stats.get(k.id))].filter(Boolean).join(' · ')}</small>
                   </span>
                 </Link>
               </li>

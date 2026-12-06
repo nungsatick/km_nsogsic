@@ -6,6 +6,8 @@ import { type Scope, verifyToken } from './apiTokens'
 import { LIVE_WHERE, searchKnowledge } from './data'
 import { toBlocks, toParts } from './markdown'
 import { ACCESS_LEVELS, TYPES } from './options'
+import { logSearch } from './searchLog'
+import { recordView } from './stats'
 
 /** KM API สำหรับ km-gsic-mcp: อ่านอย่างเดียว สิทธิ์ตัดสินที่ Payload แล้วจำกัดชั้นข้อมูลของช่องทางอีกชั้น */
 export class ApiFail extends Error {
@@ -98,6 +100,7 @@ export async function apiSearch(ctx: Ctx, p: URLSearchParams) {
     page = c.p as number
   }
   const r = await searchKnowledge(ctx, q, where, page, limit)
+  if (page === 1) await logSearch(ctx.payload, q, r.total, 'mcp')
   return { items: r.docs.map(meta), total: r.total, match: r.mode, next_cursor: page < r.pages ? pack({ p: page + 1, k: key }) : null }
 }
 
@@ -119,7 +122,7 @@ export async function apiRead(ctx: Ctx, id: string, cursor: string | null) {
     if (c.i !== k.shortId || !Number.isInteger(c.n) || (c.n as number) < 1) throw bad('cursor ไม่ใช่ของความรู้นี้')
     if (c.v !== version || (c.n as number) >= parts.length) throw new ApiFail(409, 'changed', 'ความรู้นี้ถูกปรับปรุงระหว่างอ่าน เริ่มอ่านใหม่โดยไม่ใส่ cursor')
     n = c.n as number
-  }
+  } else if (ctx.user) await recordView(ctx.payload, k, Number(ctx.user.id), 'mcp').catch(() => false) // นับเมื่อเริ่มอ่าน ไม่นับตอนถัดไป
   return {
     ...meta(k),
     version,

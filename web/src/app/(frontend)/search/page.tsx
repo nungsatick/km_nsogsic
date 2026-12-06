@@ -5,6 +5,8 @@ import React from 'react'
 import { KnowledgeCard } from '@/components/Card'
 import { SearchBox } from '@/components/SearchBox'
 import { getContext, searchKnowledge } from '@/lib/data'
+import { logSearch } from '@/lib/searchLog'
+import { briefs } from '@/lib/stats'
 import { TYPES } from '@/lib/options'
 
 export const metadata: Metadata = { title: 'ค้นหา' }
@@ -39,6 +41,8 @@ export default async function Search({ searchParams }: { searchParams: Promise<P
     payload.find({ collection: 'categories', limit: 100, depth: 0 }),
     payload.find({ collection: 'units', limit: 100, depth: 0, where: { active: { equals: true } } }),
   ])
+  const stats = await briefs(payload, r.docs.map((k) => k.id))
+  if (q && r.page === 1) await logSearch(payload, q, r.total, 'web')
   const to = (page: number) =>
     `/search?${new URLSearchParams({ q, type, category: String(category || ''), unit: String(unit || ''), page: String(page) })}`
   return (
@@ -57,7 +61,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<P
       {r.mode === 'near' && <p className="note">ไม่พบคำที่ตรงกัน แสดงเรื่องที่สะกดใกล้เคียง</p>}
       {r.mode === 'basic' && <p className="note">ระบบค้นหาหลักไม่พร้อม ค้นเฉพาะชื่อและสรุปชั่วคราว</p>}
       {r.docs.length ? (
-        <div className="list">{r.docs.map((k) => <KnowledgeCard key={k.id} k={k} q={q} />)}</div>
+        <div className="list">{r.docs.map((k) => <KnowledgeCard key={k.id} k={k} q={q} brief={stats.get(k.id)} />)}</div>
       ) : (
         <div className="empty">
           {/* eslint-disable-next-line @next/next/no-img-element */}

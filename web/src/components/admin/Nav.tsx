@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Payload } from 'payload'
 import React from 'react'
 import { OpenNav } from './OpenNav'
+import { hasRole } from '@/access'
 import { canWrite, getQueues } from '@/lib/queues'
 
 type Props = { payload: Payload; user?: { name?: string; role?: string } | null }
@@ -21,6 +22,7 @@ export async function NavTop({ payload, user }: Props) {
         <Link href="/admin/collections/knowledge/create" prefetch={false} className="km-nav__new">+ เขียนความรู้ใหม่</Link>
       )}
       <Link href="/admin" prefetch={false} className="nav__link km-i-home">หน้าหลัก</Link>
+      {hasRole(user, 'contributor', 'reviewer', 'km-team') && <Link href="/admin/stats" prefetch={false} className="nav__link km-i-stats">สถิติ</Link>}
       {queues.length > 0 && (
         <div className="km-nav__queues">
           <p className="km-nav__label">งานของฉัน</p>

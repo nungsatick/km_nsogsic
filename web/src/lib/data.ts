@@ -14,6 +14,13 @@ export const getContext = cache(async () => {
 
 export const LIVE_WHERE: Where = { and: [{ _status: { equals: 'published' } }, { stage: { not_equals: 'archived' } }] }
 
+/** ความรู้ฉบับเผยแพร่ที่ผู้ใช้อ่านได้ ตามลิงก์ถาวร */
+export async function liveByShortId(payload: Payload, user: unknown, shortId: string, depth = 0) {
+  if (!/^[2-9A-HJ-NP-Z]{4,12}$/.test(shortId)) return undefined
+  const r = await payload.find({ collection: 'knowledge', user: user as never, overrideAccess: false, limit: 1, depth, where: { and: [{ shortId: { equals: shortId } }, { _status: { equals: 'published' } }] } })
+  return r.docs[0]
+}
+
 /** ค้นเฉพาะสิ่งที่ผู้ใช้มีสิทธิ์อ่าน */
 export async function findKnowledge(where: Where[] = [], limit = 6, page = 1) {
   const { payload, user } = await getContext()
