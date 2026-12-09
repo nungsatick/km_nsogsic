@@ -1,4 +1,4 @@
-import { sql } from '@payloadcms/db-postgres'
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, Where } from 'payload'
 import type { Rating } from '../payload-types'
 import { idOf } from '../access'
@@ -25,27 +25,44 @@ export const isInsider = (userId: number | undefined, k: K) =>
 
 export const editionOf = (k: Pick<K, 'edition'>) => Math.max(1, Number(k.edition) || 1)
 
-const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' })
+type ViewDb = Pick<PostgresAdapter['drizzle'], 'execute'>
 
 /** บันทึกการเปิดอ่าน 1 ครั้ง คืน false ถ้าไม่นับ (คนในของเรื่อง หรือเปิดซ้ำภายใน 30 นาที) */
 export async function recordView(payload: Payload, k: K, userId: number | null, channel: Channel): Promise<boolean> {
   if (userId != null && isInsider(userId, k)) return false
-  const day = today()
-  let firstToday = 0
-  if (userId != null) {
-    const [r] = await run(payload, sql`
-      SELECT bool_or(at > now() - make_interval(mins => ${SAME_VIEW_MINUTES})) AS recent,
-             bool_or(channel = ${channel} AND (at AT TIME ZONE 'Asia/Bangkok')::date = ${day}::date) AS seen_today
-      FROM view_events WHERE knowledge_id = ${k.id} AND user_id = ${userId} AND at > now() - interval '2 days'`)
-    if (r?.recent) return false
-    firstToday = r?.seen_today ? 0 : 1
+  const db = (payload.db as unknown as Pick<PostgresAdapter, 'drizzle'>).drizzle
+
+  const write = async (connection: ViewDb) => {
+    const allow = userId == null ? sql`TRUE` : sql`NOT EXISTS (
+      SELECT 1 FROM view_events e WHERE e.knowledge_id = ${k.id} AND e.user_id = ${userId}
+        AND e.at > statement_timestamp() - make_interval(mins => ${SAME_VIEW_MINUTES})
+    )`
+    const newReader = userId == null ? sql`0` : sql`CASE WHEN EXISTS (
+      SELECT 1 FROM view_events e WHERE e.knowledge_id = ${k.id} AND e.user_id = ${userId}
+        AND e.channel = ${channel} AND e.at >= date_trunc('day', event.at, 'Asia/Bangkok')
+        AND e.at <= event.at
+    ) THEN 0 ELSE 1 END`
+    const { rows } = await connection.execute(sql`
+      WITH event AS (
+        INSERT INTO view_events (knowledge_id, user_id, channel, at)
+        SELECT ${k.id}, ${userId}, ${channel}, statement_timestamp() WHERE ${allow}
+        RETURNING at
+      )
+      INSERT INTO view_stats (knowledge_id, day, channel, views, readers)
+      SELECT ${k.id}, to_char(event.at AT TIME ZONE 'Asia/Bangkok', 'YYYY-MM-DD'), ${channel}, 1, ${newReader} FROM event
+      ON CONFLICT (knowledge_id, day, channel) DO UPDATE
+        SET views = view_stats.views + 1, readers = view_stats.readers + EXCLUDED.readers, updated_at = now()
+      RETURNING 1`)
+    return rows.length > 0
   }
-  await run(payload, sql`INSERT INTO view_events (knowledge_id, user_id, channel, at) VALUES (${k.id}, ${userId}, ${channel}, now())`)
-  await run(payload, sql`
-    INSERT INTO view_stats (knowledge_id, day, channel, views, readers) VALUES (${k.id}, ${day}, ${channel}, 1, ${firstToday})
-    ON CONFLICT (knowledge_id, day, channel) DO UPDATE SET views = view_stats.views + 1, readers = view_stats.readers + EXCLUDED.readers, updated_at = now()`)
-  if (Math.random() < 0.02) await pruneViews(payload)
-  return true
+
+  const counted = userId == null ? await write(db) : await db.transaction(async (tx) => {
+    // ล็อกคู่เรื่องและผู้อ่านข้ามทุกช่องทาง ใช้คำสั่งถัดไปเพื่ออ่าน snapshot หลังได้ล็อกแล้ว
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${k.id}::integer, ${userId}::integer)`)
+    return write(tx)
+  }, { isolationLevel: 'read committed' })
+  if (counted && Math.random() < 0.02) await pruneViews(payload)
+  return counted
 }
 
 /** ลบการเปิดอ่านรายคนที่เก่ากว่า 90 วัน ยอดรวมรายวันยังอยู่ */

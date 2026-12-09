@@ -134,6 +134,22 @@ describe('สถิติการอ่าน', () => {
     expect(r).toEqual({ views: 2, readers: 1 })
   })
 
+  it('คำขอพร้อมกันของผู้อ่านคนเดียวกันนับครั้งเดียวแม้มาจากหลายช่องทาง', async () => {
+    const k = await published()
+    const counted = await Promise.all([
+      ...Array.from({ length: 12 }, (_, i) => recordView(payload, k, u.r1.id, i % 2 ? 'web' : 'mcp')),
+      recordView(payload, k, u.r2.id, 'web'),
+      recordView(payload, k, null, 'web'),
+      recordView(payload, k, null, 'web'),
+    ])
+    expect(counted.slice(0, 12).filter(Boolean)).toHaveLength(1)
+    expect(counted.slice(12)).toEqual([true, true, true])
+    const [events] = await exec(sql`SELECT count(*)::int AS n FROM view_events WHERE knowledge_id = ${k.id}`)
+    expect(events.n).toBe(4)
+    const [stats] = await exec(sql`SELECT sum(views)::int AS views, sum(readers)::int AS readers FROM view_stats WHERE knowledge_id = ${k.id}`)
+    expect(stats).toEqual({ views: 4, readers: 2 })
+  })
+
   it('MCP นับเมื่ออ่านตอนแรก ไม่นับตอนถัดไป', async () => {
     const k = await published()
     const res = await readRoute(req('r3'), { params: Promise.resolve({ id: k.shortId }) })

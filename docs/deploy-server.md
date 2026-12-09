@@ -399,7 +399,7 @@ bash scripts/import_data.sh /opt/km/backups/km-export-<วันเวลา>.ta
 2. ตรวจว่า Keycloak และเว็บยังไม่ทำงาน และฐานปลายทางว่าง
 3. `pg_restore` ฐาน `km`
 4. `pg_restore` ฐาน `keycloak`
-5. อัปโหลดไฟล์แนบเข้า bucket แล้วตรวจว่าทุกไฟล์ใน manifest อยู่ใน bucket และขนาดตรง
+5. ตรวจ SHA-256 และขนาดไฟล์แนบกับ manifest ก่อนอัปโหลด ข้ามไฟล์ใน bucket เฉพาะเมื่อเนื้อหาตรงกัน และอ่านไฟล์ที่อัปโหลดกลับมาตรวจอีกครั้ง สำหรับ manifest รุ่นเก่า สคริปต์หลักตรวจ `SHA256SUMS` ก่อนนำเข้า แล้วใช้ SHA-256 ของไฟล์ในชุดสำรองเทียบกับ bucket
 6. นับแถวบน server เทียบกับ `counts.txt` ต้องขึ้นว่า **"จำนวนแถวตรงกับต้นทางทุกตาราง"**
 
 ถ้าต้องนำเข้าซ้ำ (เช่น ซ้อมย้ายบน staging แล้วย้ายจริงอีกครั้ง) ใช้ `FORCE=1` สคริปต์จะลบฐาน `km` และ `keycloak` ของ server แล้วนำเข้าใหม่
@@ -756,6 +756,6 @@ PostgreSQL ข้ามเลขหลัก (เช่น 18 → 19) ห้า�
 | `scripts/import_data.sh` | นำเข้าไฟล์จาก `export_data.sh` ตรวจ checksum ตรวจฐานว่าง เทียบจำนวนแถว |
 | `scripts/counts.sql` | รายการตารางที่ใช้นับเทียบ |
 | `scripts/keycloak_server.sh` | เปลี่ยน URL ของ client และสร้าง secret ใหม่หลังย้าย |
-| `web/scripts/s3-copy.mjs` | คัดลอกไฟล์ใน bucket ออกเป็นโฟลเดอร์และกลับเข้า bucket ตรวจขนาดทุกไฟล์ |
+| `web/scripts/s3-copy.mjs` | คัดลอกไฟล์ใน bucket ออกเป็นโฟลเดอร์และกลับเข้า bucket ตรวจขนาดและ SHA-256 ทุกไฟล์ |
 | `docker-compose.yml` | บริการทั้งหมด ใช้ร่วมกันทุกเครื่อง |
 | `docker-compose.server.yml` | สร้างบน server ตามหัวข้อ 3.2 (ไม่อยู่ใน repository) |
