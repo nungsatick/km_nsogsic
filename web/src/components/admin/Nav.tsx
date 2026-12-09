@@ -23,6 +23,7 @@ export async function NavTop({ payload, user }: Props) {
       )}
       <Link href="/admin" prefetch={false} className="nav__link km-i-home">หน้าหลัก</Link>
       {hasRole(user, 'contributor', 'reviewer', 'km-team') && <Link href="/admin/stats" prefetch={false} className="nav__link km-i-stats">สถิติ</Link>}
+      {user && <Link href="/me/tokens" prefetch={false} className="nav__link km-i-mcp">km-gsic-mcp</Link>}
       {queues.length > 0 && (
         <div className="km-nav__queues">
           <p className="km-nav__label">งานของฉัน</p>

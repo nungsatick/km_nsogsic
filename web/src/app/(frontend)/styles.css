@@ -40,6 +40,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px }
 html { scroll-padding-top: 84px }
 .brand { display: flex; gap: 12px; align-items: center; text-decoration: none; min-width: 0 }
 .brand span { display: grid; line-height: 1.3 }
+.brand b { font-size: clamp(18px, 2.5vw, 22px); line-height: 1.2 }
 .brand small { color: var(--muted); font-size: 12px }
 .top nav { display: flex; gap: 20px }
 .top nav a { position: relative; color: var(--text); text-decoration: none; padding: 10px 0; font: 400 15px var(--font-nav), var(--font-head), sans-serif; white-space: nowrap }
@@ -51,7 +52,6 @@ html { scroll-padding-top: 84px }
 .theme { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 12px }
 .theme button { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 9px; background: none; color: var(--muted); cursor: pointer }
 .theme [aria-pressed='true'] { background: var(--chip); color: var(--chip-t) }
-.credit { font-size: 13px; margin: 0 }
 footer { padding: 24px 16px; text-align: center; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line) }
 .tabs { display: none }
 
@@ -141,7 +141,7 @@ button, input, select, textarea { font-family: inherit }
   .stats li { padding: 12px; font-size: 13px }
   .searchbox .button { flex: 1 1 100% }
 }
-@media (max-width: 400px) { .brand b { font-size: 14px } }
+@media (max-width: 400px) { .brand b { font-size: 16px } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 
 /* บล็อกในเนื้อหา */

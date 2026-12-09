@@ -55,7 +55,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div id="main">{children}</div>
         <footer>
           <p>ศูนย์สารสนเทศยุทธศาสตร์ภาครัฐ สำนักงานสถิติแห่งชาติ</p>
-          <p className="credit">แนวธีมจาก FolioOne โดย <a href="https://bootstrapmade.com/" rel="noopener">BootstrapMade</a></p>
         </footer>
         <nav aria-label="เมนูมือถือ" className="tabs">
           <NavLink href="/"><Icon name="home" />หน้าแรก</NavLink>

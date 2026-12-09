@@ -5,6 +5,7 @@ import { canDraft, DAYS, listTokens } from '@/lib/apiTokens'
 import { getContext } from '@/lib/data'
 import { revoke } from './actions'
 import { TokenForm } from './form'
+import { McpSetupGuide } from './setup-guide'
 
 export const metadata = { title: 'โทเคน MCP' }
 const date = (d: string) => new Date(d).toLocaleDateString('th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' })
@@ -18,6 +19,7 @@ export default async function Tokens() {
       <p><Link href="/me">← โปรไฟล์</Link></p>
       <h1>โทเคน MCP</h1>
       <p className="muted">ใช้ให้ Claude Desktop, Codex หรือแอปที่รองรับ MCP ค้นและอ่านความรู้แทนคุณ โทเคนทำได้ไม่เกินสิทธิ์ของคุณ และเผยแพร่แทนคุณไม่ได้</p>
+      <p><a href="#mcp-setup">วิธีเชื่อมต่อ Claude Desktop, Codex และ Antigravity</a></p>
       <TokenForm days={DAYS} draft={canDraft(user)} />
       <h2>โทเคนที่ใช้งานอยู่</h2>
       {tokens.length ? (
@@ -39,6 +41,7 @@ export default async function Tokens() {
         <p className="muted">ยังไม่มีโทเคน</p>
       )}
       <p className="small muted">เพิกถอนแล้วใช้ไม่ได้ทันที การตั้งรหัสผ่านใหม่ รีเซ็ต 2FA หรือออกจากระบบทุกอุปกรณ์ จะยกเลิกโทเคนทั้งหมดด้วย</p>
+      <McpSetupGuide />
     </main>
   )
 }

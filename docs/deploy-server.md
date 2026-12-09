@@ -40,7 +40,7 @@
 | OpenSearch 3.10.1 | Docker | Docker เหมือนเดิม heap 2 GB |
 | SeaweedFS 4.55 (S3) | Docker ไม่มีกุญแจ | Docker **มีกุญแจ** ผ่าน `s3.json` |
 | Redis 8.10.3 | Docker | Docker (เว็บยังไม่ได้ใช้ เปิดไว้รองรับงานถัดไป) |
-| Keycloak 26.8.2 | `start-dev` ที่ `http://localhost:8080` | `start` โหมด production ที่ `https://<โดเมน>/sso` |
+| Keycloak 26.8.2 | `start-dev` ที่ `http://localhost:8080` | `start` โหมด production ที่ `https://kmgsic.gdcatalog.go.th/sso` |
 | เว็บ Next.js + Payload | `pnpm start` ที่ 127.0.0.1:3100 | `pnpm start` ผ่าน systemd ที่ 127.0.0.1:3100 |
 | HTTPS | ไม่มี | Nginx หน้าทุกบริการ เปิดพอร์ต 443 พอร์ตเดียว |
 
@@ -67,15 +67,15 @@
 |---|---|
 | server | Ubuntu Server 24.04 LTS, 4 vCPU, RAM 16 GB (ขั้น build ใช้หน่วยความจำมาก ถ้ามี 8 GB ต้องเพิ่ม swap 8 GB), ดิสก์ 100 GB |
 | บัญชี | ผู้ใช้ที่ `sudo` ได้ และเข้าทาง SSH ด้วยกุญแจ |
-| โดเมน | เช่น `km.<หน่วยงาน>.go.th` ชี้มาที่ IP ของ server |
+| โดเมน | `kmgsic.gdcatalog.go.th` ชี้มาที่ IP ของ server |
 | ใบรับรอง TLS | จาก ศท. (CA ภายใน) หรือ Let's Encrypt ถ้า server ออกอินเทอร์เน็ตได้ |
 | อินเทอร์เน็ตขาออก | ดึง image ของ Docker และแพ็กเกจของ Node (ถ้าไม่มี ใช้วิธีออฟไลน์ในหัวข้อ 1.4 และ 6.1) |
 | ช่วงเวลา | ประมาณ 2–3 ชั่วโมง ช่วงย้ายข้อมูลจริงหยุดแก้เนื้อหาประมาณ 15 นาที |
 
-ตัวอย่างในคู่มือใช้ค่าเหล่านี้ แทนที่ด้วยค่าจริงทุกจุด:
+คู่มือนี้ใช้โดเมนระบบจริงด้านล่าง ให้แทนที่บัญชี SSH และ IP ด้วยค่าของ server:
 
 ```bash
-DOMAIN=km.example.go.th          # โดเมนของเว็บ
+DOMAIN=kmgsic.gdcatalog.go.th          # โดเมนของเว็บ
 SERVER=admin@<IP ของ server>      # บัญชี SSH
 ```
 
@@ -213,7 +213,7 @@ cd /opt/km/app && git checkout <tag เวอร์ชัน เช่น v1.0.0
 
 ```bash
 cd /opt/km/app
-DOMAIN=km.example.go.th                        # แก้เป็นโดเมนจริง
+DOMAIN=kmgsic.gdcatalog.go.th
 umask 077
 PGPW=$(openssl rand -hex 24); S3K=$(openssl rand -hex 12); S3S=$(openssl rand -hex 24)
 
@@ -304,7 +304,7 @@ services:
     <<: *common
     command: ["start"]                          # โหมด production ไม่ import realm (ใช้ฐานที่ย้ายมา)
     environment:
-      KC_HOSTNAME: https://km.example.go.th/sso # แก้เป็นโดเมนจริง
+      KC_HOSTNAME: https://kmgsic.gdcatalog.go.th/sso
       KC_HTTP_RELATIVE_PATH: /sso               # ไม่ใช้ /auth เพราะเว็บมี /auth/login /auth/callback /auth/logout ของตัวเอง
       KC_PROXY_HEADERS: xforwarded
       KC_HTTP_ENABLED: "true"                   # TLS จบที่ Nginx
@@ -464,8 +464,8 @@ sudo cp fullchain.pem privkey.pem /etc/nginx/certs/ && sudo chmod 600 /etc/nginx
 
 ```bash
 sudo apt-get install -y certbot python3-certbot-nginx
-sudo certbot certonly --nginx -d km.example.go.th
-# แล้วเปลี่ยน path ใน config ด้านล่างเป็น /etc/letsencrypt/live/km.example.go.th/{fullchain,privkey}.pem
+sudo certbot certonly --nginx -d kmgsic.gdcatalog.go.th
+# แล้วเปลี่ยน path ใน config ด้านล่างเป็น /etc/letsencrypt/live/kmgsic.gdcatalog.go.th/{fullchain,privkey}.pem
 ```
 
 ### 7.2 ไฟล์ `/etc/nginx/sites-available/km`
@@ -473,14 +473,14 @@ sudo certbot certonly --nginx -d km.example.go.th
 ```nginx
 server {
     listen 80;
-    server_name km.example.go.th;                      # แก้เป็นโดเมนจริง
+    server_name kmgsic.gdcatalog.go.th;
     return 301 https://$host$request_uri;
 }
 
 server {
     listen 443 ssl;
     http2 on;
-    server_name km.example.go.th;                      # แก้เป็นโดเมนจริง
+    server_name kmgsic.gdcatalog.go.th;
 
     ssl_certificate     /etc/nginx/certs/fullchain.pem;
     ssl_certificate_key /etc/nginx/certs/privkey.pem;
@@ -537,11 +537,11 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### 7.3 ให้ server เรียกโดเมนของตัวเองได้
 
-เว็บเรียก Keycloak ที่ `https://<โดเมน>/sso` จากในเครื่อง ถ้า DNS ภายในไม่ส่งกลับมาที่เครื่องนี้ ให้เพิ่ม:
+เว็บเรียก Keycloak ที่ `https://kmgsic.gdcatalog.go.th/sso` จากในเครื่อง ถ้า DNS ภายในไม่ส่งกลับมาที่เครื่องนี้ ให้เพิ่ม:
 
 ```bash
-echo "127.0.0.1 km.example.go.th" | sudo tee -a /etc/hosts
-curl -sI https://km.example.go.th/ | head -1      # ตอนนี้ได้ 502 ถูกแล้ว (เว็บยังไม่เปิด) ที่สำคัญคือ TLS ผ่าน
+echo "127.0.0.1 kmgsic.gdcatalog.go.th" | sudo tee -a /etc/hosts
+curl -sI https://kmgsic.gdcatalog.go.th/ | head -1      # ตอนนี้ได้ 502 ถูกแล้ว (เว็บยังไม่เปิด) ที่สำคัญคือ TLS ผ่าน
 ```
 
 ถ้า `curl` ฟ้องเรื่องใบรับรอง แปลว่าเครื่องไม่รู้จัก CA ภายใน ติดตั้งด้วย
@@ -558,19 +558,19 @@ dc up -d keycloak
 # รอจนพร้อม (ครั้งแรกโหมด start ใช้เวลา build ราว 30–60 วินาที)
 until curl -fs http://127.0.0.1:8080/sso/realms/km/.well-known/openid-configuration > /dev/null; do sleep 3; done
 curl -s http://127.0.0.1:8080/sso/realms/km/.well-known/openid-configuration | grep -o '"issuer":"[^"]*"'
-#   ต้องได้ "issuer":"https://km.example.go.th/sso/realms/km"
+#   ต้องได้ "issuer":"https://kmgsic.gdcatalog.go.th/sso/realms/km"
 ```
 
 แก้ URL ของ client และสร้าง secret ใหม่ด้วยสคริปต์ (ถามชื่อและรหัสผู้ดูแล realm `master` ซึ่งเป็น **บัญชีเดียวกับบนเครื่องพัฒนา** เพราะมากับฐาน):
 
 ```bash
-bash scripts/keycloak_server.sh https://km.example.go.th
+bash scripts/keycloak_server.sh https://kmgsic.gdcatalog.go.th
 grep -c 'SECRET=.\+' web/.env                    # ต้องได้ 2
 ```
 
 สคริปต์ทำ 3 อย่าง:
 
-1. client `km-app`: redirect URI `https://<โดเมน>/*`, web origin `https://<โดเมน>`, logout redirect `https://<โดเมน>/*` (ลบ localhost ออก)
+1. client `km-app`: redirect URI `https://kmgsic.gdcatalog.go.th/*`, web origin `https://kmgsic.gdcatalog.go.th`, logout redirect `https://kmgsic.gdcatalog.go.th/*` (ลบ localhost ออก)
 2. สร้าง secret ใหม่ของ `km-app` และ `km-admin-api` (secret เดิมจากเครื่องพัฒนาใช้ไม่ได้อีก)
 3. เขียน `APP_URL`, `KEYCLOAK_URL` และ secret ลง `web/.env` โดยไม่พิมพ์ค่าออกจอ แล้วล้าง token ผู้ดูแลที่ค้างในคอนเทนเนอร์
 
@@ -632,10 +632,10 @@ curl -s 'http://127.0.0.1:9200/km-knowledge/_count'
 ```bash
 dc ps                                                         # 5 บริการ Up และ healthy
 systemctl is-active km-web nginx                              # active active
-curl -s -o /dev/null -w '%{http_code}\n' https://km.example.go.th/            # 200
-curl -s -o /dev/null -w '%{http_code}\n' https://km.example.go.th/auth/login  # 307 ไป /sso/...
-curl -s https://km.example.go.th/auth/login -o /dev/null -w '%{redirect_url}\n' # ต้องขึ้นต้น https://km.example.go.th/sso/realms/km/
-curl -s -o /dev/null -w '%{http_code}\n' https://km.example.go.th/sso/admin/  # จากนอกช่วง IP ผู้ดูแลต้องได้ 403
+curl -s -o /dev/null -w '%{http_code}\n' https://kmgsic.gdcatalog.go.th/            # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://kmgsic.gdcatalog.go.th/auth/login  # 307 ไป /sso/...
+curl -s https://kmgsic.gdcatalog.go.th/auth/login -o /dev/null -w '%{redirect_url}\n' # ต้องขึ้นต้น https://kmgsic.gdcatalog.go.th/sso/realms/km/
+curl -s -o /dev/null -w '%{http_code}\n' https://kmgsic.gdcatalog.go.th/sso/admin/  # จากนอกช่วง IP ผู้ดูแลต้องได้ 403
 sudo ss -tlnp | grep -vE '127.0.0.1|::1'                      # พอร์ตที่เปิดออกนอกเครื่องต้องมีแค่ 22 80 443
 ```
 
@@ -643,7 +643,7 @@ sudo ss -tlnp | grep -vE '127.0.0.1|::1'                      # พอร์ต�
 
 | # | ตรวจ | ผลที่ต้องได้ |
 |---|---|---|
-| 1 | เปิด `https://<โดเมน>` | หน้าแรก ไอคอนกุญแจ ใบรับรองถูกต้อง |
+| 1 | เปิด `https://kmgsic.gdcatalog.go.th` | หน้าแรก ไอคอนกุญแจ ใบรับรองถูกต้อง |
 | 2 | เข้าสู่ระบบด้วยบัญชีเดิม | หน้า login ธีม KM ใช้รหัสเดิม และกรอกรหัส 2FA จากแอปเดิมได้ ไม่ต้องสแกน QR ใหม่ |
 | 3 | ค้นคำไทย 3 คำที่เคยค้นได้บน localhost | ผลเท่ากับบน localhost |
 | 4 | เปิดความรู้ที่มีไฟล์แนบ หรือรูปภาพ | แสดงรูปและดาวน์โหลดไฟล์ได้ |
@@ -651,7 +651,7 @@ sudo ss -tlnp | grep -vE '127.0.0.1|::1'                      # พอร์ต�
 | 6 | `/admin/stats` | แดชบอร์ดแสดงข้อมูลที่ย้ายมา |
 | 7 | อัปโหลดรูปใหม่ในร่าง | อัปโหลดสำเร็จ (ยืนยันกุญแจ S3 ใหม่ใช้ได้) |
 | 8 | ออกจากระบบ | กลับหน้าแรกของโดเมนจริง ไม่เด้งไป localhost |
-| 9 | ผู้ดูแลออกลิงก์ activate ให้ผู้ใช้ทดสอบ | ลิงก์ขึ้นต้นด้วย `https://<โดเมน>/activate` |
+| 9 | ผู้ดูแลออกลิงก์ activate ให้ผู้ใช้ทดสอบ | ลิงก์ขึ้นต้นด้วย `https://kmgsic.gdcatalog.go.th/activate` |
 
 ถ้าข้อใดไม่ผ่าน ดูหัวข้อ 13.2
 
@@ -663,19 +663,44 @@ sudo ss -tlnp | grep -vE '127.0.0.1|::1'                      # พอร์ต�
 
 บัญชีผู้ดูแล realm `master` มากับฐานจากเครื่องพัฒนา
 
-1. เปิด `https://<โดเมน>/sso/admin/` จากเครือข่ายผู้ดูแล เข้าด้วยบัญชีเดิม
+1. เปิด `https://kmgsic.gdcatalog.go.th/sso/admin/` จากเครือข่ายผู้ดูแล เข้าด้วยบัญชีเดิม
 2. realm `master` → Users → สร้างผู้ดูแลตัวจริงอย่างน้อย 2 คน → Role mapping ให้ `admin` → ให้แต่ละคนตั้งรหัสเองและเปิด OTP
 3. เข้าด้วยบัญชีใหม่ แล้วลบบัญชีผู้ดูแลเดิม
 
 ### 11.2 เปลี่ยน MCP ให้ชี้ server
 
-โทเคน MCP ย้ายมาพร้อมฐาน (เก็บแบบ hash ไม่ผูกกับเครื่อง) ผู้ใช้จึงใช้โทเคนเดิมต่อได้ แก้แค่ URL ในตั้งค่า MCP ของแต่ละเครื่อง:
+1. บนเครื่องผู้ใช้ เปิด [หน้าโทเคน MCP ของระบบจริง](https://kmgsic.gdcatalog.go.th/me/tokens) แล้วออกโทเคนตามสิทธิ์ที่ต้องใช้ เลือก **อ่านอย่างเดียว** สำหรับค้นและอ่านความรู้
+2. เปิด PowerShell ในโฟลเดอร์ `km-gsic-mcp` ตั้ง URL ระบบจริง แล้วรัน `login` วางโทเคนเมื่อโปรแกรมขอให้กรอก จากนั้นรัน `check` เพื่อตรวจการเชื่อมต่อ
 
-```json
-"env": { "KM_BASE_URL": "https://km.example.go.th", "KM_API_TOKEN": "<โทเคนเดิม>" }
-```
+   ```powershell
+   $env:KM_BASE_URL = "https://kmgsic.gdcatalog.go.th"
+   uv run --locked km-gsic-mcp login
+   uv run --locked km-gsic-mcp check
+   ```
 
-`km-gsic-mcp` รับเฉพาะ `https://` (หรือ `http://localhost`) ถ้าต้องการตัดโทเคนที่ออกตอนพัฒนา ให้เพิกถอนที่ `/me/tokens` แล้วออกใหม่
+3. ในไฟล์ตั้งค่าของ Claude Desktop, Codex หรือ Antigravity ให้ตั้ง `KM_BASE_URL` เป็นค่าเดียวกับตอน `login` โปรแกรมจะอ่านโทเคนตาม URL จาก Windows Credential Manager โดยอัตโนมัติ
+
+   ตัวอย่างส่วน `env` สำหรับไฟล์ JSON ของ Claude Desktop และ Antigravity:
+
+   ```json
+   {
+     "env": {
+       "KM_BASE_URL": "https://kmgsic.gdcatalog.go.th"
+     }
+   }
+   ```
+
+   สำหรับ Codex ให้ตั้งค่านี้ใต้ `[mcp_servers.km-gsic]` ใน `config.toml`:
+
+   ```toml
+   env = { KM_BASE_URL = "https://kmgsic.gdcatalog.go.th" }
+   ```
+
+4. โหลดการตั้งค่า MCP ใหม่หรือเปิดแอปใหม่ แล้วตรวจว่าเห็น `km-gsic` ลองค้นและอ่านความรู้สาธารณะหนึ่งเรื่องผ่าน MCP
+
+ห้ามใส่โทเคนในไฟล์ตั้งค่าแอปหรือในแชต หากย้ายฐานจาก localhost โทเคนเดิมจะยังใช้ได้เมื่อยังไม่หมดอายุ ไม่ถูกเพิกถอน และบัญชียังใช้งานได้ ผู้ใช้ต้องมีค่าโทเคนเดิมเพื่อรัน `login` สำหรับ URL ใหม่ เพราะฐานเก็บเฉพาะ hash หากไม่มีค่าเดิม ให้ออกโทเคนใหม่จากระบบจริง
+
+ดูวิธีติดตั้งและตัวอย่างตั้งค่าแต่ละแอปที่ [คู่มือ km-gsic-mcp](https://github.com/nungsatick/km-gsic-mcp#readme)
 
 ### 11.3 สำรองข้อมูลทุกคืน
 
@@ -735,7 +760,7 @@ PostgreSQL ข้ามเลขหลัก (เช่น 18 → 19) ห้า�
 | อาการ | สาเหตุที่เป็นไปได้ | วิธีแก้ |
 |---|---|---|
 | กดเข้าสู่ระบบแล้ว Keycloak ขึ้น "Invalid parameter: redirect_uri" | redirect URI ยังเป็น localhost | รัน `scripts/keycloak_server.sh` อีกครั้ง |
-| login แล้วกลับมาที่ `/auth/error` | เว็บเรียก `https://<โดเมน>/sso` ไม่ได้ หรือไม่เชื่อใบรับรอง | ตรวจขั้น 7.3 (`/etc/hosts`, CA) แล้ว `journalctl -u km-web` |
+| login แล้วกลับมาที่ `/auth/error` | เว็บเรียก `https://kmgsic.gdcatalog.go.th/sso` ไม่ได้ หรือไม่เชื่อใบรับรอง | ตรวจขั้น 7.3 (`/etc/hosts`, CA) แล้ว `journalctl -u km-web` |
 | หน้า login ไม่มีธีม หรือ CSS ไม่ขึ้น | Keycloak ไม่รู้ว่าอยู่หลัง https | ตรวจ `KC_HOSTNAME`, `KC_PROXY_HEADERS` และ header `X-Forwarded-*` ใน Nginx |
 | เปิด `/auth/login` แล้วได้หน้า Keycloak 404 | ตั้ง Nginx ส่ง `/auth/` ไป Keycloak ตามแผนเดิม | Keycloak ต้องอยู่ที่ `/sso` เท่านั้น |
 | อัปโหลดไฟล์ไม่ได้ (403/AccessDenied) | กุญแจใน `web/.env` ไม่ตรง `s3.json` หรือยังไม่สร้าง bucket | เทียบกุญแจสองไฟล์ แล้ว `dc restart seaweedfs` และตรวจขั้น 4 |
