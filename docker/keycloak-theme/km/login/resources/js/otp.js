@@ -3,7 +3,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const N = 6 // ตรงกับ otpPolicyDigits
   const input = document.querySelector('#kc-otp-login-form #otp, #kc-totp-settings-form #totp')
   if (!input) return
-  const auto = input.id === 'otp' // หน้าตั้ง 2FA ครั้งแรกมีช่องชื่ออุปกรณ์ต่อ จึงไม่ส่งเอง
+  if (input.id === 'totp') {
+    const device = input.form.elements.namedItem('userLabel')
+    if (device instanceof HTMLInputElement) {
+      device.value = `Authenticator ${crypto.randomUUID()}`
+      device.closest('.pf-v5-c-form__group')?.setAttribute('hidden', '')
+      document.querySelector('#kc-totp-settings > li:last-child > p + p')?.setAttribute('hidden', '')
+    }
+  }
   const box = document.createElement('div')
   box.className = 'otp-boxes'
   const cells = Array.from({ length: N }, () => document.createElement('span'))
@@ -31,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     input.value = input.value.replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0x0e50).replace(/\D/g, '').slice(0, N)
     input.removeAttribute('aria-invalid')
     paint()
-    if (auto && input.value.length === N && !sent) {
+    if (input.value.length === N && !sent) {
       sent = true
       input.readOnly = true
       input.form.requestSubmit()
@@ -46,6 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (input.form.login) input.form.login.disabled = false
     paint()
   })
-  if (auto) input.focus() // การย้าย input เข้ากล่องทำให้ autofocus หลุด
+  input.focus() // การย้าย input เข้ากล่องทำให้ autofocus หลุด
   paint()
 })

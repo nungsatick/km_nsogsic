@@ -84,7 +84,7 @@
 .work-info strong { font-size: 19px }
 .work-info > span { font-size: 15px; color: var(--muted) }
 .work-info .pills { margin: 0 }
-.work-info small { margin-top: auto; color: var(--muted) }
+.work-info .knowledge-meta { margin-top: auto }
 
 @keyframes float { 50% { transform: translateY(-10px) } }
 @keyframes drift { to { transform: translate(-9vw, 7vw) scale(1.2) } }

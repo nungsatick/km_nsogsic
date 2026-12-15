@@ -1,4 +1,5 @@
 import React from 'react'
+import { Icon } from '@/components/Icon'
 import { FILTERS } from '@/lib/filters'
 import { STATUSES } from '@/lib/options'
 
@@ -8,6 +9,12 @@ export const StageBadge = ({ value }: { value?: string | null }) => (
 
 /** ช่องสถานะในตาราง */
 export const StageCell = ({ cellData }: { cellData?: string }) => <StageBadge value={cellData} />
+
+export const ReuseStatusCell = ({ cellData }: { cellData?: boolean | null }) => (
+  cellData === true ? (
+    <span className="km-tag true km-reuse-status"><Icon name="check" size={15} />นำไปใช้แล้ว</span>
+  ) : <span className="km-tag false">ไม่ระบุ</span>
+)
 
 /** ช่องตัวเลือกในตาราง แสดงชื่อไทยเป็นป้าย ใช้ชื่อเดียวกับตัวกรอง */
 export const TagCell = ({ cellData, collectionSlug, field }: { cellData?: unknown; collectionSlug?: string; field?: { name?: string } }) => {

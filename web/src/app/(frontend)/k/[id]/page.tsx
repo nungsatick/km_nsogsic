@@ -41,7 +41,7 @@ export default async function Page({ params }: Props) {
   const cards = related?.docs.length ? await briefs(payload, related.docs.map((x) => x.id)) : null
   const mode = !user ? 'guest' : k.stage === 'archived' ? 'archived' : isInsider(uid, k) ? 'insider' : 'ok'
   return (
-    <ArticleView k={k} views={{ views: sum.views, readers: sum.readers90 }}>
+    <ArticleView k={k} views={{ views: sum.views, readers: sum.readers90 }} rating={sum}>
       <ViewBeacon id={k.shortId!} />
       <Rating id={k.shortId!} sum={sum} mode={mode} mine={mine && { stars: mine.stars, reason: mine.reason, note: mine.note, reused: mine.reused, reuseContext: mine.reuseContext, timeSavedHours: mine.timeSavedHours }} />
       <p className="small muted">ลิงก์ถาวร <code>{process.env.APP_URL}/k/{k.shortId}</code></p>

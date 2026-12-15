@@ -2,7 +2,8 @@
 import { useAuth, useListQuery } from '@payloadcms/ui'
 import type { Where } from 'payload'
 import React, { useEffect, useId, useRef, useState } from 'react'
-import { type Cond, type Filter, FILTERS, readWhere, toWhere } from '@/lib/filters'
+import { Icon } from '@/components/Icon'
+import { type Cond, type Filter, FILTERS, readWhere, replaceFieldConditions, toWhere } from '@/lib/filters'
 
 type Option = { label: string; value: string; child?: boolean }
 const TZ = 'Asia/Bangkok'
@@ -40,7 +41,7 @@ const toOptions = (to: keyof typeof URLS, rows: Row[], me?: number): Option[] =>
 }
 
 /** ปุ่ม dropdown ปิดเมื่อคลิกนอกกล่อง ย้ายโฟกัสออก หรือกด Esc */
-function Drop({ label, count, children, onOpen, onClear }: { label: string; count: number; children: React.ReactNode; onOpen?: () => void; onClear: () => void }) {
+function Drop({ field, label, count, showCount = true, children, onOpen, onClear }: { field: string; label: string; count: number; showCount?: boolean; children: React.ReactNode; onOpen?: () => void; onClear: () => void }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const btn = useRef<HTMLButtonElement>(null)
@@ -69,14 +70,14 @@ function Drop({ label, count, children, onOpen, onClear }: { label: string; coun
     }
   }, [open])
   return (
-    <div className="km-drop" ref={box}>
+    <div className="km-drop" data-filter={field} ref={box}>
       <button ref={btn} type="button" className={count ? 'on' : undefined} aria-expanded={open} aria-controls={id} onClick={() => { if (!open) onOpen?.(); setOpen(!open) }}>
-        {label}{count > 0 && <b>{count}</b>}
+        {label}{showCount && count > 0 && <b>{count}</b>}
       </button>
       {open && <div className="km-drop__panel" id={id} role="group" aria-label={label}>
         {children}
         <div className="km-drop__foot">
-          <button type="button" disabled={!count} onClick={onClear}>ล้าง</button>
+          <button type="button" className="km-drop__clear" disabled={!count} onClick={onClear}><Icon name="brush" size={16} />ล้าง</button>
           <button type="button" className="main" onClick={() => { setOpen(false); btn.current?.focus() }}>เสร็จ</button>
         </div>
       </div>}
@@ -126,7 +127,7 @@ function Dates({ from, to, ahead, onSet }: { from: string; to: string; ahead?: b
 }
 
 /** แถบตัวกรองเหนือตาราง ใช้แทนตัวสร้างเงื่อนไขของ Payload */
-export function ListFilters({ collection }: { collection: string }) {
+export function ListFilters({ collection, stageCounts }: { collection: string; stageCounts?: Record<string, number> }) {
   const filters = FILTERS[collection]
   const { query, handleWhereChange } = useListQuery()
   const { user } = useAuth()
@@ -160,17 +161,25 @@ export function ListFilters({ collection }: { collection: string }) {
     return [...own, ...all.filter((v) => !known.includes(v))]
   }
   const range = (f: Filter) => ['greater_than_equal', 'less_than_equal'].map((op) => toDay(conds.find((c) => c[0] === f.field && c[1] === op)?.[2]))
-  const set = (f: Filter, values: string[]) => apply([...without(f.field), ...(values.length ? [[f.field, 'op' in f && f.op ? f.op : f.kind === 'one' ? 'equals' : 'in', values.join(',')] as Cond] : [])])
-  const setRange = (f: Filter, a: string, b: string) =>
-    apply([...without(f.field), ...(a ? [[f.field, 'greater_than_equal', iso(a)] as Cond] : []), ...(b ? [[f.field, 'less_than_equal', iso(b, true)] as Cond] : [])])
+  const set = (f: Filter, values: string[]) => {
+    const op = 'op' in f && f.op ? f.op : f.kind === 'one' ? 'equals' : 'in'
+    apply(replaceFieldConditions(conds, f.field, values.length ? [[f.field, op, values.join(',')]] : []))
+  }
+  const setRange = (f: Filter, a: string, b: string) => {
+    const bounds: Cond[] = []
+    if (a) bounds.push([f.field, 'greater_than_equal', iso(a)])
+    if (b) bounds.push([f.field, 'less_than_equal', iso(b, true)])
+    apply(replaceFieldConditions(conds, f.field, bounds))
+  }
 
   const tabs = filters.find((f) => f.kind === 'tabs')
+  const total = stageCounts && Object.values(stageCounts).reduce((sum, count) => sum + count, 0)
   const drops = filters.filter((f) => f.kind !== 'tabs')
-  const chips: { key: string; label: string; drop: () => void }[] = []
+  const chips: { key: string; label: string; field?: string; stage?: string; drop: () => void }[] = []
   for (const f of filters) {
     if (f.kind === 'date') {
       const [a, b] = range(f)
-      if (a || b) chips.push({ key: f.field, label: `${f.label}: ${a === b ? thai(a) : [a && `ตั้งแต่ ${thai(a)}`, b && `ถึง ${thai(b)}`].filter(Boolean).join(' ')}`, drop: () => apply(without(f.field)) })
+      if (a || b) chips.push({ key: f.field, field: f.field, label: `${f.label}: ${a === b ? thai(a) : [a && `ตั้งแต่ ${thai(a)}`, b && `ถึง ${thai(b)}`].filter(Boolean).join(' ')}`, drop: () => apply(without(f.field)) })
       continue
     }
     const picked = pickedOf(f)
@@ -178,7 +187,7 @@ export function ListFilters({ collection }: { collection: string }) {
     const opts = optionsOf(f)
     for (const v of picked) {
       const name = Array.isArray(opts) ? opts.find((o) => o.value === v)?.label ?? v : '…'
-      chips.push({ key: `${f.field}-${v}`, label: `${f.label}: ${name}`, drop: () => set(f, picked.filter((x) => x !== v)) })
+      chips.push({ key: `${f.field}-${v}`, field: f.field, stage: f.kind === 'tabs' ? v : undefined, label: `${f.label}: ${name}`, drop: () => set(f, picked.filter((x) => x !== v)) })
     }
   }
   rest.forEach((_, i) => chips.push({ key: `rest-${i}`, label: 'เงื่อนไขอื่นจากลิงก์', drop: () => apply(conds, rest.filter((__, j) => j !== i)) }))
@@ -187,8 +196,14 @@ export function ListFilters({ collection }: { collection: string }) {
     <div className="km-filters">
       {tabs && 'options' in tabs && (
         <div className="km-tabs" role="group" aria-label={`กรองตาม${tabs.label}`}>
-          <button type="button" aria-pressed={!pickedOf(tabs).length} onClick={() => set(tabs, [])}>ทั้งหมด</button>
-          {tabs.options.map((o) => <button key={o.value} type="button" aria-pressed={pickedOf(tabs).includes(o.value)} onClick={() => set(tabs, [o.value])}>{o.label}</button>)}
+          <button type="button" aria-pressed={!pickedOf(tabs).length} onClick={() => set(tabs, [])}>
+            ทั้งหมด{total !== undefined && <span className="km-tabs__count">{total.toLocaleString('th-TH')}</span>}
+          </button>
+          {tabs.options.map((o) => (
+            <button key={o.value} type="button" data-stage={o.value} aria-pressed={pickedOf(tabs).includes(o.value)} onClick={() => set(tabs, [o.value])}>
+              {o.label}{stageCounts && <span className="km-tabs__count">{stageCounts[o.value].toLocaleString('th-TH')}</span>}
+            </button>
+          ))}
         </div>
       )}
       <div className="km-filters__row" role="group" aria-label="ตัวกรอง">
@@ -197,7 +212,7 @@ export function ListFilters({ collection }: { collection: string }) {
           const picked = pickedOf(f)
           const [a, b] = f.kind === 'date' ? range(f) : ['', '']
           return (
-            <Drop key={f.field} label={f.label} count={f.kind === 'date' ? Number(Boolean(a || b)) : picked.length} onOpen={f.kind === 'rel' ? () => fetchRows(f.to) : undefined} onClear={() => apply(without(f.field))}>
+            <Drop key={f.field} field={f.field} label={f.label} count={f.kind === 'date' ? Number(Boolean(a || b)) : picked.length} showCount={f.field !== 'reviewDue'} onOpen={f.kind === 'rel' ? () => fetchRows(f.to) : undefined} onClear={() => apply(without(f.field))}>
               {f.kind === 'date'
                 ? <Dates from={a} to={b} ahead={f.ahead} onSet={(x, y) => setRange(f, x, y)} />
                 : <Options options={optionsOf(f)} picked={picked} multi={f.kind !== 'one'} onPick={(v) => set(f, f.kind === 'one' ? [v] : picked.includes(v) ? picked.filter((x) => x !== v) : [...picked, v])} />}
@@ -207,8 +222,8 @@ export function ListFilters({ collection }: { collection: string }) {
       </div>
       {chips.length > 0 && (
         <ul className="km-filters__chips" aria-label="ตัวกรองที่เลือก">
-          {chips.map((c) => <li key={c.key}><button type="button" onClick={c.drop} aria-label={`เอา ${c.label} ออก`}>{c.label}<span aria-hidden="true">×</span></button></li>)}
-          <li><button type="button" className="clear" onClick={() => apply([], [])}>ล้างตัวกรองทั้งหมด</button></li>
+          {chips.map((c) => <li key={c.key}><button type="button" data-filter={c.field} data-stage={c.stage} onClick={c.drop} aria-label={`เอา ${c.label} ออก`}>{c.label}<span aria-hidden="true">×</span></button></li>)}
+          <li><button type="button" className="clear" onClick={() => apply([], [])}><Icon name="brush" size={16} />ล้างตัวกรองทั้งหมด</button></li>
         </ul>
       )}
     </div>

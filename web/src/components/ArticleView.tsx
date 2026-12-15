@@ -2,7 +2,9 @@ import Link from 'next/link'
 import React from 'react'
 import type { Knowledge, Media, User } from '@/payload-types'
 import { levelLabel, thaiDate, typeLabel, unitOf } from '@/lib/knowledge-display'
+import type { Brief } from '@/lib/stats'
 import { Icon } from './Icon'
+import { RatingPreview } from './RatingStars'
 import { RichBody } from './RichBody'
 
 /** เนื้อหาความรู้ ใช้ร่วมกันระหว่างหน้าเผยแพร่และหน้าตัวอย่าง */
@@ -13,7 +15,7 @@ export type ArticleKnowledge = Pick<Knowledge, 'title' | 'summary' | 'accessLeve
 type Views = { views: number; readers: number }
 const n = (x: number) => x.toLocaleString('th-TH')
 
-export function ArticleView({ k, banner, views, children }: { k: ArticleKnowledge; banner?: React.ReactNode; views?: Views; children?: React.ReactNode }) {
+export function ArticleView({ k, banner, views, rating, children }: { k: ArticleKnowledge; banner?: React.ReactNode; views?: Views; rating?: Pick<Brief, 'avg' | 'ratings'>; children?: React.ReactNode }) {
   const cat = k.category && typeof k.category === 'object' ? k.category : null
   const owner = k.owner && typeof k.owner === 'object' ? k.owner.name : ''
   const meta = [
@@ -41,6 +43,7 @@ export function ArticleView({ k, banner, views, children }: { k: ArticleKnowledg
       </p>
       <h1>{k.title}</h1>
       <p className="small muted">{meta.filter(Boolean).join(' · ')}</p>
+      {rating && <RatingPreview rating={rating} />}
       {(k.stage === 'archived' || k.stage === 'review_due') && (
         <p className="note">
           <Icon name="warning" />

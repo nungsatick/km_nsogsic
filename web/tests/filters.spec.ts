@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FILTERS, readWhere, toWhere } from '../src/lib/filters'
+import { type Cond, FILTERS, readWhere, replaceFieldConditions, toWhere } from '../src/lib/filters'
 
 describe('แถบตัวกรอง', () => {
   const f = FILTERS.knowledge
@@ -13,6 +13,13 @@ describe('แถบตัวกรอง', () => {
   })
   it('ช่วงวันที่สองด้านในช่องเดียว', () => {
     expect(readWhere({ updatedAt: { greater_than_equal: 'a', less_than_equal: 'b' } }, f).conds).toHaveLength(2)
+  })
+  it('เปลี่ยนเป็นเลยกำหนดแล้วโดยคงตำแหน่งตัวกรองวันที่และสถานะ', () => {
+    const stage: Cond = ['stage', 'in', 'published,review_due']
+    const ownerUnit: Cond = ['ownerUnit', 'in', '3,4']
+    const overdue: Cond = ['reviewDue', 'less_than_equal', '2026-12-14T16:59:59.999Z']
+    expect(replaceFieldConditions([['reviewDue', 'less_than_equal', '2027-01-14'], ownerUnit, stage], 'reviewDue', [overdue]))
+      .toEqual([overdue, ownerUnit, stage])
   })
   it('เงื่อนไขที่แสดงไม่ได้ไม่ถูกทิ้ง', () => {
     const either = { or: [{ and: [{ stage: { equals: 'draft' } }] }, { and: [{ type: { equals: 'sop' } }] }] }

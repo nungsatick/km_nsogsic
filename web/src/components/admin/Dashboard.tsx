@@ -4,8 +4,7 @@ import type { Payload } from 'payload'
 import React from 'react'
 import { hasRole } from '@/access'
 import { typeLabel } from '@/components/Card'
-import { STATUSES } from '@/lib/options'
-import { canWrite, getQueues, stageHref } from '@/lib/queues'
+import { canWrite, getKnowledgeStageCounts, getQueues, stageHref } from '@/lib/queues'
 import { StageBadge } from './Stage'
 
 const MENUS: { slug: 'knowledge' | 'source_refs' | 'media' | 'categories' | 'units' | 'templates' | 'synonyms' | 'users' | 'invites' | 'audit_logs'; label: string; hint: string; roles: string[]; edit: string[] }[] = [
@@ -31,12 +30,7 @@ export async function Dashboard({ payload, user }: Props) {
     getQueues(payload, user),
     Promise.all(menus.map((m) => payload.count({ collection: m.slug, ...access }).then((r) => r.totalDocs))),
     payload.find({ collection: 'knowledge', draft: true, ...access, limit: 8, depth: 0, sort: '-updatedAt', select: { title: true, stage: true, type: true, updatedAt: true } }),
-    Promise.all(
-      STATUSES.map(async (s) => ({
-        ...s,
-        n: (await payload.find({ collection: 'knowledge', draft: true, ...access, limit: 1, depth: 0, where: { stage: { equals: s.value } }, select: { stage: true } })).totalDocs,
-      })),
-    ),
+    getKnowledgeStageCounts(payload, access.user),
     admin ? payload.count({ collection: 'users', ...access, where: { active: { equals: true } } }) : null,
     admin ? payload.count({ collection: 'users', ...access, where: { and: [{ active: { equals: true } }, { activatedAt: { exists: false } }] } }) : null,
   ])

@@ -51,6 +51,6 @@ export const logoutAll = (id: string) => api('POST', `/users/${id}/logout`)
 export const unlock = (id: string) => api('DELETE', `/attack-detection/brute-force/users/${id}`)
 export async function resetOtp(id: string) {
   const creds: { id: string; type: string }[] = await (await api('GET', `/users/${id}/credentials`)).json()
-  for (const c of creds) if (c.type === 'otp') await api('DELETE', `/users/${id}/credentials/${c.id}`)
+  for (const c of creds) if (c.type === 'recovery-authn-codes' || c.type === 'otp') await api('DELETE', `/users/${id}/credentials/${c.id}`)
   await api('PUT', `/users/${id}`, { requiredActions: ['CONFIGURE_TOTP'] })
 }

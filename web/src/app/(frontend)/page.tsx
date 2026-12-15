@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React from 'react'
-import { briefText, levelLabel, thaiDate, typeLabel, unitOf } from '@/components/Card'
+import { KnowledgeMeta, levelLabel, typeLabel } from '@/components/Card'
 import { CountUp } from '@/components/CountUp'
 import { HeroWave } from '@/components/HeroWave'
 import { Icon } from '@/components/Icon'
@@ -125,7 +125,7 @@ export default async function Home() {
                     <strong>{k.title}</strong>
                     <span>{k.summary}</span>
                     <span className="pills"><span className="pill type">{typeLabel(k.type)}</span><span className="pill">{levelLabel(k.accessLevel)}</span></span>
-                    <small>{[unitOf(k), `ปรับปรุง ${thaiDate(k.updatedAt)}`, ...briefText(stats.get(k.id))].filter(Boolean).join(' · ')}</small>
+                    <KnowledgeMeta k={k} brief={stats.get(k.id)} />
                   </span>
                 </Link>
               </li>

@@ -116,7 +116,10 @@ export const Users: CollectionConfig = {
     { name: 'role', label: 'บทบาท', type: 'select', required: true, defaultValue: 'reader', options: ROLES, access: byAdmin, admin: { components: { Cell: '/components/admin/Stage#TagCell' } } },
     { name: 'unit', label: 'กลุ่มงานหลัก', type: 'relationship', relationTo: 'units', access: byAdmin },
     { name: 'extraUnits', label: 'กลุ่มงานรอง', type: 'relationship', relationTo: 'units', hasMany: true, access: byAdmin },
-    { name: 'active', label: 'ใช้งาน (ยกเลิกเพื่อปิดบัญชี)', type: 'checkbox', defaultValue: true, access: byAdmin, admin: { components: { Cell: '/components/admin/Stage#TagCell' } } },
+    {
+      name: 'active', label: 'สถานะบัญชี', type: 'checkbox', defaultValue: true, access: byAdmin,
+      admin: { components: { Cell: '/components/admin/Stage#TagCell', Field: '/components/admin/AccountStatus#AccountStatus' } },
+    },
     { name: 'activatedAt', label: 'เปิดใช้บัญชีเมื่อ', type: 'date', access: system, admin: { readOnly: true, position: 'sidebar', date: { displayFormat: 'd MMM yo HH:mm' } } },
     { name: 'lastLoginAt', label: 'เข้าระบบล่าสุด', type: 'date', access: { ...system, read: adminField }, admin: { readOnly: true, position: 'sidebar', date: { displayFormat: 'd MMM yo HH:mm' } } },
     { name: 'keycloakId', type: 'text', unique: true, index: true, admin: { hidden: true }, access: { ...system, read: () => false } },

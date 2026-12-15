@@ -1,5 +1,7 @@
-import type { Payload, Where } from 'payload'
+import type { Payload, TypedUser, Where } from 'payload'
+import { combineWhereConstraints } from 'payload/shared'
 import { hasRole, isAdmin, unitIds } from '../access'
+import { STATUSES } from './options'
 
 export type Queue = { key: string; label: string; hint: string; count: number; href: string; tone: 'todo' | 'wait' }
 const LIST = '/admin/collections/knowledge'
@@ -42,3 +44,14 @@ export async function getQueues(payload: Payload, user: unknown): Promise<Queue[
 
 export const canWrite = (user: unknown) => hasRole(user, 'contributor', 'reviewer', 'km-team')
 export const stageHref = (stage?: string) => (stage ? toQuery([['stage', 'equals', stage]]) : LIST)
+
+export function getKnowledgeStageCounts(payload: Payload, user?: TypedUser | null, where?: Where) {
+  return Promise.all(STATUSES.map(async (stage) => {
+    const { totalDocs } = await payload.find({
+      collection: 'knowledge', draft: true, user, overrideAccess: false, limit: 1, depth: 0,
+      where: combineWhereConstraints([where, { stage: { equals: stage.value } }]),
+      select: { stage: true },
+    })
+    return { ...stage, n: totalDocs }
+  }))
+}

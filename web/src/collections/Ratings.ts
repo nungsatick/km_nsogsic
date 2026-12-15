@@ -29,7 +29,10 @@ export const Ratings: CollectionConfig = {
     { name: 'stars', label: 'ดาว', type: 'number', required: true, min: 1, max: 5 },
     { name: 'reason', label: 'เหตุผล (1–2 ดาว)', type: 'select', options: RATING_REASONS },
     { name: 'note', label: 'ข้อความ', type: 'textarea', maxLength: 300 },
-    { name: 'reused', label: 'นำไปใช้กับงานจริงแล้ว', type: 'checkbox', defaultValue: false },
+    {
+      name: 'reused', label: 'การนำความรู้ไปใช้', type: 'checkbox', defaultValue: false,
+      admin: { components: { Cell: '/components/admin/Stage#ReuseStatusCell' } },
+    },
     { name: 'reuseContext', label: 'ใช้กับงานอะไร', type: 'text', maxLength: 200 },
     { name: 'timeSavedHours', label: 'ประหยัดเวลา (ชั่วโมง)', type: 'number', min: 0, max: 1000 },
   ],

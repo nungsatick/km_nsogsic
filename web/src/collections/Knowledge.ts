@@ -60,7 +60,7 @@ export const Knowledge: CollectionConfig = {
     defaultColumns: ['title', 'stage', 'type', 'category', 'ownerUnit', 'updatedAt'],
     listSearchableFields: ['title', 'summary', 'shortId'],
     components: {
-      beforeListTable: [{ path: '/components/admin/ListFilters#ListFilters', clientProps: { collection: 'knowledge' } }],
+      beforeListTable: ['/components/admin/KnowledgeListFilters#KnowledgeListFilters'],
       // การเผยแพร่ทำผ่านขั้นตอนในช่องสถานะเท่านั้น
       edit: { beforeDocumentControls: ['/components/admin/Creator#Creator', '/components/admin/UnsavedPreview#UnsavedPreview'], PublishButton: '/components/admin/Workflow#NoButton', UnpublishButton: '/components/admin/Workflow#NoButton', Status: '/components/admin/Workflow#NoButton' },
     },

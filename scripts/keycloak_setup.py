@@ -11,12 +11,15 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from keycloak_recovery import configure_recovery
+
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REALM = sys.argv[1] if len(sys.argv) > 1 else "km"
 TEST = REALM != "km"
 APP = "http://localhost:3001" if TEST else "http://localhost:3100"
 BASE = "http://localhost:8080"
+ADMIN_BASE = "http://127.0.0.1:8080"
 
 
 def read_env(p):
@@ -25,13 +28,13 @@ def read_env(p):
 
 ENV = read_env(ROOT / ".env")
 form = urllib.parse.urlencode({"grant_type": "password", "client_id": "admin-cli", "username": ENV["KC_ADMIN_USER"], "password": ENV["KC_ADMIN_PASSWORD"]}).encode()
-TOKEN = json.load(urllib.request.urlopen(BASE + "/realms/master/protocol/openid-connect/token", form))["access_token"]
+TOKEN = json.load(urllib.request.urlopen(ADMIN_BASE + "/realms/master/protocol/openid-connect/token", form, timeout=30))["access_token"]
 
 
 def api(method, path, body=None):
-    req = urllib.request.Request(BASE + "/admin/realms" + path, method=method, data=None if body is None else json.dumps(body).encode(),
+    req = urllib.request.Request(ADMIN_BASE + "/admin/realms" + path, method=method, data=None if body is None else json.dumps(body).encode(),
                                  headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req) as r:
+    with urllib.request.urlopen(req, timeout=30) as r:
         raw = r.read()
         return json.loads(raw) if raw else None
 
@@ -50,17 +53,8 @@ except urllib.error.HTTPError as e:
 # ภาษาไทยภาษาเดียว: หน้า login ไม่มีตัวเลือกภาษา
 api("PUT", R, {**api("GET", R), "loginTheme": "km", "internationalizationEnabled": True, "supportedLocales": ["th"], "defaultLocale": "th"})
 
-# 1. บังคับ OTP ทุกครั้ง ไม่ใช่เฉพาะคนที่ตั้ง OTP ไว้แล้ว
-WANT = {"Browser - Conditional 2FA": "REQUIRED", "auth-otp-form": "REQUIRED", "conditional-credential": "DISABLED"}
-in_2fa = False
-for e in api("GET", R + "/authentication/flows/browser/executions"):
-    if e["displayName"] == "Browser - Conditional 2FA":
-        in_2fa = True
-    want = WANT.get(e["displayName"]) or WANT.get(e.get("providerId"))
-    if in_2fa and e.get("providerId") == "conditional-user-configured":
-        want = "DISABLED"
-    if want and e["requirement"] != want:
-        api("PUT", R + "/authentication/flows/browser/executions", {**e, "requirement": want})
+# 1. บังคับ 2FA และให้ตั้งรหัสกู้คืนหลังตั้ง OTP
+configure_recovery(api, REALM)
 
 # 2. ปิดหน้า account (ผู้ใช้ลบ OTP เองไม่ได้) และ login แบบรหัสผ่านอย่างเดียว
 clients = {c["clientId"]: c for c in api("GET", R + "/clients")}

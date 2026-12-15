@@ -1,26 +1,39 @@
 'use client'
 import { useAuth, useDocumentInfo } from '@payloadcms/ui'
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
+import { Icon, type IconName } from './Icon'
 
-const ACTIONS: { path: string; label: string; confirm?: string }[] = [
-  { path: 'activate-link', label: 'ออกลิงก์ activate (72 ชม.)' },
-  { path: 'reset-link', label: 'ออกลิงก์ตั้งรหัสผ่านใหม่ (24 ชม.)' },
-  { path: 'reset-2fa', label: 'รีเซ็ต 2FA', confirm: 'ผู้ใช้จะออกจากระบบและต้องสแกน QR ใหม่' },
-  { path: 'unlock', label: 'ปลดล็อกบัญชี' },
-  { path: 'logout-all', label: 'ออกจากระบบทุกอุปกรณ์', confirm: 'ผู้ใช้จะหลุดจากทุกเครื่องทันที' },
+type Action = { path: string; label: string; icon: IconName; validity?: string; description?: string; confirm?: string }
+const GROUPS: { label: string; actions: Action[] }[] = [
+  { label: 'ลิงก์เข้าบัญชี', actions: [
+    { path: 'activate-link', label: 'ออกลิงก์เปิดใช้บัญชี', icon: 'link', validity: '72 ชม.' },
+    {
+      path: 'reset-link', label: 'ออกลิงก์ตั้งรหัสผ่านใหม่', icon: 'key',
+      description: 'ลิงก์ใช้ได้ครั้งเดียวภายใน 24 ชม. หลังตั้งรหัสผ่านใหม่ยังใช้ 2FA เดิมได้',
+    },
+  ] },
+  { label: 'ความปลอดภัยของบัญชี', actions: [
+    { path: 'unlock', label: 'ปลดล็อกบัญชี', icon: 'unlock' },
+    {
+      path: 'reset-2fa', label: 'รีเซ็ต 2FA', icon: 'research-governance',
+      description: 'เข้าสู่ระบบด้วยรหัสผ่านเดิม แล้วสแกน QR ใหม่เพื่อตั้งค่า 2FA',
+      confirm: 'ผู้ใช้จะออกจากระบบและต้องสแกน QR ใหม่',
+    },
+    { path: 'logout-all', label: 'ออกจากระบบทุกอุปกรณ์', icon: 'logout', confirm: 'ผู้ใช้จะหลุดจากทุกเครื่องทันที' },
+  ] },
 ]
-const btn: React.CSSProperties = { minHeight: 40, padding: '0 12px', borderRadius: 6, border: '1px solid var(--theme-elevation-200)', background: 'var(--theme-elevation-50)', color: 'inherit', cursor: 'pointer', textAlign: 'left' }
 
 export function UserActions() {
   const { id } = useDocumentInfo()
   const { user } = useAuth()
+  const titleId = useId()
   const [busy, setBusy] = useState(false)
   const [pending, setPending] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
   const [link, setLink] = useState<{ url: string; expiresAt: string } | null>(null)
   if (!id || (user as { role?: string } | null)?.role !== 'km-admin') return null
 
-  const run = async (a: (typeof ACTIONS)[number]) => {
+  const run = async (a: Action) => {
     if (a.confirm && pending !== a.path) {
       setPending(a.path)
       setMsg(`${a.confirm} กดอีกครั้งเพื่อยืนยัน`)
@@ -44,22 +57,34 @@ export function UserActions() {
     )
 
   return (
-    <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
-      <strong>จัดการบัญชี</strong>
-      {ACTIONS.map((a) => (
-        <button key={a.path} type="button" disabled={busy} style={btn} onClick={() => run(a)}>
-          {pending === a.path ? `ยืนยัน: ${a.label}` : a.label}
-        </button>
+    <section className="km-account-actions" aria-labelledby={titleId}>
+      <h2 id={titleId}>จัดการบัญชี</h2>
+      {GROUPS.map(({ label, actions }) => (
+        <div key={label} className="km-account-actions__group" role="group" aria-label={label}>
+          {actions.map((a) => {
+            const descriptionId = a.description ? `${titleId}-${a.path}` : undefined
+            return (
+              <React.Fragment key={a.path}>
+                <button type="button" disabled={busy} className="km-account-actions__button" aria-describedby={descriptionId} data-sensitive={Boolean(a.confirm)} data-confirming={pending === a.path} onClick={() => run(a)}>
+                  <span className="km-account-actions__icon"><Icon name={a.icon} size={18} /></span>
+                  <span>{pending === a.path ? `ยืนยัน ${a.label}` : a.label}</span>
+                  {a.validity && <small>{a.validity}</small>}
+                </button>
+                {a.description && <p id={descriptionId} className="km-account-actions__description">{a.description}</p>}
+              </React.Fragment>
+            )
+          })}
+        </div>
       ))}
+      <div className="km-account-actions__status" role="status">{msg}</div>
       {link && (
-        <div style={{ display: 'grid', gap: 6, padding: 12, border: '1px solid var(--theme-elevation-300)', borderRadius: 6 }}>
+        <div className="km-account-actions__link">
           <label htmlFor="km-link">ลิงก์ (แสดงครั้งเดียว ใช้ได้ครั้งเดียว)</label>
-          <input id="km-link" readOnly value={link.url} onFocus={(e) => e.target.select()} style={{ width: '100%', padding: 8 }} />
-          <button type="button" style={btn} onClick={copy}>คัดลอกลิงก์</button>
+          <input id="km-link" readOnly value={link.url} onFocus={(e) => e.target.select()} />
+          <button type="button" className="km-btn" onClick={copy}><Icon name="copy" size={16} />คัดลอกลิงก์</button>
           <small>หมดอายุ {new Date(link.expiresAt).toLocaleString('th-TH')} ส่งให้เจ้าตัวทางแชตส่วนตัวเท่านั้น</small>
         </div>
       )}
-      <div role="status">{msg}</div>
-    </div>
+    </section>
   )
 }

@@ -62,7 +62,9 @@ class Browser:
         return json.loads(self.go(APP + "/api/users/me")[2]).get("user")
 
 
-def form(page):
+def form(page, form_id=None):
+    if form_id:
+        page = page[page.index(f'<form id="{form_id}"'):]
     return html.unescape(re.search(r'<form[^>]*action="([^"]+)"', page).group(1))
 
 
@@ -80,7 +82,7 @@ def fresh_code(secret, used=[None]):
     return used[0]
 
 
-def login(username, password, secret=None):
+def login(username, password, secret=None, recovery=None, saved_codes=None):
     b = Browser()
     _, _, page = b.go(APP + "/auth/login?next=/api/users/me")
     s, url, page = b.go(form(page), {"username": username, "password": password})
@@ -88,8 +90,22 @@ def login(username, password, secret=None):
     if 'name="totpSecret"' in page:
         new_secret = re.search(r'name="totpSecret" value="([^"]+)"', page).group(1).encode()
         s, url, page = b.go(form(page), {"totp": fresh_code(new_secret), "totpSecret": new_secret.decode(), "userLabel": "test"})
+    elif 'name="otp"' in page and recovery:
+        _, url, page = b.go(form(page, "kc-select-try-another-way-form"), {"tryAnotherWay": "on"})
+        choices = re.findall(r'<form id="kc-select-credential-form"[^>]*action="([^"]+)"[^>]*>\s*<input[^>]*name="authenticationExecution" value="([^"]+)"[^>]*>\s*</form>(.*?)(?=<form|\Z)', page, re.S)
+        target, execution, _ = next(c for c in choices if "รหัสกู้คืน" in c[2] or "Recovery Authentication Code" in c[2])
+        _, url, page = b.go(html.unescape(target), {"authenticationExecution": execution})
+        s, url, page = b.go(form(page), {"recoveryCodeInput": recovery})
     elif 'name="otp"' in page and secret:
         s, url, page = b.go(form(page), {"otp": fresh_code(secret)})
+    if 'id="kc-recovery-codes-settings-form"' in page:
+        if saved_codes is not None:
+            check("ยังไม่เข้าสู่ระบบก่อนยืนยันการเก็บรหัสกู้คืน", not b.me())
+            codes = re.search(r'<ol id="kc-recovery-codes-list"[^>]*>(.*?)</ol>', page, re.S).group(1)
+            saved_codes.extend(re.findall(r'[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}', codes))
+        data = {name: html.unescape(re.search(rf'name="{name}" value="([^"]+)"', page).group(1))
+                for name in ("generatedRecoveryAuthnCodes", "generatedAt", "userLabel")}
+        s, url, page = b.go(form(page), data)
     return b, url, page, new_secret
 
 
@@ -126,8 +142,10 @@ check("คำขอจากเว็บอื่นถูกปฏิเสธ"
 check("ตั้งรหัสผ่านสำเร็จ", activate(link, admin, PASSWORD)[0] == 200)
 check("ใช้ลิงก์ซ้ำไม่ได้", activate(link, admin, PASSWORD + "x")[0] == 400)
 
-b, url, page, otp = login(admin, PASSWORD)
+backup_codes = []
+b, url, page, otp = login(admin, PASSWORD, saved_codes=backup_codes)
 check("login ครั้งแรกบังคับตั้ง OTP", otp)
+check("ได้รหัสกู้คืน 12 ชุด", len(backup_codes) == len(set(backup_codes)) == 12)
 me = b.me()
 check("เข้าระบบได้หลังยืนยัน OTP", me and me["username"] == admin and me["role"] == "km-admin", url)
 check("ไม่ส่งข้อมูลภายในออกทาง API", me and not {"keycloakId", "sessionVersion"} & set(me))
@@ -138,6 +156,13 @@ b2, url, page, _ = login(admin, PASSWORD)
 check("login ครั้งต่อไปต้องใช้ OTP", 'name="otp"' in page and not b2.me())
 b2, url, page, _ = login(admin, PASSWORD, otp)
 check("login ด้วย OTP สำเร็จ", b2.me())
+if backup_codes:
+    recovered, _, _, _ = login(admin, PASSWORD, recovery=backup_codes[0])
+    check("เข้าสู่ระบบด้วยรหัสกู้คืนเมื่อไม่มี OTP", recovered.me())
+    replay, _, _, _ = login(admin, PASSWORD, recovery=backup_codes[0])
+    check("รหัสกู้คืนที่ใช้แล้วถูกปฏิเสธ", not replay.me())
+    recovered, _, _, _ = login(admin, PASSWORD, recovery=backup_codes[1])
+    check("ใช้รหัสกู้คืนลำดับถัดไปได้", recovered.me())
 for c in list(b2.jar):
     if c.name == "km_session":
         b2.jar.clear(c.domain, c.path, c.name)

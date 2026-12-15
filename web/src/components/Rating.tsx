@@ -1,6 +1,7 @@
 'use client'
 import React, { useActionState, useState } from 'react'
 import { rate, type RateState } from '@/app/(frontend)/k/[id]/actions'
+import { formatRating, Stars } from './RatingStars'
 
 export const STAR_TEXT = ['ใช้ไม่ได้ หรือข้อมูลผิด', 'ช่วยได้น้อย', 'พอใช้', 'ช่วยได้ดี', 'ช่วยได้มาก นำไปใช้ได้ทันที']
 const REASONS: [string, string][] = [['outdated', 'ล้าสมัย'], ['wrong', 'ข้อมูลผิด'], ['incomplete', 'ไม่ครบ'], ['not_found', 'หาไม่เจอส่วนที่ต้องการ'], ['other', 'อื่น ๆ']]
@@ -8,17 +9,6 @@ const REASONS: [string, string][] = [['outdated', 'ล้าสมัย'], ['wr
 export type Mine = { stars: number; reason?: string | null; note?: string | null; reused?: boolean | null; reuseContext?: string | null; timeSavedHours?: number | null } | null
 type Sum = { ratings: number; avg: number | null; dist: number[]; edition: number; current: { ratings: number; avg: number | null }; reused: number; hoursSaved: number }
 type Props = { id: string; sum: Sum; mine: Mine; mode: 'ok' | 'guest' | 'insider' | 'archived' }
-
-const fmt = (n: number) => n.toLocaleString('th-TH', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
-
-/** ดาวแสดงผลแบบอ่านอย่างเดียว เติมตามค่าเฉลี่ย */
-export function Stars({ value, size = 18 }: { value: number; size?: number }) {
-  return (
-    <span className="stars" style={{ fontSize: size }} aria-hidden="true">
-      <span className="stars-on" style={{ width: `${(value / 5) * 100}%` }}>★★★★★</span>★★★★★
-    </span>
-  )
-}
 
 export function Rating({ id, sum, mine, mode }: Props) {
   const [state, act, busy] = useActionState<RateState, FormData>(rate, {})
@@ -34,8 +24,8 @@ export function Rating({ id, sum, mine, mode }: Props) {
         <div className="rating-sum">
           {sum.avg != null ? (
             <>
-              <p className="rating-big"><b>{fmt(sum.avg)}</b><Stars value={sum.avg} size={22} /></p>
-              <p className="small muted">จาก {sum.ratings.toLocaleString('th-TH')} คน{sum.edition > 1 && sum.current.avg != null ? ` · ฉบับปัจจุบัน ${fmt(sum.current.avg)} ★ (${sum.current.ratings} คน)` : ''}</p>
+              <p className="rating-big"><b>{formatRating(sum.avg)}</b><Stars value={sum.avg} size={22} /></p>
+              <p className="small muted">จาก {sum.ratings.toLocaleString('th-TH')} คน{sum.edition > 1 && sum.current.avg != null ? ` · ฉบับปัจจุบัน ${formatRating(sum.current.avg)} ★ (${sum.current.ratings} คน)` : ''}</p>
               <ul className="rating-dist" aria-label="สัดส่วนคะแนน">
                 {[5, 4, 3, 2, 1].map((s) => (
                   <li key={s}>
@@ -47,7 +37,10 @@ export function Rating({ id, sum, mine, mode }: Props) {
               </ul>
             </>
           ) : (
-            <p className="muted">{sum.ratings ? `ยังมีผู้ให้คะแนนไม่พอ (${sum.ratings} คน) แสดงค่าเฉลี่ยเมื่อครบ 3 คน` : 'ยังไม่มีใครให้คะแนน'}</p>
+            <>
+              <Stars value={null} size={22} />
+              <p className="muted">{sum.ratings ? `ยังมีผู้ให้คะแนนไม่พอ (${sum.ratings} คน) แสดงค่าเฉลี่ยเมื่อครบ 3 คน` : 'ยังไม่มีใครให้คะแนน'}</p>
+            </>
           )}
           {sum.reused > 0 && (
             <p className="small">นำไปใช้กับงานจริง {sum.reused.toLocaleString('th-TH')} คน{sum.hoursSaved > 0 ? ` · ประหยัดเวลารวม ${sum.hoursSaved.toLocaleString('th-TH', { maximumFractionDigits: 1 })} ชั่วโมง` : ''}</p>
@@ -87,12 +80,12 @@ export function Rating({ id, sum, mine, mode }: Props) {
             )}
 
             {stars >= 3 && (
-              <fieldset>
-                <label className="check"><input type="checkbox" name="reused" checked={reused} onChange={(e) => setReused(e.target.checked)} /> นำไปใช้กับงานจริงแล้ว</label>
+              <fieldset className="rating-reuse">
+                <label className="check"><input type="checkbox" name="reused" checked={reused} onChange={(e) => setReused(e.target.checked)} /> นำความรู้นี้ไปใช้แล้ว</label>
                 {reused && (
                   <div className="reuse">
-                    <label className="field">ใช้กับงานอะไร<input name="reuseContext" maxLength={200} defaultValue={mine?.reuseContext ?? ''} placeholder="เช่น ตั้งค่า DNS เครื่อง Worker 4 เครื่อง" /></label>
-                    <label className="field">ประหยัดเวลาประมาณ (ชั่วโมง)<input name="timeSavedHours" type="number" min={0} max={1000} step={0.5} inputMode="decimal" defaultValue={mine?.timeSavedHours ?? ''} /></label>
+                    <label className="field">ใช้กับงานอะไร<input name="reuseContext" maxLength={200} defaultValue={mine?.reuseContext ?? ''} placeholder="เช่น ตั้งค่า DNS" /></label>
+                    <label className="field">เวลาที่ประหยัด (ชม.)<input name="timeSavedHours" type="number" min={0} max={1000} step={0.5} inputMode="decimal" defaultValue={mine?.timeSavedHours ?? ''} /></label>
                   </div>
                 )}
               </fieldset>

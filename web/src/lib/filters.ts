@@ -56,6 +56,14 @@ export const FILTERS: Record<string, Filter[]> = {
 
 /** [ช่อง, ตัวเปรียบเทียบ, ค่า] หลายค่าคั่นด้วยจุลภาค */
 export type Cond = [field: string, op: string, value: string]
+
+/** Payload ผูกสถานะของช่องกรองกับตำแหน่ง จึงต้องแทนเงื่อนไขเดิมในตำแหน่งเดิม */
+export const replaceFieldConditions = (conds: Cond[], field: string, replacement: Cond[]) => {
+  const index = conds.findIndex(([name]) => name === field)
+  if (index === -1) return [...conds, ...replacement]
+  return [...conds.slice(0, index), ...replacement, ...conds.slice(index + 1).filter(([name]) => name !== field)]
+}
+
 type Obj = Record<string, unknown>
 const obj = (v: unknown): v is Obj => Boolean(v) && typeof v === 'object'
 const flat = (w: unknown): unknown[] => {

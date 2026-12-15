@@ -30,6 +30,120 @@ body { font-size: 15px; line-height: 1.6 }
 .km-btn.light { background: #fff; border-color: #fff; color: #0b5a82 }
 .km-btn.ghost { background: none; color: inherit; border-color: var(--km-line) }
 
+.km-account-status {
+  --status-active: #21634a;
+  --status-suspended: #a3353b;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  p { margin: 0; color: var(--km-muted); font-size: 13px }
+}
+html[data-theme='dark'] .km-account-status { --status-active: #8ad9ae; --status-suspended: #f0a2a7 }
+.km-account-status__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px }
+.km-account-status__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--status-suspended);
+  background: color-mix(in srgb, currentColor 10%, var(--km-card));
+  font-size: 13px;
+  font-weight: 600;
+  &[data-active='true'] { color: var(--status-active) }
+  &::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor }
+}
+.km-account-status__action.km-btn.ghost {
+  min-height: 40px;
+  padding: 4px 12px;
+  font-size: 14px;
+  color: var(--km-link);
+  &[data-suspend='true'] { color: var(--status-suspended) }
+  &:hover:not(:disabled) { background: var(--km-soft); border-color: currentColor }
+  &:focus-visible { outline: 2px solid var(--km-link); outline-offset: 2px }
+}
+
+.km-account-actions {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 16px;
+  --account-alert: #a3353b;
+  h2 { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 700 }
+}
+html[data-theme='dark'] .km-account-actions { --account-alert: #f0a2a7 }
+.km-account-actions__group {
+  display: grid;
+  padding: 4px;
+  border: 1px solid var(--km-line);
+  border-radius: 14px;
+  background: var(--km-card);
+  box-shadow: var(--km-shadow);
+}
+.km-account-actions__button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--theme-text);
+  text-align: start;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere }
+  small { margin-inline-start: auto; flex: none; padding: 3px 8px; border-radius: 999px; background: var(--km-soft); color: var(--km-muted); font-size: 12px; white-space: nowrap }
+  &:hover:not(:disabled) { background: var(--km-soft) }
+  &:focus-visible { outline: 2px solid var(--km-link); outline-offset: -2px }
+  &:disabled { opacity: .55; cursor: wait }
+  &[data-sensitive='true'] .km-account-actions__icon { color: var(--account-alert); background: color-mix(in srgb, var(--account-alert) 10%, var(--km-card)) }
+  &[data-confirming='true'] { border-color: var(--account-alert); color: var(--account-alert); background: color-mix(in srgb, var(--account-alert) 6%, var(--km-card)) }
+}
+.km-account-actions__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--km-chip-t);
+  background: var(--km-chip);
+}
+.km-account-actions__description {
+  margin: 0;
+  padding: 0 8px 9px 51px;
+  color: var(--km-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.km-account-actions__status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden }
+.km-account-actions__status:not(:empty) {
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--km-chip);
+  color: var(--km-chip-t);
+  font-size: 13px;
+}
+.km-account-actions__link {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--km-line);
+  border-radius: 14px;
+  background: var(--km-card);
+  input { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--km-edge); border-radius: 8px; background: var(--km-soft); color: inherit; font: inherit }
+  .km-btn { justify-self: start; gap: 8px; min-height: 40px }
+  small { color: var(--km-muted) }
+}
+
 // ไอคอนเมนู วาดด้วย mask จึงเปลี่ยนสีตามข้อความ
 @function icon($d) {
   @return url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="#{$d}"/%3E%3C/svg%3E');
@@ -166,6 +280,7 @@ html[data-theme='dark'] .km-tag {
   &.false { background: #2a2a31; color: #b5b5c0 }
   &.restricted { background: #45261a; color: #f5b596 }
 }
+.km-tag.km-reuse-status { display: inline-flex; align-items: center; gap: 5px }
 .km-none { color: var(--km-muted) }
 
 // หน้ารายการ
@@ -177,6 +292,38 @@ html[data-theme='dark'] .km-tag {
   .pill { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px }
 }
 .list-controls__columns .pill-selector { padding: 12px; border: 1px solid var(--km-line); border-radius: 12px; background: var(--km-card); .pill { min-height: 34px; border-radius: 8px; font-size: 14px } }
+.pill-selector .pill-selector__pill[aria-checked] {
+  gap: 7px;
+  padding-inline: 8px;
+
+  .pill__icon {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--km-edge);
+    border-radius: 4px;
+
+    svg { display: none }
+  }
+
+  &[aria-checked='true'] .pill__icon {
+    border-color: var(--km-btn);
+    background: var(--km-btn);
+
+    &::after {
+      content: '';
+      width: 5px;
+      height: 8px;
+      margin-top: -2px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
 .collection-list__tables .table, .list-drawer .table { border: 1px solid var(--km-line); border-radius: 16px; background: var(--km-card); box-shadow: var(--km-shadow); overflow-x: auto; margin: 0 0 16px; display: block; position: static; width: 100%; padding: 0;
   &::after { content: none }
   table { min-width: 100% }
@@ -193,6 +340,61 @@ html[data-theme='dark'] .km-tag {
   .sort-column__label { color: inherit }
 }
 .page-controls { font-size: 15px }
+.per-page .popup-button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--km-edge);
+  border-radius: 10px;
+  background: var(--km-card);
+  color: var(--theme-text);
+
+  &:hover { border-color: var(--km-brand); background: var(--km-soft); color: var(--km-link) }
+  &:focus-visible { outline: 2px solid var(--km-link); outline-offset: 2px }
+}
+.per-page__base-button { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap }
+.per-page__icon { width: 16px; height: 16px; color: var(--km-muted) }
+
+.popup__content:has(.per-page__button) {
+  min-width: 144px;
+  padding: 6px;
+  border: 1px solid var(--km-line);
+  background: var(--km-card);
+  box-shadow: 0 8px 24px #0b1a2226;
+
+  .popup-button-list { gap: 4px }
+  .per-page__button {
+    display: block;
+    position: relative;
+    min-height: 36px;
+    padding: 4px 32px 4px 12px;
+    border-radius: 8px;
+    color: var(--theme-text);
+    text-align: start;
+    font-size: 0;
+    font-variant-numeric: tabular-nums;
+
+    span { font-size: 14px }
+    &:hover, &:focus-visible { background: var(--km-soft); text-decoration: none }
+    &:focus-visible { outline: 2px solid var(--km-link); outline-offset: -2px }
+    &.per-page__button-active {
+      background: var(--km-chip);
+      color: var(--km-chip-t);
+
+      &::after {
+        position: absolute;
+        inset-inline-end: 14px;
+        top: 50%;
+        width: 6px;
+        height: 10px;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: translateY(-60%) rotate(45deg);
+        content: '';
+      }
+    }
+  }
+  .per-page__chevron { display: none }
+}
 .paginator__page, .clickable-arrow { min-width: 36px; min-height: 36px; border-radius: 8px }
 .paginator__page--is-current { background: var(--km-btn); color: #fff }
 .collection-list__no-results, .no-results { padding: 40px 24px; border: 1px dashed var(--km-line); border-radius: 16px; background: var(--km-card); text-align: center }
@@ -233,50 +435,94 @@ html[data-theme='dark'] .field-type { input[type='text'], input[type='number'], 
 // ตัวกรองเหนือตาราง (ListFilters) ใช้แทนตัวสร้างเงื่อนไขเดิม
 .collection-list:has(.km-filters), .list-drawer:has(.km-filters) { .list-controls__toggle-where, .list-controls__where { display: none } }
 .km-filters { display: grid; gap: 12px; margin-bottom: 16px;
+  --filter-indigo: #51438e;
+  --filter-plum: #8c3366;
+  --filter-teal: #146254;
+  --filter-blue: #1c5b97;
+  --filter-gold: #795016;
+  --filter-slate: #475b6e;
+  --filter-rust: #983e29;
+  --filter-green: #16603b;
+  --filter-gray: #58525d;
+  --filter-tone: var(--km-link);
+  --filter-on-solid: #fff;
+
+  :is([data-filter='type'], [data-filter='mimeType'], [data-filter='role'], [data-filter='purpose']) { --filter-tone: var(--filter-indigo) }
+  :is([data-filter='category'], [data-filter='parent'], [data-filter='activatedAt'], [data-filter='action']) { --filter-tone: var(--filter-plum) }
+  :is([data-filter='ownerUnit'], [data-filter='unit'], [data-filter='outcome']) { --filter-tone: var(--filter-teal) }
+  :is([data-filter='owner'], [data-filter='user'], [data-filter='actor'], [data-stage='approved']) { --filter-tone: var(--filter-blue) }
+  :is([data-filter='accessLevel'], [data-filter='supportUnits'], [data-stage='in_review']) { --filter-tone: var(--filter-gold) }
+  :is([data-filter='updatedAt'], [data-filter='createdAt'], [data-filter='lastLoginAt'], [data-stage='draft']) { --filter-tone: var(--filter-slate) }
+  :is([data-filter='reviewDue'], [data-filter='createdBy'], [data-stage='review_due']) { --filter-tone: var(--filter-rust) }
+  :is([data-filter='active'], [data-stage='published']) { --filter-tone: var(--filter-green) }
+  [data-stage='archived'] { --filter-tone: var(--filter-gray) }
+
+  :is(.km-drop, .km-tabs button, .km-filters__chips button) {
+    --filter-tint: color-mix(in srgb, var(--filter-tone) 8%, var(--km-card));
+    --filter-selected: color-mix(in srgb, var(--filter-tone) 16%, var(--km-card));
+    --filter-line: color-mix(in srgb, var(--filter-tone) 36%, var(--km-card));
+  }
   button { font: inherit; color: inherit; cursor: pointer }
   ul { list-style: none; margin: 0; padding: 0 }
-  :is(button, input):focus-visible { outline: 2px solid var(--km-brand); outline-offset: 2px }
+  :is(button, input):focus-visible { outline: 2px solid var(--filter-tone); outline-offset: 2px }
+}
+html[data-theme='dark'] .km-filters {
+  --filter-indigo: #c7b8ff;
+  --filter-plum: #efaad4;
+  --filter-teal: #85d9c7;
+  --filter-blue: #9acbfa;
+  --filter-gold: #efca80;
+  --filter-slate: #b8c9db;
+  --filter-rust: #f6af97;
+  --filter-green: #8bddad;
+  --filter-gray: #cfbfd0;
+  --filter-on-solid: #101a20;
 }
 .km-tabs, .km-filters__row, .km-filters__chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
-.km-tabs button { min-height: 40px; padding: 0 16px; border: 1px solid var(--km-line); border-radius: 99px; background: none;
-  &:hover { border-color: var(--km-brand) }
-  &[aria-pressed='true'] { background: var(--km-btn); border-color: var(--km-btn); color: #fff }
+.km-tabs button { min-height: 40px; padding: 0 16px; border: 1px solid var(--filter-line); border-radius: 99px; background: var(--filter-tint); color: var(--filter-tone);
+  display: inline-flex; align-items: center; gap: 7px;
+  &:hover { border-color: var(--filter-tone) }
+  &[aria-pressed='true'] { background: var(--filter-tone); border-color: var(--filter-tone); color: var(--filter-on-solid) }
 }
+.km-tabs__count { min-width: 22px; padding: 1px 6px; border-radius: 99px; text-align: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--filter-selected); color: var(--filter-tone) }
+.km-tabs button[aria-pressed='true'] .km-tabs__count { background: var(--filter-on-solid); color: var(--filter-tone) }
 .km-filters__label { color: var(--km-muted); margin-right: 4px }
 .km-drop { position: relative;
-  > button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--km-edge); border-radius: 10px; background: var(--km-card);
+  > button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--filter-line); border-radius: 10px; background: var(--filter-tint); color: var(--filter-tone);
     &::after { content: ''; width: 8px; height: 8px; margin: -4px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) }
     &[aria-expanded='true']::after { transform: rotate(-135deg); margin-top: 4px }
-    &:hover { border-color: var(--km-brand) }
-    &.on { border-color: var(--km-brand); background: var(--km-chip); color: var(--km-chip-t) }
-    b { min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--km-btn); color: #fff; font-size: 13px; line-height: 22px; text-align: center }
+    &:hover, &[aria-expanded='true'] { border-color: var(--filter-tone) }
+    &.on { border-color: var(--filter-tone); background: var(--filter-selected); font-weight: 600 }
+    b { min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--filter-tone); color: var(--filter-on-solid); font-size: 13px; line-height: 22px; text-align: center }
   }
 }
-.km-drop__panel { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: max-content; min-width: 240px; max-width: min(380px, calc(100vw - 24px)); padding: 10px; border: 1px solid var(--km-line); border-radius: 14px; background: var(--km-card); box-shadow: 0 12px 32px #0003;
+.km-drop__panel { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: max-content; min-width: 240px; max-width: min(380px, calc(100vw - 24px)); padding: 10px; border: 1px solid var(--filter-line); border-radius: 14px; background: var(--km-card); box-shadow: 0 12px 32px #0003;
   > p { margin: 8px; color: var(--km-muted); font-size: 14px }
   ul { max-height: min(320px, 45vh); overflow-y: auto }
   li label { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere;
-    &:hover { background: var(--km-chip) }
+    &:hover { background: var(--filter-tint) }
     &.child { padding-left: 30px }
-    &:has(:checked) { color: var(--km-link); font-weight: 600 }
+    &:has(:checked) { background: var(--filter-selected); color: var(--filter-tone); font-weight: 600 }
   }
-  input:is([type='checkbox'], [type='radio']) { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--km-btn) }
+  input:is([type='checkbox'], [type='radio']) { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--filter-tone) }
   input:is([type='search'], [type='date']) { min-height: 42px; padding: 0 12px; border: 1px solid var(--km-edge); border-radius: 8px; background: none; color: inherit; font: inherit }
   input[type='search'] { width: 100%; margin-bottom: 8px }
 }
 html[data-theme='dark'] .km-drop__panel { color-scheme: dark }
 .km-drop__presets { display: grid; gap: 4px; margin-bottom: 8px;
   button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; text-align: left }
-  button:hover { background: var(--km-chip) }
-  button[aria-pressed='true'] { background: var(--km-chip); color: var(--km-chip-t); font-weight: 600 }
+  button:hover { background: var(--filter-tint) }
+  button[aria-pressed='true'] { background: var(--filter-selected); color: var(--filter-tone); font-weight: 600 }
 }
 .km-drop__date { display: grid; grid-template-columns: 64px 1fr; align-items: center; padding: 4px 12px }
 .km-drop__foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--km-line);
   button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: none }
   button:disabled { opacity: .45; cursor: default }
-  .main { background: var(--km-btn); color: #fff }
+  .main { background: var(--filter-tone); color: var(--filter-on-solid) }
 }
-.km-filters__chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 2px 12px; border: 0; border-radius: 99px; background: var(--km-chip); color: var(--km-chip-t); font-size: 14px; text-align: left; overflow-wrap: anywhere;
+.km-drop__foot .km-drop__clear { display: inline-flex; align-items: center; gap: 6px; color: var(--filter-tone) }
+.km-drop__clear svg, .km-filters__chips .clear svg { flex: none }
+.km-filters__chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 2px 12px; border: 0; border-radius: 99px; background: var(--filter-selected); color: var(--filter-tone); font-size: 14px; text-align: left; overflow-wrap: anywhere;
   span { font-size: 18px; line-height: 1 }
   &.clear { background: none; color: var(--km-link); text-decoration: underline }
 }
@@ -305,6 +551,7 @@ html[data-theme='dark'] .km-drop__panel { color-scheme: dark }
 .km-icon, .km-icon svg { display: block; width: 28px; height: 28px }
 :root { --font-body: var(--km-font), 'Noto Sans Thai', sans-serif; --font-serif: var(--font-body) }
 html, body { font-family: var(--font-body) }
+.payload-toast-container[data-sonner-toaster] { font-family: var(--font-body) }
 .km-flow__note { padding: 12px; border-radius: 10px; background: #fbf0da; color: #6d4706; p { color: inherit; white-space: pre-wrap } }
 html[data-theme='dark'] .km-flow__note { background: #3a2e17; color: #f0c477 }
 .km-flow label { display: grid; gap: 6px; font-size: 14px }

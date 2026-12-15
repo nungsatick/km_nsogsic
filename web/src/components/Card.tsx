@@ -4,12 +4,19 @@ import { levelLabel, thaiDate, typeLabel, unitOf } from '@/lib/knowledge-display
 import { snippet } from '@/lib/search'
 import type { Brief } from '@/lib/stats'
 import type { Knowledge } from '@/payload-types'
+import { RatingPreview } from './RatingStars'
 
 export { levelLabel, thaiDate, typeLabel, unitOf } from '@/lib/knowledge-display'
 
-/** ข้อความ "★ 4.6 (23) · อ่าน 1,240" สำหรับการ์ดในรายการ */
-export const briefText = (b?: Brief): (string | false)[] =>
-  !b ? [] : [b.avg != null && `★ ${b.avg.toFixed(1)} (${b.ratings.toLocaleString('th-TH')})`, b.views > 0 && `อ่าน ${b.views.toLocaleString('th-TH')}`]
+export function KnowledgeMeta({ k, brief }: { k: Knowledge; brief?: Brief }) {
+  const meta = [unitOf(k), `ปรับปรุง ${thaiDate(k.updatedAt)}`, brief && brief.views > 0 && `อ่าน ${brief.views.toLocaleString('th-TH')}`]
+  return (
+    <span className="knowledge-meta">
+      <RatingPreview rating={brief} />
+      <small>{meta.filter(Boolean).join(' · ')}</small>
+    </span>
+  )
+}
 
 export function KnowledgeCard({ k, q = '', brief }: { k: Knowledge; q?: string; brief?: Brief }) {
   return (
@@ -26,7 +33,7 @@ export function KnowledgeCard({ k, q = '', brief }: { k: Knowledge; q?: string; 
         </p>
         <h3><Link href={`/k/${k.shortId}`}>{k.title}</Link></h3>
         <p className="muted">{q ? snippet(k, q).map(([t, hit], i) => (hit ? <mark key={i}>{t}</mark> : t)) : k.summary}</p>
-        <p className="small muted">{[unitOf(k), `ปรับปรุง ${thaiDate(k.updatedAt)}`, ...briefText(brief)].filter(Boolean).join(' · ')}</p>
+        <KnowledgeMeta k={k} brief={brief} />
       </div>
     </article>
   )
