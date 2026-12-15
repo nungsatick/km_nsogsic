@@ -15,6 +15,6 @@ if ((await payload.count({ collection: 'users', where: { role: { equals: 'km-adm
   process.exit(1)
 }
 const u = await payload.create({ collection: 'users', data: { username, name, role: 'km-admin', active: true } })
-const { url, expiresAt } = await issueInvite(payload, u.id, 'activate')
+const { url, expiresAt } = await issueInvite(payload, u, 'activate')
 console.log(`\nลิงก์เปิดใช้บัญชี (ใช้ได้ครั้งเดียว หมดอายุ ${new Date(expiresAt).toLocaleString('th-TH')}):\n${url}\n`)
 process.exit(0)

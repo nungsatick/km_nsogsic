@@ -93,8 +93,15 @@ def login(username, password, secret=None):
     return b, url, page, new_secret
 
 
+def invite_token(link):
+    fragment = urllib.parse.urlsplit(link).fragment
+    if fragment.startswith("token="):
+        return urllib.parse.parse_qs(fragment)["token"][0]
+    return fragment
+
+
 def activate(link, username, password):
-    return Browser().post("/activate-submit", {"token": link.split("#")[1], "username": username, "password": password})
+    return Browser().post("/activate-submit", {"token": invite_token(link), "username": username, "password": password})
 
 
 # ผู้ดูแลคนแรก ออกลิงก์ผ่านสคริปต์ติดตั้ง
@@ -114,7 +121,7 @@ s, r = activate(link, "someone-else", PASSWORD)
 check("username ไม่ตรง ใช้ลิงก์ไม่ได้", s == 400)
 s, r = activate(link, admin, "short")
 check("รหัสผ่านอ่อนถูกปฏิเสธ และลิงก์ยังใช้ได้", s == 400 and "เงื่อนไข" in r.get("error", ""))
-s, r = Browser().post("/activate-submit", {"token": link.split("#")[1], "username": admin, "password": PASSWORD}, origin="http://evil.test")
+s, r = Browser().post("/activate-submit", {"token": invite_token(link), "username": admin, "password": PASSWORD}, origin="http://evil.test")
 check("คำขอจากเว็บอื่นถูกปฏิเสธ", s == 403)
 check("ตั้งรหัสผ่านสำเร็จ", activate(link, admin, PASSWORD)[0] == 200)
 check("ใช้ลิงก์ซ้ำไม่ได้", activate(link, admin, PASSWORD + "x")[0] == 400)

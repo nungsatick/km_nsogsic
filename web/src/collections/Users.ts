@@ -40,7 +40,7 @@ type Ctx = Parameters<Parameters<typeof action>[1]>[0]
 const invite = (purpose: Purpose) => async ({ req, id }: Ctx) => {
   const u = await req.payload.findByID({ collection: 'users', id, depth: 0 })
   if (!u.active) throw new APIError('บัญชีนี้ถูกปิดใช้งาน', 400, null, true)
-  return issueInvite(req.payload, id, purpose, req.user?.id as number, req)
+  return issueInvite(req.payload, u, purpose, req.user?.id as number, req)
 }
 const endSessions = async ({ req, id, kcId, version }: Ctx) => {
   await req.payload.update({ collection: 'users', id, data: { sessionVersion: version + 1 }, context: { skipKeycloak: true }, req })

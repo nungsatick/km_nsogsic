@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto'
 import type { Payload, PayloadRequest } from 'payload'
+import type { User } from '../payload-types'
 import { KeycloakError, logoutAll, setPassword } from './keycloak'
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex')
@@ -7,14 +8,16 @@ const HOURS = { activate: 72, reset: 24 }
 export type Purpose = keyof typeof HOURS
 
 /** ออกลิงก์ใหม่ ลิงก์เก่าของบัญชีนั้นใช้ไม่ได้ทันที เก็บเฉพาะ hash */
-export async function issueInvite(payload: Payload, userId: number, purpose: Purpose, createdBy?: number, req?: PayloadRequest) {
+export async function issueInvite(payload: Payload, user: Pick<User, 'id' | 'username'>, purpose: Purpose, createdBy?: number, req?: PayloadRequest) {
+  const userId = user.id
   const now = new Date()
   await payload.update({ collection: 'invites', where: { and: [{ user: { equals: userId } }, { usedAt: { exists: false } }] }, data: { usedAt: now.toISOString(), outcome: 'replaced' }, req })
   const token = randomBytes(32).toString('base64url')
   const expiresAt = new Date(now.getTime() + HOURS[purpose] * 3600_000).toISOString()
   await payload.create({ collection: 'invites', data: { user: userId, purpose, tokenHash: hash(token), expiresAt, createdBy, attempts: 0 }, req })
-  // token อยู่หลัง # จึงไม่ถูกส่งไปเซิร์ฟเวอร์และไม่อยู่ใน access log
-  return { url: `${process.env.APP_URL}/activate#${token}`, expiresAt }
+  // ใช้ fragment เพื่อให้ token และ username ไม่อยู่ใน URL ที่เว็บเซิร์ฟเวอร์ได้รับ
+  const fragment = purpose === 'activate' ? new URLSearchParams({ token, username: user.username }).toString() : token
+  return { url: `${process.env.APP_URL}/activate#${fragment}`, expiresAt }
 }
 
 type Pool = { query: (q: string, v: unknown[]) => Promise<{ rows: { id: number; user_id: number; purpose: Purpose }[] }> }
@@ -45,7 +48,7 @@ export async function redeemInvite(payload: Payload, token: string, username: st
   } catch (e) {
     await release()
     if (e instanceof KeycloakError && e.status === 400)
-      return { ok: false as const, error: 'รหัสผ่านไม่ผ่านเงื่อนไข: อย่างน้อย 12 ตัว มีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และตัวเลข ไม่เหมือน username และไม่ซ้ำ 5 รหัสล่าสุด' }
+      return { ok: false as const, error: 'รหัสผ่านไม่ผ่านเงื่อนไข: อย่างน้อย 12 ตัว มีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และตัวเลข ไม่เหมือน username' }
     throw e
   }
 }
