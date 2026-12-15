@@ -62,7 +62,7 @@ export const Knowledge: CollectionConfig = {
     components: {
       beforeListTable: [{ path: '/components/admin/ListFilters#ListFilters', clientProps: { collection: 'knowledge' } }],
       // การเผยแพร่ทำผ่านขั้นตอนในช่องสถานะเท่านั้น
-      edit: { beforeDocumentControls: ['/components/admin/Creator#Creator'], PublishButton: '/components/admin/Workflow#NoButton', UnpublishButton: '/components/admin/Workflow#NoButton', Status: '/components/admin/Workflow#NoButton' },
+      edit: { beforeDocumentControls: ['/components/admin/Creator#Creator', '/components/admin/UnsavedPreview#UnsavedPreview'], PublishButton: '/components/admin/Workflow#NoButton', UnpublishButton: '/components/admin/Workflow#NoButton', Status: '/components/admin/Workflow#NoButton' },
     },
   },
   access: { read: readKnowledge, readVersions: readKnowledgeVersions, create: writers, update: updateKnowledge, delete: deleteArchived },

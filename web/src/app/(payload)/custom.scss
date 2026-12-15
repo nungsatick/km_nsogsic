@@ -531,3 +531,34 @@ html[data-theme='dark'] { --km-s1: #338ced; --km-s2: #e76624; --km-o1: #338ced; 
   @media (max-width: 640px) { .km-bars li { grid-template-columns: 1fr auto; } .km-bars__track { grid-column: 1 / -1; grid-row: 2 } }
   .km-empty { display: block; padding: 0; border: 0; background: none; box-shadow: none; text-align: left }
 }
+
+/* ตัวอย่างเนื้อหาที่ยังอยู่ในฟอร์ม */
+.km-preview-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  width: min(720px, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-inline-start: 1px solid var(--theme-elevation-150);
+  background: var(--theme-bg);
+  color: var(--theme-text);
+}
+.km-preview-panel[open] { display: flex; flex-direction: column; }
+.km-preview-panel::backdrop { background: #101a2060; }
+.km-preview-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--theme-elevation-150);
+}
+.km-preview-panel__header :is(h2, p) { margin: 0; }
+.km-preview-panel__header p { font-size: .85rem; }
+.km-preview-panel iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+.km-preview-open { white-space: nowrap; }

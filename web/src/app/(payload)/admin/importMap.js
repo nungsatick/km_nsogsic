@@ -3,6 +3,7 @@ import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { BlockSnapshot as BlockSnapshot_cc9db09b45e02f35359eb0ffa8d00592 } from '../../../components/admin/BlockSnapshot'
 import { TemplateClientFeature as TemplateClientFeature_ced0d02b665f5789d12897a9f12b3219 } from '../../../components/admin/TemplatePlugin'
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -31,6 +32,7 @@ import { TagCell as TagCell_0dfa4e5bca4e533b688b55b6fe0bb95e } from '../../../co
 import { FieldHint as FieldHint_684c903546dc4d5ec26a928ac8db8b2c } from '../../../components/admin/FieldHint'
 import { ListFilters as ListFilters_744010add209a33c9051e78b813fcc64 } from '../../../components/admin/ListFilters'
 import { Creator as Creator_ff48374f1a2fd37d1a969b7d54c83737 } from '../../../components/admin/Creator'
+import { UnsavedPreview as UnsavedPreview_e9acc97c2d25ec2b1e9c78b9a2c72d76 } from '../../../components/admin/UnsavedPreview'
 import { NoButton as NoButton_9983a05a05bb2557c9428eda7e43b563 } from '../../../components/admin/Workflow'
 import { TemplateReset as TemplateReset_9bf8864b8d6ec5de05a7a05455b47dc7 } from '../../../components/admin/TemplatePicker'
 import { UserActions as UserActions_68b9f90d5ee3e0326c24d12d602d30c1 } from '../../../components/UserActions'
@@ -52,6 +54,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/BlockSnapshot#BlockSnapshot": BlockSnapshot_cc9db09b45e02f35359eb0ffa8d00592,
   "/components/admin/TemplatePlugin#TemplateClientFeature": TemplateClientFeature_ced0d02b665f5789d12897a9f12b3219,
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
@@ -80,6 +83,7 @@ export const importMap = {
   "/components/admin/FieldHint#FieldHint": FieldHint_684c903546dc4d5ec26a928ac8db8b2c,
   "/components/admin/ListFilters#ListFilters": ListFilters_744010add209a33c9051e78b813fcc64,
   "/components/admin/Creator#Creator": Creator_ff48374f1a2fd37d1a969b7d54c83737,
+  "/components/admin/UnsavedPreview#UnsavedPreview": UnsavedPreview_e9acc97c2d25ec2b1e9c78b9a2c72d76,
   "/components/admin/Workflow#NoButton": NoButton_9983a05a05bb2557c9428eda7e43b563,
   "/components/admin/TemplatePicker#TemplateReset": TemplateReset_9bf8864b8d6ec5de05a7a05455b47dc7,
   "/components/UserActions#UserActions": UserActions_68b9f90d5ee3e0326c24d12d602d30c1,

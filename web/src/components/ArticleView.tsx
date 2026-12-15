@@ -1,15 +1,19 @@
 import Link from 'next/link'
 import React from 'react'
-import type { Knowledge } from '@/payload-types'
-import { levelLabel, thaiDate, typeLabel, unitOf } from './Card'
+import type { Knowledge, Media, User } from '@/payload-types'
+import { levelLabel, thaiDate, typeLabel, unitOf } from '@/lib/knowledge-display'
 import { Icon } from './Icon'
 import { RichBody } from './RichBody'
 
 /** เนื้อหาความรู้ ใช้ร่วมกันระหว่างหน้าเผยแพร่และหน้าตัวอย่าง */
+export type ArticleKnowledge = Pick<Knowledge, 'title' | 'summary' | 'accessLevel' | 'stage' | 'ownerUnit' | 'updatedAt' | 'reviewDue' | 'body' | 'datasets'>
+  & Partial<Pick<Knowledge, 'type' | 'category'>>
+  & { owner?: Pick<User, 'name'> | number | null; attachments?: (number | Pick<Media, 'id' | 'url' | 'alt' | 'filename'>)[] | null }
+
 type Views = { views: number; readers: number }
 const n = (x: number) => x.toLocaleString('th-TH')
 
-export function ArticleView({ k, banner, views, children }: { k: Knowledge; banner?: React.ReactNode; views?: Views; children?: React.ReactNode }) {
+export function ArticleView({ k, banner, views, children }: { k: ArticleKnowledge; banner?: React.ReactNode; views?: Views; children?: React.ReactNode }) {
   const cat = k.category && typeof k.category === 'object' ? k.category : null
   const owner = k.owner && typeof k.owner === 'object' ? k.owner.name : ''
   const meta = [
@@ -27,10 +31,12 @@ export function ArticleView({ k, banner, views, children }: { k: Knowledge; bann
         <Link href="/">หน้าแรก</Link>
         {cat && <> › <Link href={`/search?category=${cat.id}`}>{cat.name}</Link></>}
       </nav>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="cover" src={`/images/covers/cover-${k.type}.webp`} alt="" width={1200} height={900} />
+      {k.type && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="cover" src={`/images/covers/cover-${k.type}.webp`} alt="" width={1200} height={900} />
+      )}
       <p className="pills">
-        <span className="pill type">{typeLabel(k.type)}</span>
+        {k.type && <span className="pill type">{typeLabel(k.type)}</span>}
         <span className="pill">{levelLabel(k.accessLevel)}</span>
       </p>
       <h1>{k.title}</h1>

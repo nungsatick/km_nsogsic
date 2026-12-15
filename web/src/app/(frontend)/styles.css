@@ -219,3 +219,8 @@ button, input, select, textarea { font-family: inherit }
 .rating-form .button:disabled { opacity: .5; cursor: not-allowed }
 @media (max-width: 560px) { .rating-form .reuse { grid-template-columns: 1fr } }
 @media (prefers-reduced-motion: reduce) { .star-pick label { transition: none } .star-pick label:hover { transform: none } }
+
+/* ในแผงตัวอย่างใช้รูปแบบบทความเดิม โดยซ่อนเมนูของเว็บไซต์ */
+body:has(.unsaved-article) { padding-bottom: 0 }
+body:has(.unsaved-article) > :is(.top, footer, .tabs, .skip) { display: none }
+.unsaved-article > :is(.note, [role="status"]) { margin: 24px }

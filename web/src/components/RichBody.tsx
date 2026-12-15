@@ -14,7 +14,10 @@ type Nodes = DefaultNodeTypes | SerializedBlockNode<Code | Callout | Embed>
 const label = (l: { label: string; value: string }[], v: string) => l.find((x) => x.value === v)?.label ?? v
 
 function EmbedView({ url, title, description }: Embed) {
-  const e = parseEmbed(url, process.env.APP_URL ? new URL(process.env.APP_URL).hostname : '')
+  const ownHost = typeof window !== 'undefined'
+    ? window.location.hostname
+    : process.env.APP_URL ? new URL(process.env.APP_URL).hostname : ''
+  const e = parseEmbed(url, ownHost)
   if (!e) return null
   return (
     <figure className="embed">
