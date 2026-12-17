@@ -1,16 +1,19 @@
 import config from '@payload-config'
 import { randomBytes } from 'crypto'
 import { getPayload, type Payload } from 'payload'
+import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { GET as listRoute, POST as createRoute } from '../src/app/api/km/v1/drafts/route'
 import { GET as draftRoute } from '../src/app/api/km/v1/drafts/[id]/route'
 import { POST as appendRoute } from '../src/app/api/km/v1/drafts/[id]/append/route'
 import { POST as replaceRoute } from '../src/app/api/km/v1/drafts/[id]/replace/route'
+import { POST as imageRoute } from '../src/app/api/km/v1/drafts/[id]/images/route'
 import { POST as checkRoute } from '../src/app/api/km/v1/sources/check/route'
 import { issueToken } from '../src/lib/apiTokens'
 import { findSecrets, fromMarkdown } from '../src/lib/fromMarkdown'
 import { toBlocks } from '../src/lib/markdown'
 import { seed } from '../src/lib/seedData'
+import { ensureBucket } from '../src/lib/s3'
 
 type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
 let payload: Payload
@@ -66,6 +69,52 @@ describe('ขอบเขตโทเคน', () => {
     tok.x = ((await issueToken(payload, u.x, 'x', 30, 'draft')) as Any).token
     await (payload.db as Any).pool.query("update users set role = 'reader' where id = $1", [d.id])
     expect((await create('x')).status).toBe(403)
+  })
+})
+
+describe('ฝังภาพในร่าง', () => {
+  it('จำกัดสิทธิ์และชนิดไฟล์ และบันทึกเพียงภาพเดียวเมื่อส่ง version เดียวพร้อมกัน', async () => {
+    await ensureBucket()
+    const { body: draft } = await create('writer')
+    const image = (await sharp({ create: { width: 8, height: 8, channels: 3, background: 'white' } }).png().toBuffer()).toString('base64')
+    const data = { version: draft.version, image, alt: 'ภาพประกอบอาการ', caption: 'ภาพจากคู่มือ' }
+    const upload = async (who: string, fields = data) => out(await imageRoute(req(who, fields), p(draft.id)))
+
+    expect((await upload('readonly')).status).toBe(403)
+    expect((await upload('other')).status).toBe(404)
+    expect((await upload('writer', { ...data, image: Buffer.from('not an image').toString('base64') })).status).toBe(400)
+    const results = await Promise.all([upload('writer'), upload('writer')])
+    expect(results.map((result) => result.status).sort()).toEqual([200, 409])
+    const saved = results.find((result) => result.status === 200)!.body
+    const k = await byId(draft.id)
+    expect(k.stage).toBe('draft')
+    expect(k.body.root.children.filter((node: { type: string }) => node.type === 'upload')).toMatchObject([{ relationTo: 'media', value: saved.image.id }])
+    const media = await payload.findByID({ collection: 'media', id: saved.image.id, depth: 0 })
+    expect(media).toMatchObject({ caption: data.caption, alt: data.alt, mimeType: 'image/webp', accessLevel: k.accessLevel, ownerUnit: k.ownerUnit })
+  })
+
+  it('บันทึกทั้งชุดตามลำดับ หรือไม่บันทึกเลยเมื่อมีภาพเสีย', async () => {
+    await ensureBucket()
+    const { body: draft } = await create('writer')
+    const png = async (background: string) => (await sharp({ create: { width: 8, height: 8, channels: 3, background } }).png().toBuffer()).toString('base64')
+    const first = { alt: 'ภาพหน้า 8', image: await png('red') }
+    const second = { alt: 'ภาพหน้า 11', image: await png('blue') }
+    const send = async (images: object[]) => out(await imageRoute(req('writer', { version: draft.version, images }), p(draft.id)))
+    const count = () => payload.count({ collection: 'media' }).then((x) => x.totalDocs)
+    const before = await count()
+    expect((await send([first, { ...second, image: 'aW52YWxpZA==' }])).status).toBe(400)
+    expect(await count()).toBe(before)
+    expect((await get('writer', draft.id)).body.version).toBe(draft.version)
+
+    const saved = await send([first, second])
+    expect(saved.status).toBe(200)
+    expect(saved.body.images.map((image: { alt: string }) => image.alt)).toEqual([first.alt, second.alt])
+    const knowledge = await byId(draft.id)
+    expect(knowledge.body.root.children.filter((node: { type: string }) => node.type === 'upload')).toMatchObject(
+      saved.body.images.map((image: { id: number }) => ({ relationTo: 'media', value: image.id })),
+    )
+    expect((await send([first, second])).status).toBe(409)
+    expect(await count()).toBe(before + 2)
   })
 })
 

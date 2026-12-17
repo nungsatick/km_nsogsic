@@ -411,6 +411,35 @@ html[data-theme='dark'] .km-tag {
 .field-type :is(input, .textarea-outer, .rs__control):is(:disabled, .read-only) { background: var(--km-soft) }
 .document-fields__main > .document-fields__edit { padding-top: 24px }
 html[data-theme='dark'] .field-type { input[type='text'], input[type='number'], .textarea-outer, textarea, .rs__control { background: #101a20 } }
+.rich-text-lexical > .rich-text-lexical__wrap:has(> .editor-container) {
+  border: 1px solid var(--km-edge);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--km-brand) 6%, var(--km-card));
+
+  > .fixed-toolbar {
+    border: 0;
+    border-bottom: 1px solid var(--km-line);
+    border-radius: 11px 11px 0 0;
+    transform: none;
+
+    &::before { border-radius: inherit; background: var(--km-soft); opacity: 1 }
+    &::after { border-radius: inherit }
+  }
+
+  > .editor-container { padding-inline-end: 14px }
+}
+.rich-text-lexical:not(.rich-text-lexical--show-gutter) > .rich-text-lexical__wrap > .editor-container { padding-inline-start: 14px }
+.rich-text-lexical:not(.rich-text-lexical--read-only) > .rich-text-lexical__wrap:has(> .editor-container):focus-within {
+  border-color: var(--km-link);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--km-link) 18%, transparent);
+}
+.rich-text-lexical.error > .rich-text-lexical__wrap:has(> .editor-container) {
+  border-color: var(--theme-error-500);
+  &:focus-within {
+    border-color: var(--theme-error-500);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-error-500) 18%, transparent);
+  }
+}
 .document-fields__main .document-fields__fields { padding: clamp(16px, 2vw, 28px); border: 1px solid var(--km-line); border-radius: 18px; background: var(--km-card); box-shadow: var(--km-shadow) }
 .document-fields__main .document-fields__fields .document-fields__fields, .render-fields .render-fields { padding: 0; border: 0; box-shadow: none }
 // แท็บในฟอร์มแบบสันแฟ้ม: แถบมีกรอบมุมบนมน แท็บที่เลือกต่อเนื่องกับเนื้อหาด้านล่าง

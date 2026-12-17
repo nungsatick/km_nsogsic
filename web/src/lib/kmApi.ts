@@ -175,11 +175,30 @@ export async function handle(req: Request, action: string, run: (ctx: Ctx) => Pr
 }
 
 /** อ่าน JSON ที่ส่งมา จำกัดขนาดก่อนแปลง */
-export async function jsonBody(req: Request): Promise<Record<string, unknown>> {
+export async function jsonBody(req: Request, maxBytes = 100_000): Promise<Record<string, unknown>> {
   if (!/^application\/json\b/i.test(req.headers.get('content-type') ?? '')) throw bad('ต้องส่งเป็น application/json')
-  if (Number(req.headers.get('content-length') ?? 0) > 100_000) throw new ApiFail(413, 'too_large', 'ข้อมูลใหญ่เกินไป')
-  const text = await req.text()
-  if (text.length > 100_000) throw new ApiFail(413, 'too_large', 'ข้อมูลใหญ่เกินไป')
+  const tooLarge = new ApiFail(413, 'too_large', 'ข้อมูลใหญ่เกินไป')
+  if (Number(req.headers.get('content-length') ?? 0) > maxBytes) throw tooLarge
+  const reader = req.body?.getReader()
+  if (!reader) throw bad('JSON ไม่ถูกต้อง')
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > (maxBytes === 100_000 ? maxBytes * 4 : maxBytes)) {
+        await reader.cancel().catch(() => {})
+        throw tooLarge
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  const text = Buffer.concat(chunks, size).toString('utf8')
+  if (text.length > maxBytes) throw tooLarge
   try {
     const v = JSON.parse(text)
     if (v && typeof v === 'object' && !Array.isArray(v)) return v

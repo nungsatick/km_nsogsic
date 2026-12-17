@@ -1,11 +1,16 @@
+import { DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
+import { randomBytes } from 'node:crypto'
 import { APIError, commitTransaction, createLocalReq, initTransaction, killTransaction, type Where } from 'payload'
+import sharp from 'sharp'
 import type { Knowledge } from '../payload-types'
-import { hasRole } from '../access'
+import { hasRole, idOf } from '../access'
 import { findSecrets, fromMarkdown } from './fromMarkdown'
 import { contextOf, FLOW } from './flow'
 import { ApiFail, type ApiCtx, bad, levels, pack, readable, sha, unpack } from './kmApi'
 import { toBlocks, toParts } from './markdown'
 import { ACCESS_LEVELS, TYPES } from './options'
+import { s3Config } from './s3'
 
 /** ส่วนเขียนร่างของ KM API: สร้างหรือต่อเติมร่างเท่านั้น การตรวจและเผยแพร่ทำโดยคนในหลังบ้าน */
 type Body = Record<string, unknown>
@@ -50,23 +55,24 @@ const level = (v: string) => ACCESS_LEVELS.find((x) => x.value === v)?.label ?? 
 const adminUrl = (id: number) => `${process.env.APP_URL}/admin/collections/knowledge/${id}`
 
 /** ฉบับล่าสุด (รวมร่าง) ที่ผู้ใช้แก้ได้ และอยู่ในชั้นที่ช่องทางนี้ส่งได้ */
-async function editable({ payload, user }: ApiCtx, where: Where, limit = 20) {
-  const r = await payload.find({ collection: 'knowledge', draft: true, user, overrideAccess: false, depth: 1, limit, sort: '-updatedAt', where: { and: [where, readable()] } })
+type LocalReq = Awaited<ReturnType<typeof createLocalReq>>
+async function editable({ payload, user }: ApiCtx, where: Where, limit = 20, req?: LocalReq) {
+  const r = await payload.find({ collection: 'knowledge', draft: true, user, req, overrideAccess: false, depth: 1, limit, sort: '-updatedAt', where: { and: [where, readable()] } })
   return r.docs
 }
-async function one(ctx: ApiCtx, id: string): Promise<Knowledge> {
+async function one(ctx: ApiCtx, id: string, req?: LocalReq): Promise<Knowledge> {
   if (!/^[2-9A-HJ-NP-Z]{4,12}$/.test(id)) throw gone()
-  const k = (await editable(ctx, { shortId: { equals: id } }, 1))[0]
+  const k = (await editable(ctx, { shortId: { equals: id } }, 1, req))[0]
   if (!k) throw gone()
   // อ่านได้ไม่ได้แปลว่าแก้ได้ ตรวจกติกาแก้ไขของ Payload ด้วย
-  if (!(await canUpdate(ctx, k.id))) throw gone()
+  if (!(await canUpdate(ctx, k.id, req))) throw gone()
   return k
 }
-async function canUpdate({ payload, user }: ApiCtx, id: number) {
-  const req = await createLocalReq({ user: user ?? undefined }, payload)
+async function canUpdate({ payload, user }: ApiCtx, id: number, request?: LocalReq) {
+  const req = request ?? await createLocalReq({ user: user ?? undefined }, payload)
   const w = await payload.collections.knowledge.config.access.update({ req, id })
   if (typeof w === 'boolean') return w
-  return (await payload.find({ collection: 'knowledge', draft: true, depth: 0, limit: 1, where: { and: [{ id: { equals: id } }, w as Where] } })).totalDocs > 0
+  return (await payload.find({ collection: 'knowledge', req, draft: true, depth: 0, limit: 1, where: { and: [{ id: { equals: id } }, w as Where] } })).totalDocs > 0
 }
 const version = (k: Knowledge) => sha(`${k.id}:${k.updatedAt}`)
 const view = async (ctx: ApiCtx, k: Knowledge) => ({
@@ -182,6 +188,109 @@ export async function appendDraft(ctx: ApiCtx, id: string, b: Body) {
     return { kid: k.id, value: k.id }
   })
   return view(ctx, await ctx.payload.findByID({ collection: 'knowledge', id: now, draft: true, depth: 0 }))
+}
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const MAX_IMAGE_BASE64 = 4 * Math.ceil(MAX_IMAGE_BYTES / 3)
+const MAX_DRAFT_IMAGES = 10
+const MAX_BATCH_IMAGE_BYTES = 15 * 1024 * 1024
+export const DRAFT_IMAGE_BODY_BYTES = 4 * Math.ceil(MAX_BATCH_IMAGE_BYTES / 3) + 48_000
+const imageTypes = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' } as const
+
+async function draftImage(b: Body) {
+  only(b, ['image', 'alt', 'caption'])
+  const alt = str(b, 'alt', 200)
+  const caption = b.caption == null ? '' : str(b, 'caption', 300, 0)
+  clean(alt, caption)
+  if (typeof b.image === 'string' && b.image.length > MAX_IMAGE_BASE64) throw new ApiFail(413, 'too_large', 'ไฟล์ภาพต้องไม่เกิน 5 MiB')
+  const encoded = str(b, 'image', MAX_IMAGE_BASE64)
+  const data = Buffer.from(encoded, 'base64')
+  if (!data.length || data.toString('base64') !== encoded) throw bad('ข้อมูลภาพ Base64 ไม่ถูกต้อง')
+  if (data.length > MAX_IMAGE_BYTES) throw new ApiFail(413, 'too_large', 'ไฟล์ภาพต้องไม่เกิน 5 MiB')
+  const metadata = await sharp(data, { limitInputPixels: 20_000_000 }).metadata().catch(() => null)
+  const format = metadata?.format
+  if ((format !== 'png' && format !== 'jpeg' && format !== 'webp') || (metadata?.pages ?? 1) > 1) {
+    throw bad('ใช้ภาพนิ่ง PNG, JPEG หรือ WebP ที่เปิดได้และไม่เกิน 20 ล้านพิกเซล')
+  }
+  return { data, format, alt, caption }
+}
+
+export async function addDraftImage(ctx: ApiCtx, id: string, b: Body) {
+  const { version: suppliedVersion, ...input } = b
+  const expected = str({ version: suppliedVersion }, 'version', 40)
+  const batch = Object.hasOwn(input, 'images')
+  let entries: unknown[] = [input]
+  if (batch) {
+    only(input, ['images'])
+    if (!Array.isArray(input.images) || !input.images.length || input.images.length > MAX_DRAFT_IMAGES) throw bad('images ต้องมี 1–10 ภาพ')
+    entries = input.images
+  }
+  const images: Awaited<ReturnType<typeof draftImage>>[] = []
+  let totalBytes = 0
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw bad('ข้อมูลแต่ละภาพต้องเป็น object')
+    const image = await draftImage(entry as Body)
+    totalBytes += image.data.length
+    if (totalBytes > MAX_BATCH_IMAGE_BYTES) throw new ApiFail(413, 'too_large', 'ขนาดภาพรวมต้องไม่เกิน 15 MiB')
+    images.push(image)
+  }
+  const k = await one(ctx, id)
+  const storageKeys = new Set<string>()
+  const saved = await transact(ctx, [], async (req) => {
+    const txId = await req.transactionID
+    const db = ctx.payload.db as unknown as PostgresAdapter
+    const tx = txId == null ? undefined : db.sessions[txId]?.db
+    if (!tx) throw new Error('Draft image upload needs a database transaction')
+    // ล็อกก่อนอ่านฉบับล่าสุด เพื่อให้คำขอพร้อมกันใช้ version เดียวกันได้เพียงครั้งเดียว
+    await tx.execute(sql`SELECT id FROM knowledge WHERE id = ${k.id} FOR UPDATE`)
+    const raw = await one(ctx, id, req)
+    if (expected !== version(raw)) throw new ApiFail(409, 'changed', 'เรื่องนี้ถูกแก้หลังจากที่อ่าน อ่านใหม่ด้วย km_get_draft ก่อน')
+    if (raw.stage !== 'draft') throw new ApiFail(409, 'stage', 'เพิ่มภาพได้เฉพาะความรู้ที่อยู่ในสถานะร่าง')
+
+    const files = []
+    for (const { data, format, alt, caption } of images) {
+      const key = `mcp-${randomBytes(16).toString('hex')}`
+      const expectedFilename = `${key}.webp`
+      storageKeys.add(expectedFilename)
+      const media = await ctx.payload.create({
+        collection: 'media', req, user: ctx.user, overrideAccess: false,
+        context: { mcpDraftMediaOwnerUnit: idOf(raw.ownerUnit) ?? null },
+        file: { data, mimetype: imageTypes[format], name: `${key}.${format}`, size: data.length },
+        data: { alt, caption, accessLevel: raw.accessLevel },
+      })
+      files.push({ id: media.id, alt: media.alt, caption: media.caption ?? '', filename: media.filename ?? expectedFilename })
+      if (media.filename) storageKeys.add(media.filename)
+    }
+    const nodes = files.map(({ id }) => ({
+      type: 'upload', version: 3, format: '', fields: {}, id: randomBytes(12).toString('hex'), relationTo: 'media', value: id,
+    }))
+    const { body } = await ctx.payload.findByID({ collection: 'knowledge', id: k.id, draft: true, depth: 0, req })
+    const root = body?.root ?? { type: 'root', version: 1, direction: 'ltr' as const, format: '' as const, indent: 0, children: [] }
+    const updated = await ctx.payload.update({
+      collection: 'knowledge', id: k.id, req, user: ctx.user, overrideAccess: false, overrideLock: false, draft: true, depth: 0,
+      data: { body: { root: { ...root, children: [...root.children, ...nodes] } }, aiAssisted: true },
+    })
+    return { kid: k.id, value: { updated, files } }
+  }).catch(async (error) => {
+    // การย้อนธุรกรรมคืนแถวฐานข้อมูล แต่ต้องเก็บกวาดไฟล์ใน S3 แยกกัน
+    if (!storageKeys.size) throw error
+    const s3 = new S3Client(s3Config())
+    for (const storageKey of storageKeys) {
+      try {
+        const { totalDocs } = await ctx.payload.count({ collection: 'media', where: { filename: { equals: storageKey } } })
+        if (!totalDocs) await s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: storageKey }))
+      } catch (cleanup) {
+        ctx.payload.logger.error(`KM API image cleanup failed for ${storageKey}: ${(cleanup as Error).message}`)
+      }
+    }
+    s3.destroy()
+    throw error
+  })
+  return {
+    ...(await view(ctx, saved.updated)),
+    ...(batch ? { images: saved.files } : { image: saved.files[0] }),
+    preview_url: `${process.env.APP_URL}/preview/${k.id}`,
+  }
 }
 
 type Slot = { get: () => string; set: (v: string) => void; code: boolean }

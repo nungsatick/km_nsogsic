@@ -76,7 +76,8 @@ export const Media: CollectionConfig = {
       ({ data, operation, req }) => {
         if (operation === 'create' && req.user) {
           data.createdBy = req.user.id
-          data.ownerUnit = idOf((req.user as { unit?: unknown }).unit)
+          const draftUnit = req.context.mcpDraftMediaOwnerUnit
+          data.ownerUnit = typeof draftUnit === 'number' || draftUnit === null ? draftUnit : idOf((req.user as { unit?: unknown }).unit)
         }
         return data
       },
