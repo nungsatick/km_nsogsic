@@ -308,7 +308,7 @@ html{scroll-behavior:smooth}
       <tr><td>หน้าบ้าน</td><td>Next.js (App Router) + React + TypeScript, Tailwind CSS + shadcn/ui</td><td>SSR ช่วยให้ค้นเร็วและ SEO ดี, คอมโพเนนต์พร้อมใช้, รองรับ WCAG และ responsive ได้ง่าย</td><td>Nuxt (Vue), SvelteKit</td></tr>
       <tr><td>ธีมและฟอนต์</td><td>โทนสีจากแม่แบบ FolioOne (พื้นน้ำเงินเข้ม สีหลัก #1387C1) เป็น design token ของ Tailwind; ฟอนต์ Raleway / Poppins / Roboto คู่ Prompt / Sarabun สำหรับภาษาไทย</td><td>ใช้เฉพาะโทนสีและการเลือกฟอนต์เป็นแนวทาง ไม่คัดลอกโค้ดหรือภาพของแม่แบบ ภาพทั้งหมดสร้างใหม่</td><td>—</td></tr>
       <tr><td>กราฟิก 3D</td><td>three.js ผ่าน React Three Fiber + drei, 3d-force-graph สำหรับแผนที่ความรู้</td><td>ใช้เฉพาะจุดที่ช่วยให้เห็นความสัมพันธ์ (หน้าแรก แผนที่ความรู้) โหลดเฉพาะหน้าที่ใช้ และมีมุมมองรายการแทนเสมอ</td><td>Cytoscape.js (2D)</td></tr>
-      <tr><td>MCP</td><td>km-gsic-mcp เป็นโปรเจกต์ Python แยก ใช้ MCP Python SDK รันด้วย uv ผ่าน stdio</td><td>ให้ Claude Desktop, Codex และแอปที่รองรับ MCP ค้นและอ่านความรู้ผ่าน KM API (<a href="#mcp-read-v1">แบบรุ่นแรก</a>)</td><td>—</td></tr>
+      <tr><td>MCP</td><td>km-gsic-mcp เป็นโปรเจกต์ Python แยก ใช้ MCP Python SDK รันด้วย uv ผ่าน stdio</td><td>ให้ Claude Desktop, Codex และ Antigravity ค้นและอ่านความรู้ สร้างร่าง และ<a href="#mcp-draft-images">ฝังภาพจากไฟล์หรือ PDF</a> ผ่าน KM API</td><td>—</td></tr>
       <tr><td>CMS / หลังบ้าน</td><td>Payload CMS 3</td><td>ฝังใน Next.js ได้, มี draft/version/สิทธิ์ระดับฟิลด์ในตัว, ตัวแก้ไขแบบ block (Lexical), hook สำหรับ workflow</td><td>Directus, Strapi, Drupal 11</td></tr>
       <tr><td>ฐานข้อมูล</td><td>PostgreSQL 18</td><td>มาตรฐานภาครัฐใช้กันแพร่หลาย, สำรองข้อมูลง่าย (pgBackRest)</td><td>—</td></tr>
       <tr><td>ค้นหา</td><td>OpenSearch 3.x</td><td>มี Thai analyzer, ค้นแบบผสมคำ+เวกเตอร์ (k-NN) ในตัวเดียว, กรองสิทธิ์ระดับเอกสารได้</td><td>Meilisearch (เบากว่า เหมาะช่วงนำร่อง)</td></tr>
@@ -736,7 +736,7 @@ volumes:
     <li><b>วาง URL:</b> ระบบถามว่าจะใช้เป็นลิงก์ การ์ดตัวอย่าง หรือฝัง (ถ้าเป็นโดเมนที่อนุญาต) · <b>วางโค้ด:</b> ตรวจภาษาแล้วเสนอให้ใส่ในบล็อกโค้ด</li>
     <li><b>ทางลัด Markdown:</b> <span class="mono">#</span> <span class="mono">-</span> <span class="mono">1.</span> <span class="mono">&gt;</span> <span class="mono">```</span> ใช้ได้ทันที สำหรับคนที่ถนัดพิมพ์</li>
     <li><b>ภาพจากภายนอกไม่ลิงก์ตรง:</b> คัดลอกเข้าที่เก็บไฟล์ของระบบ (SeaweedFS) เสมอ กันภาพหายเมื่อเว็บต้นทางเปลี่ยน และกันเว็บอื่นเห็นว่ามีคนเปิดอ่าน</li>
-    <li><b>เก็บเป็นโครงสร้าง:</b> เนื้อหาเก็บเป็น JSON ของ Lexical แล้วแปลงเป็น HTML (หน้าเว็บและกรอบที่ฝัง), Markdown (AI และ km-gsic-mcp ซึ่งมีแผนให้ส่ง Markdown เข้ามาสร้างร่างในระยะต่อยอด) และข้อความล้วน (ดัชนีค้นหา ซึ่งค้นในโค้ดได้ด้วย analyzer แยกที่ไม่ตัดคำในชื่อตัวแปร)</li>
+    <li><b>เก็บเป็นโครงสร้าง:</b> เนื้อหาเก็บเป็น JSON ของ Lexical แล้วแปลงเป็น HTML (หน้าเว็บและกรอบที่ฝัง), Markdown (AI และ km-gsic-mcp ซึ่งส่ง Markdown มาสร้างหรือต่อเติมร่างได้) และข้อความล้วน (ดัชนีค้นหา ซึ่งค้นในโค้ดได้ด้วย analyzer แยกที่ไม่ตัดคำในชื่อตัวแปร)</li>
     <li><b>ตรวจคุณภาพก่อนส่งตรวจ:</b> ภาพไม่มีคำอธิบาย, ข้อความลิงก์อย่าง “คลิกที่นี่”, หัวข้อข้ามระดับ, โค้ดที่มีความลับ แสดงเป็นรายการให้แก้ในแผง “พร้อมส่งตรวจ”</li>
   </ul>
 
@@ -1117,8 +1117,8 @@ volumes:
 <!-- ============ 12c ============ -->
 <section id="mcp">
   <div class="eyebrow">MCP Server</div>
-  <h2>km-gsic-mcp: ค้นและอ่านความรู้จากแอปที่รองรับ MCP</h2>
-  <p><b>รุ่นแรก (ระยะ 2a):</b> พัฒนาเป็นโปรเจกต์ Python แยกจาก GSIC Knowledge Hub ติดตั้งและออกรุ่นได้เอง ให้ Claude Desktop, Codex, Antigravity หรือแอปอื่นที่รองรับ MCP แบบ <span class="mono">stdio</span> เปิดโปรแกรมชุดเดียวกันบนเครื่องผู้ใช้ผ่าน <span class="mono">uv</span> รุ่นแรกมีสองเครื่องมือคือค้นหาและอ่านความรู้ฉบับเผยแพร่</p>
+  <h2>km-gsic-mcp: ค้น อ่าน และจัดทำร่างความรู้</h2>
+  <p>km-gsic-mcp เป็นโปรเจกต์ Python แยกจาก GSIC Knowledge Hub ติดตั้งและออกรุ่นได้เอง ให้ Claude Desktop, Codex, Antigravity หรือแอปอื่นที่รองรับ MCP แบบ <span class="mono">stdio</span> เปิดโปรแกรมบนเครื่องผู้ใช้ผ่าน <span class="mono">uv</span> เริ่มจากค้นและอ่านฉบับเผยแพร่ และเพิ่มเครื่องมือสร้างร่าง ต่อเติมเนื้อหา และฝังภาพจาก PDF หลายหน้าแล้ว</p>
 
   <h3 id="mcp-read-v1">รุ่นแรก: ค้นหาและอ่าน</h3>
   <figure>
@@ -1153,26 +1153,56 @@ volumes:
   <p>เช่น ผู้ใช้ถามว่า “มีคู่มือนำเข้าชุดข้อมูลจังหวัดเข้า gdcatalog ไหม” แอปเรียก <span class="mono">km_search</span> แล้วนำ <span class="mono">id</span> ไปเรียก <span class="mono">km_get_knowledge</span> เพื่ออ่านและตอบพร้อมลิงก์ต้นฉบับ ทั้งสองเครื่องมือประกาศว่าอ่านอย่างเดียวและส่งผลทั้งแบบมีโครงสร้างและแบบข้อความ ให้แอปใช้ข้อความจากคลังเป็นข้อมูลอ้างอิงเท่านั้น</p>
   <p><span class="mono">id</span> คือ <span class="mono">shortId</span> ตัวเดียวกับ<a href="#embed">ลิงก์ถาวร</a> (<span class="mono">/k/7QX2</span>) และใช้เกณฑ์เดียวกับ<a href="#search">หลักการใช้ AI</a>: ความรู้ที่ถึงรอบทบทวนยังค้นได้แต่ระบุสถานะให้เห็น ส่วนความรู้ที่เลิกใช้หรือเลยรอบทบทวนเกิน 90 วันไม่ส่งผ่าน MCP</p>
 
-  <h3 id="mcp-api-contract">รุ่นแรก: สัญญากับ KM API (เส้นทางที่เสนอ)</h3>
+  <h3 id="mcp-draft-tools">เครื่องมือจัดทำร่างที่มีแล้ว</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>เครื่องมือ</th><th>หน้าที่</th><th>ขอบเขต</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">km_read_document</td><td>อ่านข้อความจาก DOCX หรือ PDF บนเครื่อง คืนลายนิ้วมือ SHA-256 สำหรับตรวจแหล่งที่มาซ้ำ</td><td>อ่านไฟล์บนเครื่อง</td></tr>
+      <tr><td class="mono">km_check_sources</td><td>ตรวจเลขเคสหรือลายนิ้วมือไฟล์ที่บันทึกใน KM แล้ว</td><td>เขียนร่าง</td></tr>
+      <tr><td class="mono">km_find_drafts · km_get_draft</td><td>ค้นร่างและอ่านฉบับล่าสุดที่มีสิทธิ์แก้ พร้อม <span class="mono">version</span> สำหรับส่งพร้อมคำขอแก้ไข</td><td>เขียนร่าง</td></tr>
+      <tr><td class="mono">km_create_draft · km_append_draft · km_replace_text</td><td>สร้างร่างจาก Markdown และแหล่งที่มา ต่อเติมเรื่องเดิม หรือแทนคำตามที่ระบุ</td><td>เขียนร่าง</td></tr>
+      <tr><td class="mono">km_list_pdf_images</td><td>ดูเลขลำดับ ชื่อออบเจ็กต์ และขนาดพิกเซลของภาพฝังในหน้า PDF ที่เลือก รวมภาพพื้นหลังที่อาจอยู่ในหน้านั้น</td><td>อ่านไฟล์บนเครื่อง</td></tr>
+      <tr><td class="mono">km_add_draft_image</td><td>อัปโหลดไฟล์ภาพ หรือสกัดภาพเดียวจากหน้า PDF แล้วฝังท้ายร่าง</td><td>เขียนร่าง</td></tr>
+      <tr><td class="mono">km_add_draft_pdf_images</td><td>เลือกภาพจากหลายหน้าของ PDF เดียว แล้วฝังลงท้ายร่างเดียวตามลำดับที่ส่งในคำขอเดียว</td><td>เขียนร่าง</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="mcp-draft-images">สกัดและฝังภาพจาก PDF ในร่าง</h3>
+  <ol class="plain">
+    <li>ใช้ <span class="mono">km_get_draft</span> เพื่อยืนยันร่างเป้าหมายและรับ <span class="mono">version</span> ล่าสุด งานฝังภาพใช้กับสถานะร่างและต้องมีสิทธิ์แก้ไขความรู้นั้น</li>
+    <li>ระบุพาธเต็มของ PDF และเลข <span class="mono">page</span> โดยนับหน้าแรกของไฟล์เป็น 1 เมื่อหน้ามีหลายภาพ ใช้ <span class="mono">km_list_pdf_images</span> ดูรายการและระบุ <span class="mono">image_index</span> ของภาพที่ต้องการ</li>
+    <li>เรียก <span class="mono">km_add_draft_pdf_images</span> พร้อม <span class="mono">id</span>, <span class="mono">version</span>, <span class="mono">path</span> และ <span class="mono">selections</span> ตามลำดับที่ต้องการ แต่ละรายการมี <span class="mono">page</span>, <span class="mono">image_index</span> เมื่อมีหลายภาพ, <span class="mono">alt</span> สำหรับโปรแกรมอ่านหน้าจอ และ <span class="mono">caption</span> ตามต้องการ</li>
+    <li>เปิด <span class="mono">preview_url</span> จากผลลัพธ์เพื่อตรวจภาพในหน้าดูตัวอย่าง หากฝังภาพชุดต่อไป ให้ใช้ <span class="mono">version</span> ที่เพิ่งได้รับ</li>
+  </ol>
+  <ul class="plain">
+    <li><b>การสกัดบนเครื่อง:</b> ใช้ <span class="mono">pypdf</span> และ Pillow สกัดเฉพาะภาพที่ฝังใน PDF เก็บภาพไว้ในหน่วยความจำ และส่งเฉพาะภาพที่เลือกพร้อมข้อความกำกับไปยัง KM API รองรับ PDF สูงสุด 20 MiB และ 300 หน้า โดยอ่านไฟล์จาก Downloads, Documents และ Desktop ตามค่าเริ่มต้น หรือจากโฟลเดอร์ที่กำหนดผ่าน <span class="mono">KM_DOC_DIRS</span></li>
+    <li><b>ขนาดและชนิดไฟล์:</b> รองรับภาพนิ่ง PNG, JPEG และ WebP สูงสุด 5 MiB และ 20 ล้านพิกเซลต่อภาพ ฝังเป็นชุดได้สูงสุด 10 ภาพ รวมไม่เกิน 15 MiB ต่อคำขอ</li>
+    <li><b>การบันทึกร่าง:</b> KM API ตรวจสิทธิ์ ชั้นข้อมูล สถานะร่าง และเวอร์ชันก่อนบันทึก ใช้ Media ของระบบหลักแปลงเป็น WebP และฝังเป็นบล็อกภาพของ Lexical โดยใช้ชั้นการเข้าถึงของร่าง บันทึกทั้งชุดในธุรกรรมเดียว ถ้ารายการใดไม่ผ่านจะไม่บันทึกชุดนั้น และถ้าเวอร์ชันเปลี่ยนจะตอบ <span class="mono">409</span> ให้กลับไปอ่านร่างใหม่</li>
+    <li><b>ผลทดสอบบน localhost:</b> เรียก MCP หนึ่งครั้งเพื่อเพิ่มรูปที่ 2 จากหน้า 8 และรูปที่ 3 จากหน้า 11 ของ <span class="mono">Annual_Report_68.pdf</span> ลงในร่าง <span class="mono">T83NUS</span> ตรวจแล้วว่าทั้งสองภาพแสดงตามลำดับในหน้าดูตัวอย่าง ภาพหน้า 13 เดิมยังอยู่ และเนื้อหายังเป็นร่าง</li>
+  </ul>
+
+  <h3 id="mcp-api-contract">สัญญากับ KM API</h3>
   <div class="tbl"><table>
     <thead><tr><th>API</th><th>หน้าที่ของระบบหลัก</th></tr></thead>
     <tbody>
       <tr><td class="mono">GET /api/km/v1/knowledge/search</td><td>ใช้ระบบค้นของเว็บ กรองสิทธิ์ ชั้นข้อมูล และสถานะเผยแพร่ก่อนคืนชื่อเรื่องหรือสร้างข้อความสั้น ส่งผลเป็นหน้า หากไม่พบผลให้คืนรายการว่าง</td></tr>
       <tr><td class="mono">GET /api/km/v1/knowledge/{id}</td><td>ตรวจสิทธิ์ทุกครั้งแม้เปิดด้วย id โดยตรง ส่ง Markdown จากฉบับเผยแพร่ แบ่งตามหัวข้อเมื่อเนื้อหายาว และผูกตัวชี้อ่านต่อกับเอกสารและเวอร์ชันเดียวกัน</td></tr>
+      <tr><td class="mono">GET /api/km/v1/drafts/{id}</td><td>คืนข้อมูลร่าง Markdown และ <span class="mono">version</span> สำหรับใช้แก้ไข</td></tr>
+      <tr><td class="mono">POST /api/km/v1/drafts/{id}/images</td><td>รับ <span class="mono">version</span> พร้อม <span class="mono">image, alt, caption?</span> สำหรับภาพเดียว หรือ <span class="mono">images</span> เป็นรายการของฟิลด์ชุดเดียวกัน ภาพส่งแบบ Base64 ฝังทุกภาพตามลำดับแล้วคืนข้อมูลภาพ เวอร์ชันใหม่ และ <span class="mono">preview_url</span></td></tr>
     </tbody>
   </table></div>
   <p>MCP ตรวจรูปแบบข้อมูลเข้าและแปลงผลลัพธ์ ส่วน KM API ตัดสินสิทธิ์และเข้าถึง PostgreSQL หรือ OpenSearch สำหรับเอกสารที่ไม่พบหรือผู้ใช้ไม่มีสิทธิ์ ให้ API ตอบ <span class="mono">404</span> เหมือนกันเพื่อไม่เปิดเผยว่ามีเอกสารอยู่ แยก <span class="mono">401</span> สำหรับโทเคนหมดอายุหรือใช้ไม่ได้, <span class="mono">429</span> สำหรับการเรียกถี่เกินไป และข้อผิดพลาดเมื่อ API ติดต่อไม่ได้</p>
-  <p>สองฝั่งตกลงชื่อเส้นทาง รูปแบบคำขอและผลลัพธ์ ตัวอย่าง JSON และรูปแบบข้อผิดพลาดร่วมกันก่อน ฝั่ง MCP ใช้ API จำลองเพื่อเริ่มงานได้ระหว่างพัฒนา Next.js/Payload</p>
+  <p>การฝังภาพต้องใช้ทั้ง MCP ที่รองรับเครื่องมือและเว็บ KM ที่มีเส้นทางอัปโหลดข้างต้น เมื่ออัปเดต MCP ให้เปิดการเชื่อมต่อในแอปใหม่เพื่อโหลดรายการเครื่องมือล่าสุด</p>
 
-  <h3>รุ่นแรก: โทเคนและการจำกัดข้อมูล</h3>
+  <h3>โทเคนและการจำกัดข้อมูล</h3>
   <ul class="plain">
-    <li><b>โทเคนรายผู้ใช้:</b> ผู้ใช้เข้าสู่เว็บ KM ผ่าน Keycloak และออกโทเคน MCP ที่มีขอบเขต “อ่าน” จาก “พื้นที่ของฉัน › โทเคน MCP” โทเคนอายุไม่เกิน 90 วัน เพิกถอนได้ทันที ฝั่ง KM เก็บเฉพาะ hash และตรวจขอบเขตพร้อมสิทธิ์ปัจจุบันของผู้ใช้ทุกคำขอ</li>
-    <li><b>เก็บโทเคนบนเครื่อง:</b> ใช้ที่เก็บข้อมูลลับของระบบปฏิบัติการ (Windows Credential Manager ผ่านไลบรารี <span class="mono">keyring</span>) ส่วนที่อยู่ระบบตั้งด้วย <span class="mono">KM_API_URL</span> สำหรับการพัฒนาให้ฉีดผ่านตัวแปรแวดล้อมของกระบวนการโดยไม่ใส่โทเคนจริงในไฟล์ตั้งค่าตัวอย่างหรือส่งให้โมเดล</li>
+    <li><b>โทเคนรายผู้ใช้:</b> ออกโทเคนจาก “พื้นที่ของฉัน › โทเคน MCP” เลือกขอบเขต “อ่าน” หรือ “อ่าน และสร้างหรือต่อเติมร่าง” หากมีสิทธิ์เขียน อายุโทเคนเลือกได้ 30, 60 หรือ 90 วัน เพิกถอนได้ทันที KM API ตรวจขอบเขตพร้อมสิทธิ์ปัจจุบันทุกคำขอ</li>
+    <li><b>เก็บโทเคนบนเครื่อง:</b> ตั้ง <span class="mono">KM_BASE_URL</span> ให้ตรงกับระบบที่ต้องการ แล้วรัน <span class="mono">uv run --locked km-gsic-mcp login</span> ในโฟลเดอร์ MCP โทเคนจัดเก็บแยกตามที่อยู่ระบบผ่าน <span class="mono">keyring</span> บน Windows ใช้ Windows Credential Manager</li>
     <li><b>เพดานสำหรับช่องทาง MCP:</b> ผู้ใช้ต้องมีสิทธิ์อ่านและ KM API ต้องอนุญาตให้ส่งข้อมูลชั้นนั้นผ่าน MCP ด้วย การรันบนเครื่องยังอาจส่งผลให้แอปนำเนื้อหาเข้าโมเดลคลาวด์ เริ่มนำร่องกับเนื้อหาสาธารณะที่ได้รับอนุญาตหรือข้อมูลทดสอบ แล้วเปิดชั้นอื่นตามนโยบายหน่วยงาน ชื่อไคลเอนต์ใช้ประกอบบันทึกเท่านั้น</li>
     <li><b>Audit:</b> KM API บันทึกผู้ใช้ เวลา ช่องทาง MCP เครื่องมือ ผลการเรียก และ id เอกสารเมื่อมีการอ่าน Log วินิจฉัยใน MCP เขียนไปที่ <span class="mono">stderr</span> โดยไม่ใส่โทเคน คำค้นดิบ หรือเนื้อหาเอกสาร</li>
   </ul>
 
-  <h3 id="mcp-local-setup">รุ่นแรก: โปรเจกต์แยกและการรันบนเครื่อง</h3>
+  <h3 id="mcp-local-setup">โปรเจกต์แยกและการรันบนเครื่อง</h3>
   <p>มี <span class="mono">pyproject.toml</span>, <span class="mono">uv.lock</span> และคำสั่ง <span class="mono">km-gsic-mcp</span> ของตัวเอง ใช้ SDK ดูแลการสื่อสาร MCP แล้วแยกตัวเรียก KM API, นิยามเครื่องมือและชุดข้อมูลจำลอง ใช้ <span class="mono">stdout</span> เฉพาะข้อความ MCP แบบ UTF-8 ตามข้อกำหนดของ <span class="mono">stdio</span></p>
   <pre class="code">uv run --project "C:\path\to\km-gsic-mcp" --locked km-gsic-mcp</pre>
   <div class="tbl"><table>
@@ -1184,18 +1214,18 @@ volumes:
     </tbody>
   </table></div>
   <p>ขั้นตอนตั้งค่าทีละแอปอยู่ใน README ของโปรเจกต์ ตัว MCP ใช้สัญญาอนุญาต MIT และเก็บใน repository ของตัวเองแยกจากเว็บ</p>
-  <p class="muted">คำสั่งเป็นตัวอย่างสำหรับโปรเจกต์ที่จะพัฒนา <a href="https://modelcontextprotocol.io/specification/">ข้อกำหนด MCP</a> · <a href="https://docs.astral.sh/uv/concepts/projects/sync/">การล็อกเวอร์ชันด้วย uv</a></p>
+  <p class="muted">ใช้พาธของโปรเจกต์บนเครื่องผู้ใช้ในคำสั่งตัวอย่าง <a href="https://modelcontextprotocol.io/specification/">ข้อกำหนด MCP</a> · <a href="https://docs.astral.sh/uv/concepts/projects/sync/">การล็อกเวอร์ชันด้วย uv</a></p>
 
   <h3>รุ่นแรก: เกณฑ์พร้อมใช้นำร่อง</h3>
   <ol class="plain">
-    <li>Claude Desktop และ Codex บน Windows เปิดเซิร์ฟเวอร์ด้วยคำสั่งเดียวกัน เห็นสองเครื่องมือ ค้นภาษาไทย และอ่านความรู้พร้อมลิงก์อ้างอิงได้</li>
+    <li>Claude Desktop และ Codex บน Windows เปิดเซิร์ฟเวอร์ด้วยคำสั่งเดียวกัน เห็นเครื่องมือค้นและอ่าน ค้นภาษาไทย และอ่านความรู้พร้อมลิงก์อ้างอิงได้</li>
     <li>บัญชีต่างบทบาทได้ผลตามสิทธิ์ เอกสารที่ถูกกันออกไม่แสดงชื่อ ข้อความสั้น หรือเนื้อหาแม้เรียกด้วย id โดยตรง</li>
     <li>อ่านเอกสารยาวต่อได้โดยอ้างอิงฉบับเดียวกัน และแยกกรณีไม่พบผล โทเคนหมดอายุ และ API ติดต่อไม่ได้</li>
     <li>เพิกถอนโทเคนแล้วคำขอถัดไปถูกปฏิเสธและตรวจสอบย้อนหลังผ่าน Audit ของ KM ได้</li>
   </ol>
 
   <h3>ระยะต่อยอด: เครื่องมือที่เสนอ</h3>
-  <p>รุ่นค้นหาและอ่านครอบคลุมสองเครื่องมือข้างต้น เครื่องมืออื่นเป็นงานสำหรับวางแผนหลังนำร่อง เครื่องมืออ่านที่งานสร้างร่างหรืองานตรวจต้องใช้จัดไว้ระยะเดียวกับงานนั้น ส่วนการอนุมัติและเผยแพร่ใช้ขั้นตอนของระบบหลัก</p>
+  <p>รายการต่อไปนี้เป็นแผนเพิ่มเติมจาก<a href="#mcp-draft-tools">เครื่องมือจัดทำร่างที่มีแล้ว</a> ส่วนการอนุมัติและเผยแพร่ใช้ขั้นตอนของระบบหลัก</p>
   <div class="tbl"><table>
     <thead><tr><th>เครื่องมือ</th><th>ทำอะไร</th><th>ขอบเขตที่ต้องมี</th><th>ระยะที่เสนอ</th></tr></thead>
     <tbody>
@@ -1206,7 +1236,6 @@ volumes:
       <tr><td class="mono">km_search_datasets</td><td>ค้นชุดข้อมูลที่ซิงก์จาก gdcatalog / StatHub เพื่อลิงก์กับความรู้</td><td>อ่าน</td><td>ต่อยอดหลังนำร่อง</td></tr>
       <tr><td class="mono">km_list_my_tasks</td><td>งานรอตรวจ ความรู้ถึงรอบทบทวน คำถามที่รอตอบ</td><td>อ่าน</td><td>2c</td></tr>
       <tr><td class="mono">km_get_share_links</td><td>ลิงก์ถาวรและโค้ดฝังของความรู้ (ตามชั้นการเข้าถึง)</td><td>อ่าน</td><td>ต่อยอดหลังนำร่อง</td></tr>
-      <tr><td class="mono">km_create_draft</td><td>สร้างร่างตามแม่แบบ ตรวจฟิลด์บังคับ คืนรายการที่ยังขาด</td><td>เขียนร่าง</td><td>2b</td></tr>
       <tr><td class="mono">km_update_draft</td><td>แก้ร่าง หรือเปิดร่างเวอร์ชันใหม่ของความรู้ที่เผยแพร่แล้ว (ฉบับเผยแพร่ยังอยู่จนกว่าจะอนุมัติ)</td><td>เขียนร่าง</td><td>2b</td></tr>
       <tr><td class="mono">km_import_document</td><td>นำเข้า Word / PDF ผ่าน Docling แล้วคืนเป็นร่างตามแม่แบบที่เลือก</td><td>เขียนร่าง</td><td>2b</td></tr>
       <tr><td class="mono">km_attach_file</td><td>แนบไฟล์ (แบบฟอร์ม ภาพแผนผัง) เข้าความรู้</td><td>เขียนร่าง</td><td>2b</td></tr>
@@ -1244,7 +1273,7 @@ volumes:
     <li>เครื่องมือที่เปลี่ยนสถานะต้องส่ง <span class="mono">confirm: true</span> การเขียนรองรับ <span class="mono">dry_run</span> และ idempotency key ตามที่กำหนดในสัญญา API</li>
   </ul>
   <h3>ระยะต่อยอด: เชื่อมกับ Obsidian</h3>
-  <p>เชื่อมได้ เพราะเนื้อหาทุกชิ้นแปลงเป็น Markdown ได้อยู่แล้ว (ฟอร์แมตเดียวกับที่ Obsidian ใช้) และใช้ KM API กับโทเคนแบบเดียวกับ km-gsic-mcp ทำได้ 3 ระดับ ระดับ 1 ใช้ขอบเขตอ่าน ส่วนการส่งร่างในระดับ 2 และ 3 ต้องรอเครื่องมือเขียนของระยะต่อยอด</p>
+  <p>ทั้งสองระบบใช้ Markdown เป็นรูปแบบแลกเปลี่ยนเนื้อหาได้ การเชื่อมกับ Obsidian เป็นแผน 3 ระดับ ระดับ 1 ใช้โทเคนขอบเขตอ่าน ระดับ 2 และ 3 ใช้โทเคนขอบเขตเขียนร่างเมื่อต้องส่งเนื้อหาเข้า KM</p>
   <div class="tbl"><table>
     <thead><tr><th>ระดับ</th><th>ทำอะไรได้</th><th>เหมาะกับ</th></tr></thead>
     <tbody>
@@ -1279,7 +1308,7 @@ volumes:
       <tr><td class="mono">people</td><td>keycloakId, username, name, unit (กลุ่มหลัก), extraUnits[] (รักษาการ/ช่วยราชการ), role, expertise (คำนวณ), active</td><td>สร้างเมื่อผู้ใช้ activate บัญชี</td></tr>
       <tr><td class="mono">invites</td><td>user, purpose (activate / reset), tokenHash, expiresAt, usedAt, createdBy</td><td>ลิงก์ที่ admin ออกให้คัดลอกส่งเอง</td></tr>
       <tr><td class="mono">embed_stats</td><td>knowledge, host, date, views</td><td>จำนวนการเปิดดูผ่านการฝังแยกตามโดเมน</td></tr>
-      <tr><td class="mono">api_tokens</td><td>user, scopes (รุ่นแรก: อ่าน), tokenHash, expiresAt, lastUsedAt, revokedAt</td><td>โทเคนส่วนตัวสำหรับ km-gsic-mcp</td></tr>
+      <tr><td class="mono">api_tokens</td><td>user, scope (read หรือ draft), tokenHash, expiresAt, lastUsedAt, revokedAt</td><td>โทเคนส่วนตัวสำหรับ km-gsic-mcp</td></tr>
       <tr><td class="mono">notifications</td><td>user, event, ref, readAt, pushedTo</td><td>แจ้งเตือนในระบบ แทนอีเมล</td></tr>
       <tr><td class="mono">datasets</td><td>ckanId, sdmxFlow, title, org, lastSynced</td><td>ซิงก์จาก gdcatalog / StatHub</td></tr>
       <tr><td class="mono">projects</td><td>name, period, outputs</td><td>บัตรโครงการ → AAR และความรู้</td></tr>
@@ -1427,7 +1456,7 @@ volumes:
   <ol class="phases">
     <li><div class="when">ระยะ 0 · เตรียมการ<small>เดือน 1–2</small></div><p>ตั้งคณะทำงาน KM และ Knowledge Champion, ทำ Knowledge Audit หาความรู้สำคัญและความรู้เสี่ยงสูญหาย, ยืนยันหมวดความรู้และแม่แบบ 5 ประเภทแรก, จัดทำแผน KM ประจำปี, ตั้ง Docker Compose บน localhost ให้ทีมพัฒนา, เตรียมเครื่อง staging และ SSO</p></li>
     <li><div class="when">ระยะ 1 · MVP<small>เดือน 3–5</small></div><p>หน้าบ้าน (หน้าแรก ค้นหา หน้าความรู้), หลังบ้าน (ตัวแก้ไข workflow สิทธิ์), เข้าสู่ระบบด้วยรหัสผ่าน + 2FA, หน้าจัดการผู้ใช้และออกลิงก์เชิญ, กระดิ่งแจ้งเตือนในระบบ, ธีม FolioOne แบบ responsive, ฉาก three.js บนหน้าแรก, ค้นหาภาษาไทย, นำเข้าเอกสารเดิม 50–100 ชิ้น, นำร่องกับ 2 กลุ่มงานที่มีงานเป็นขั้นตอนชัด (เสนอ กจร. และ กมส.) และเก็บความเห็นผู้ใช้</p></li>
-    <li><div class="when">ระยะ 2 · ขยายผล<small>เดือน 6–8</small></div><p>เปิดทั้งศูนย์ฯ, ลิงก์ถาวรและการฝังในเว็บอื่น, km-gsic-mcp (นำร่องค้นหาและอ่าน แล้วพิจารณาเพิ่มงานสร้างร่าง ตรวจ และรายงาน), แผนที่ความรู้ 3 มิติ, ส่งต่อแจ้งเตือนไป Teams หรือ LINE OA (ถ้ามี), ถาม-ตอบ, ทำเนียบผู้เชี่ยวชาญ, พื้นที่ CoP, เชื่อม gdcatalog และ StatHub, ระบบสุขภาพเนื้อหา, dashboard KM, เพิ่มประเภทเนื้อหาที่เหลือ</p></li>
+    <li><div class="when">ระยะ 2 · ขยายผล<small>เดือน 6–8</small></div><p>เปิดทั้งศูนย์ฯ, ลิงก์ถาวรและการฝังในเว็บอื่น, km-gsic-mcp (นำร่องค้นหา อ่าน สร้างร่าง และฝังภาพ แล้วพิจารณาเพิ่มงานตรวจและรายงาน), แผนที่ความรู้ 3 มิติ, ส่งต่อแจ้งเตือนไป Teams หรือ LINE OA (ถ้ามี), ถาม-ตอบ, ทำเนียบผู้เชี่ยวชาญ, พื้นที่ CoP, เชื่อม gdcatalog และ StatHub, ระบบสุขภาพเนื้อหา, dashboard KM, เพิ่มประเภทเนื้อหาที่เหลือ</p></li>
     <li><div class="when">ระยะ 3 · อัจฉริยะ<small>เดือน 9–12</small></div><p>AI ผู้ช่วยตอบพร้อมอ้างอิง, แผนที่ประเทศไทยแบบนูน, ถอดความวิดีโอผู้เชี่ยวชาญ, แนะนำความรู้ตามบทบาท, เส้นทางการเรียนรู้สำหรับคนใหม่, ระบบคะแนนและรางวัล, KM Day ครั้งแรก</p></li>
   </ol>
   <h3>ทีมที่ต้องใช้</h3>

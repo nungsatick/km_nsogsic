@@ -1,9 +1,11 @@
 import config from '@payload-config'
 import { randomBytes } from 'crypto'
-import { getPayload, type Payload } from 'payload'
+import { createLocalReq, getPayload, type Payload, type Where } from 'payload'
 import sharp from 'sharp'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { searchKnowledge } from '../src/lib/data'
+import { deleteUnreferencedMedia, previewMediaCleanup } from '../src/lib/mediaCleanup'
+import * as references from '../src/lib/mediaReferences'
 import { ensureBucket } from '../src/lib/s3'
 import { reindex } from '../src/lib/search'
 import { seed } from '../src/lib/seedData'
@@ -45,6 +47,27 @@ const count = async (id: number) => [
   (await payload.count({ collection: 'knowledge', where: { id: { equals: id } } })).totalDocs,
   (await payload.countVersions({ collection: 'knowledge', where: { parent: { equals: id } } })).totalDocs,
 ]
+
+const media = async (name: string) => {
+  const data = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#1387c1' } }).png().toBuffer()
+  return payload.create({
+    collection: 'media', user: u.writer, overrideAccess: false, data: { alt: name, accessLevel: 'center' },
+    file: { data, mimetype: 'image/png', name: `${name}-${run}.png`, size: data.length },
+  })
+}
+const uploadBody = (id: number) => ({
+  root: { type: 'root', direction: 'ltr' as const, format: '' as const, indent: 0, version: 1, children: [
+    { type: 'upload', version: 3, format: '', id: randomBytes(12).toString('hex'), fields: null, relationTo: 'media', value: id },
+  ] },
+})
+const newDraft = (data: Any) => payload.create({
+  collection: 'knowledge', user: u.boss, overrideAccess: false,
+  data: { title: `ร่างทดสอบไฟล์ ${run}`, summary: 'ทดสอบไฟล์', type: 'sop', category: cat, accessLevel: 'center', ...data },
+})
+const cleanupReq = (who: string, snapshot?: string, origin = process.env.APP_URL || '') => createLocalReq({
+  user: u[who],
+  req: { headers: new Headers({ origin, 'Content-Type': 'application/json' }), json: async () => ({ snapshot }) },
+}, payload)
 
 describe('ลบได้เพียงบัญชีเดียว', () => {
   it('บัญชีอื่นทุกบทบาทลบไม่ได้ รวมผู้ดูแลระบบคนอื่น', async () => {
@@ -135,5 +158,68 @@ describe('ลบได้เพียงบัญชีเดียว', () => {
   it('ผู้ใช้ กลุ่มงาน หมวด แม่แบบ และบันทึก ยังลบไม่ได้แม้เป็นบัญชีนี้', async () => {
     const first = async (c: Any) => (await payload.find({ collection: c, limit: 1, depth: 0 })).docs[0].id as number
     for (const c of ['users', 'units', 'categories', 'templates', 'audit_logs']) await expect(del('boss', c, await first(c)), c).rejects.toThrow()
+  })
+})
+
+describe('ไฟล์ที่ไม่มีเรื่องอ้างอิง', () => {
+  it('กรองร่วมกับเงื่อนไขเดิมและกันการลบไฟล์ที่เหลืออ้างอิงในประวัติเวอร์ชัน', async () => {
+    const attachment = await media('history-attachment')
+    const inline = await media('history-inline')
+    const unused = await media('unreferenced')
+    const k = await newDraft({ attachments: [attachment.id], body: uploadBody(inline.id) })
+    const ids = [attachment.id, inline.id, unused.id]
+    const where: Where = { or: [{ and: [{ unreferenced: { equals: 'true' } }, { id: { in: ids } }] }] }
+    const filtered = () => payload.find({ collection: 'media', user: u.boss, overrideAccess: false, where, sort: 'id', depth: 0 })
+    expect((await filtered()).docs.map((x) => x.id)).toEqual([unused.id])
+
+    await payload.update({ collection: 'knowledge', id: k.id, draft: true, user: u.boss, overrideAccess: false, data: { attachments: [], body: null } })
+    expect((await filtered()).docs.map((x) => x.id)).toEqual([unused.id])
+    expect((await payload.count({ collection: 'media', where, user: u.boss, overrideAccess: false })).totalDocs).toBe(1)
+    await expect(payload.find({ collection: 'media', user: u.writer, overrideAccess: false, where })).rejects.toThrow('เฉพาะผู้ดูแลระบบ')
+    for (const id of [attachment.id, inline.id]) {
+      await expect(del('boss', 'media', id)).rejects.toThrow('ประวัติเวอร์ชัน')
+    }
+
+    await del('boss', 'knowledge', k.id)
+    expect((await filtered()).docs.map((x) => x.id)).toEqual(ids)
+    await del('boss', 'media', inline.id)
+    await expect(newDraft({ body: uploadBody(inline.id) })).rejects.toThrow('ถูกลบแล้ว')
+  })
+
+  it('ลบเป็นชุดได้เฉพาะบัญชีที่กำหนด ต้องยืนยันรายการ และตรวจซ้ำทุกไฟล์', async () => {
+    const removable = await media('cleanup-remove')
+    const reused = await media('cleanup-retain')
+    const candidates = vi.spyOn(references, 'unreferencedMediaIds').mockResolvedValue([removable.id, reused.id])
+    try {
+      expect((await previewMediaCleanup(await cleanupReq('admin2'))).status).toBe(403)
+      const { count, snapshot } = await (await previewMediaCleanup(await cleanupReq('boss'))).json()
+      expect(count).toBe(2)
+      expect((await deleteUnreferencedMedia(await cleanupReq('admin2', snapshot))).status).toBe(403)
+      expect((await deleteUnreferencedMedia(await cleanupReq('boss', snapshot, 'http://elsewhere.test'))).status).toBe(403)
+      candidates.mockResolvedValueOnce([removable.id])
+      expect((await deleteUnreferencedMedia(await cleanupReq('boss', snapshot))).status).toBe(409)
+      await newDraft({ body: uploadBody(reused.id) })
+      const response = await deleteUnreferencedMedia(await cleanupReq('boss', snapshot))
+      expect(response.status).toBe(200)
+      expect(await response.json()).toEqual({ deleted: 1, skipped: 1, failed: 0 })
+      expect((await payload.findByID({ collection: 'media', id: reused.id })).id).toBe(reused.id)
+    } finally {
+      candidates.mockRestore()
+    }
+  })
+
+  it('การฝังภาพและลบไฟล์พร้อมกันทำสำเร็จได้เพียงงานเดียว', async () => {
+    const file = await media('concurrent-reference')
+    const draft = await newDraft({})
+    const [write, remove] = await Promise.allSettled([
+      payload.update({
+        collection: 'knowledge', id: draft.id, draft: true, user: u.boss, overrideAccess: false,
+        data: { body: uploadBody(file.id) },
+      }),
+      del('boss', 'media', file.id),
+    ])
+    expect([write.status, remove.status].sort()).toEqual(['fulfilled', 'rejected'])
+    const kept = await payload.findByID({ collection: 'media', id: file.id, disableErrors: true })
+    expect(Boolean(kept)).toBe(write.status === 'fulfilled')
   })
 })

@@ -1,21 +1,19 @@
 import { APIError, type CollectionConfig } from 'payload'
 import { deleteOnly, hasRole, idOf, readMedia, writers } from '../access'
 import { extractText } from '../lib/fileText'
+import { mediaCleanupEndpoints } from '../lib/mediaCleanup'
+import { assertMediaUnused, replaceUnreferencedFilter } from '../lib/mediaReferences'
 import { syncKnowledge } from '../lib/search'
 import { ACCESS_LEVELS } from '../lib/options'
 import { audit } from './AuditLogs'
 
-type Node = { type?: string; value?: unknown; children?: Node[]; root?: Node }
-const hasUpload = (n: unknown, id: unknown): boolean => {
-  const x = n as Node | null | undefined
-  return Boolean(x && ((x.type === 'upload' && idOf(x.value) === id) || hasUpload(x.root, id) || x.children?.some((c) => hasUpload(c, id))))
-}
 const locked = { create: () => false, update: () => false }
 
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'ไฟล์', plural: 'ไฟล์' },
-  admin: { components: { beforeListTable: [{ path: '/components/admin/ListFilters#ListFilters', clientProps: { collection: 'media' } }] }, group: 'เนื้อหา', description: 'ภาพ เอกสาร และวิดีโอ ใช้ชั้นการเข้าถึงของตัวไฟล์เอง', defaultColumns: ['filename', 'alt', 'accessLevel', 'ownerUnit', 'updatedAt'] },
+  admin: { components: { beforeListTable: ['/components/admin/MediaListFilters#MediaListFilters'] }, group: 'เนื้อหา', description: 'ภาพ เอกสาร และวิดีโอ ใช้ชั้นการเข้าถึงของตัวไฟล์เอง', defaultColumns: ['filename', 'alt', 'filesize', 'createdAt', 'accessLevel', 'ownerUnit', 'updatedAt'] },
+  endpoints: mediaCleanupEndpoints,
   access: {
     read: readMedia,
     create: writers,
@@ -33,21 +31,17 @@ export const Media: CollectionConfig = {
   },
   hooks: {
     beforeOperation: [
-      ({ args, operation }) => {
+      async ({ args, operation, req }) => {
         const a = args as { id?: unknown; req?: { user?: unknown } }
         if (operation === 'delete' && a.req?.user && a.id == null) throw new APIError('ลบได้ทีละไฟล์เท่านั้น', 403, null, true)
+        if ((operation === 'read' || operation === 'count') && 'where' in args && args.where) {
+          return { ...args, where: await replaceUnreferencedFilter(req, args.where) }
+        }
         return args
       },
     ],
     beforeDelete: [
-      async ({ id, req }) => {
-        // ดูทั้งร่างล่าสุดและฉบับที่เผยแพร่ ทั้งช่องไฟล์แนบและภาพในเนื้อหา
-        for (const draft of [true, false]) {
-          const all = await req.payload.find({ collection: 'knowledge', draft, depth: 0, pagination: false, select: { shortId: true, attachments: true, body: true }, req })
-          const used = all.docs.find((k) => k.attachments?.some((a) => idOf(a) === id) || hasUpload(k.body, id))
-          if (used) throw new APIError(`ไฟล์นี้ใช้อยู่ในเรื่อง ${used.shortId} เอาออกก่อนจึงลบได้`, 400, null, true)
-        }
-      },
+      ({ id, req }) => assertMediaUnused(req, id),
     ],
     afterDelete: [
       async ({ doc, req }) => {

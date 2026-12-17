@@ -36,6 +36,7 @@ export const FILTERS: Record<string, Filter[]> = {
       { label: 'Excel', value: `${MIME}spreadsheetml.sheet` }, { label: 'ข้อความ / CSV', value: 'text/plain,text/csv' }, { label: 'วิดีโอ', value: 'video/mp4' },
     ]),
     list('accessLevel', 'ชั้นการเข้าถึง', ACCESS_LEVELS), unit('ownerUnit', 'กลุ่มงาน'), person('createdBy', 'ผู้อัปโหลด'), date('createdAt', 'วันที่อัปโหลด'),
+    { kind: 'one', field: 'unreferenced', label: 'การอ้างอิง', options: [{ value: 'true', label: 'ไฟล์ที่ไม่มีเรื่องอ้างอิง' }] },
   ],
   categories: [unit('ownerUnit', 'กลุ่มงานเจ้าของ'), unit('supportUnits', 'กลุ่มงานร่วมดูแล'), { kind: 'rel', field: 'parent', label: 'หมวดแม่', to: 'categories' }],
   units: [active],

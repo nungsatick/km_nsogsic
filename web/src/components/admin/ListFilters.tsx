@@ -4,6 +4,7 @@ import type { Where } from 'payload'
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '@/components/Icon'
 import { type Cond, type Filter, FILTERS, readWhere, replaceFieldConditions, toWhere } from '@/lib/filters'
+import { MediaCleanup } from './MediaCleanup'
 
 type Option = { label: string; value: string; child?: boolean }
 const TZ = 'Asia/Bangkok'
@@ -127,13 +128,16 @@ function Dates({ from, to, ahead, onSet }: { from: string; to: string; ahead?: b
 }
 
 /** แถบตัวกรองเหนือตาราง ใช้แทนตัวสร้างเงื่อนไขของ Payload */
-export function ListFilters({ collection, stageCounts }: { collection: string; stageCounts?: Record<string, number> }) {
-  const filters = FILTERS[collection]
+export function ListFilters({ collection, stageCounts, showUnreferenced = false, canCleanMedia = false }: {
+  collection: string; stageCounts?: Record<string, number>; showUnreferenced?: boolean; canCleanMedia?: boolean
+}) {
+  const filters = FILTERS[collection].filter((f) => f.field !== 'unreferenced' || showUnreferenced)
   const { query, handleWhereChange } = useListQuery()
   const { user } = useAuth()
   const me = user?.id as number | undefined
   const [rows, setRows] = useState<Partial<Record<keyof typeof URLS, Row[] | 'error'>>>({})
   const { conds, rest } = readWhere(query?.where, filters)
+  const showCleanup = canCleanMedia && conds.length === 1 && conds[0][0] === 'unreferenced' && conds[0][2] === 'true' && !rest.length && !query?.search
   const fetchRows = (to: keyof typeof URLS) => {
     load(to).then((r) => setRows((x) => ({ ...x, [to]: r })), () => setRows((x) => ({ ...x, [to]: 'error' })))
   }
@@ -219,6 +223,7 @@ export function ListFilters({ collection, stageCounts }: { collection: string; s
             </Drop>
           )
         })}
+        {showCleanup && <MediaCleanup />}
       </div>
       {chips.length > 0 && (
         <ul className="km-filters__chips" aria-label="ตัวกรองที่เลือก">

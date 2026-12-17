@@ -5,6 +5,7 @@ import { bodyEditor } from '../lib/editor'
 import { parseEmbed } from '../lib/embeds'
 import { audit } from './AuditLogs'
 import { contextOf, FLOW, STEPS } from '../lib/flow'
+import { lockNewMediaReferences } from '../lib/mediaReferences'
 import { ACCESS_LEVELS, LIVE, STATUSES, TYPES } from '../lib/options'
 import { dropKnowledge, syncKnowledge } from '../lib/search'
 
@@ -172,6 +173,10 @@ export const Knowledge: CollectionConfig = {
           if (months) due.setMonth(due.getMonth() + months)
           data.reviewDue = months ? due.toISOString() : null
         }
+        return data
+      },
+      async ({ data, originalDoc, req }) => {
+        await lockNewMediaReferences(req, data, originalDoc)
         return data
       },
     ],
