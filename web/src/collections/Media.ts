@@ -45,7 +45,8 @@ export const Media: CollectionConfig = {
         }
         if (operation === 'delete' && a.trash) req.context.permanentFromTrash = true
         if (operation === 'update' && (typeof a.id === 'string' || typeof a.id === 'number')) await lockTrashRow(req, 'media', a.id)
-        if ((operation === 'read' || operation === 'count') && 'where' in args && args.where) {
+        // ปุ่มลบเหนือรายการใช้ bulk PATCH เพื่อย้ายไฟล์ลงถังขยะ
+        if ((operation === 'read' || operation === 'count' || operation === 'update') && 'where' in args && args.where) {
           return { ...args, where: await replaceUnreferencedFilter(req, args.where) }
         }
         return args

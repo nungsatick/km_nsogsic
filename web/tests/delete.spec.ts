@@ -162,6 +162,27 @@ describe('ลบได้เพียงบัญชีเดียว', () => {
 })
 
 describe('ไฟล์ที่ไม่มีเรื่องอ้างอิง', () => {
+  it('ปุ่มลบจากรายการที่กรองไว้ย้ายเฉพาะไฟล์ที่เลือกลงถังขยะ', async () => {
+    const selected = await media('selection-trash')
+    const unselected = await media('selection-keep')
+    const linked = await media('selection-linked')
+    await newDraft({ attachments: [linked.id] })
+    const result = await payload.update({
+      collection: 'media',
+      where: { and: [
+        { or: [{ and: [{ unreferenced: { equals: 'true' } }] }] },
+        { id: { in: [selected.id, linked.id] } },
+      ] },
+      user: u.boss, overrideAccess: false, data: { deletedAt: new Date().toISOString() },
+    })
+    expect(result.errors).toEqual([])
+    expect(result.docs.map((doc) => doc.id)).toEqual([selected.id])
+    expect((await payload.findByID({ collection: 'media', id: selected.id, trash: true })).deletedAt).toBeTruthy()
+    for (const id of [unselected.id, linked.id]) {
+      expect((await payload.findByID({ collection: 'media', id })).deletedAt).toBeFalsy()
+    }
+  })
+
   it('กรองร่วมกับเงื่อนไขเดิมและกันการลบไฟล์ที่เหลืออ้างอิงในประวัติเวอร์ชัน', async () => {
     const attachment = await media('history-attachment')
     const inline = await media('history-inline')
