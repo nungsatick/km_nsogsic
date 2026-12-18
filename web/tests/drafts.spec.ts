@@ -323,8 +323,23 @@ describe('การลบและ audit', () => {
     await expect(payload.find({ collection: 'source_refs', user: u.reader, overrideAccess: false })).rejects.toThrow()
   })
   it('audit มีการสร้างและต่อเติม', async () => {
-    const logs = (await payload.find({ collection: 'audit_logs', where: { actor: { equals: u.writer.id } }, pagination: false })).docs.map((l) => l.action)
-    for (const a of ['mcp.create', 'mcp.append', 'mcp.sources', 'mcp.draft']) expect(logs).toContain(a)
+    const draft = await create('writer')
+    expect(draft.status).toBe(200)
+    const logs = (await payload.find({ collection: 'audit_logs', where: { actor: { equals: u.writer.id } }, pagination: false })).docs
+    for (const a of ['mcp.create', 'mcp.append', 'mcp.sources', 'mcp.draft', 'mcp.image']) expect(logs.map((l) => l.action)).toContain(a)
+    const event = logs.find((l) => l.action === 'mcp.create' && l.target?.startsWith(draft.body.id))
+    expect(event).toMatchObject({ channel: 'mcp', statusCode: 200, tokenName: 'ทดสอบ' })
+    expect(event?.tokenId).toBeGreaterThan(0)
+    expect(logs.some((l) => l.action === 'knowledge.create' && l.target === draft.body.id)).toBe(false)
+  })
+  it('บันทึกการสร้างและแก้ร่างจากหลังบ้านโดยใช้รหัสเรื่อง', async () => {
+    const draft = await payload.create({
+      collection: 'knowledge', draft: true, user: u.writer, overrideAccess: false,
+      data: { title: 'ร่างจากหลังบ้าน', summary: 'สรุป', type: 'howto', category: (await payload.find({ collection: 'categories', limit: 1 })).docs[0].id },
+    })
+    await payload.update({ collection: 'knowledge', id: draft.id, draft: true, user: u.writer, overrideAccess: false, data: { summary: 'สรุปที่แก้ไขแล้ว' } })
+    const { docs } = await payload.find({ collection: 'audit_logs', where: { target: { equals: draft.shortId } }, user: u.admin, overrideAccess: false })
+    expect(docs.map((l) => [l.action, l.channel])).toEqual([['knowledge.edit', 'admin'], ['knowledge.create', 'admin']])
   })
 })
 

@@ -58,18 +58,18 @@ export function MediaCleanup() {
 
   return (
     <>
-      <button type="button" className="km-btn ghost" disabled={busy} onClick={open}>ลบทั้งหมด</button>
-      {result && <p role="status">ลบแล้ว {result.deleted} ไฟล์{result.skipped ? ` · ข้าม ${result.skipped} ไฟล์` : ''}{result.failed ? ` · ลบไม่สำเร็จ ${result.failed} ไฟล์` : ''}</p>}
+      <button type="button" className="km-btn ghost" disabled={busy} onClick={open}>ย้ายลงถังขยะทั้งหมด</button>
+      {result && <p role="status">ย้ายลงถังขยะแล้ว {result.deleted} ไฟล์{result.skipped ? ` · ข้าม ${result.skipped} ไฟล์` : ''}{result.failed ? ` · ย้ายไม่สำเร็จ ${result.failed} ไฟล์` : ''}</p>}
       <dialog ref={dialog} className="km-confirm" aria-labelledby={heading} onCancel={(e) => { if (busy) e.preventDefault() }}>
-        <h2 id={heading}>ลบไฟล์ที่ไม่มีเรื่องอ้างอิงทั้งหมด</h2>
+        <h2 id={heading}>ย้ายไฟล์ที่ไม่มีเรื่องอ้างอิงลงถังขยะ</h2>
         {error && <p className="err" role="alert">{error}</p>}
         {preview
-          ? <p>{preview.count ? `พบ ${preview.count.toLocaleString('th-TH')} ไฟล์ การลบนี้เป็นการลบถาวร` : 'ไม่มีไฟล์ที่ไม่มีเรื่องอ้างอิงให้ลบ'}</p>
+          ? <p>{preview.count ? `พบ ${preview.count.toLocaleString('th-TH')} ไฟล์ สามารถกู้คืนได้จากถังขยะ` : 'ไม่มีไฟล์ที่ไม่มีเรื่องอ้างอิงให้ย้าย'}</p>
           : busy && <p role="status">กำลังตรวจรายการไฟล์…</p>}
         <div>
           <button type="button" className="km-btn ghost" disabled={busy} onClick={() => dialog.current?.close()}>ยกเลิก</button>
           {preview && preview.count > 0 && (
-            <button type="button" className="km-btn" disabled={busy} onClick={confirm}>{busy ? 'กำลังลบ…' : 'ยืนยันลบถาวร'}</button>
+            <button type="button" className="km-btn" disabled={busy} onClick={confirm}>{busy ? 'กำลังย้าย…' : 'ยืนยันย้ายลงถังขยะ'}</button>
           )}
         </div>
       </dialog>

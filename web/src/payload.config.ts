@@ -36,7 +36,11 @@ export default buildConfig({
       providers: ['/components/admin/Fonts#Fonts'],
       beforeNavLinks: ['/components/admin/Nav#NavTop'],
       afterNavLinks: ['/components/admin/Nav#NavBottom'],
-      views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' }, stats: { Component: '/components/admin/Stats#Stats', path: '/stats', meta: { title: 'สถิติ' } } },
+      views: {
+        dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
+        stats: { Component: '/components/admin/Stats#Stats', path: '/stats', meta: { title: 'สถิติ' } },
+        trash: { Component: '/components/admin/Trash#Trash', path: '/trash', meta: { title: 'ถังขยะ' } },
+      },
     },
   },
   collections: [Knowledge, SourceRefs, Ratings, ViewStats, ViewEvents, SearchLogs, Media, Categories, Units, Templates, Synonyms, Users, Invites, ApiTokens, AuditLogs].map((c) => ({
@@ -44,7 +48,18 @@ export default buildConfig({
     admin: { ...c.admin, hideAPIURL: true, pagination: { defaultLimit: 50, ...c.admin?.pagination } },
   })),
   editor: lexicalEditor(),
-  i18n: { supportedLanguages: { th }, fallbackLanguage: 'th' },
+  i18n: {
+    supportedLanguages: { th },
+    fallbackLanguage: 'th',
+    translations: {
+      th: {
+        general: {
+          aboutToRestoreAsDraft: 'กู้คืน {{label}} <1>{{title}}</1> กลับสู่สถานะก่อนย้ายลงถังขยะหรือไม่?',
+          aboutToRestoreAsDraftCount: 'กู้คืน {{label}} {{count}} รายการกลับสู่สถานะก่อนย้ายลงถังขยะ',
+        },
+      },
+    },
+  },
   graphQL: { disable: true },
   telemetry: false,
   serverURL: process.env.APP_URL,

@@ -29,7 +29,10 @@ export async function deleteUnreferencedMedia(req: PayloadRequest) {
     // แต่ละไฟล์มีธุรกรรมของตัวเอง และใช้ access กับ beforeDelete ชุดเดียวกับหน้าหลังบ้าน
     const fileReq = await createLocalReq({ user: req.user ?? undefined, req: { headers: req.headers } }, req.payload)
     try {
-      await req.payload.delete({ collection: 'media', id, req: fileReq, overrideAccess: false, overrideLock: false, depth: 0 })
+      await req.payload.update({
+        collection: 'media', id, data: { deletedAt: new Date().toISOString() },
+        req: fileReq, overrideAccess: false, overrideLock: false, depth: 0,
+      })
       deleted++
     } catch (error) {
       if (error instanceof APIError && [404, 409, 423].includes(error.status)) skipped++

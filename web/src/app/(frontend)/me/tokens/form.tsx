@@ -2,7 +2,7 @@
 import React, { useActionState, useState } from 'react'
 import { create, type State } from './actions'
 
-export function TokenForm({ days, draft }: { days: number[]; draft: boolean }) {
+export function TokenForm({ days, continuous, draft }: { days: number[]; continuous: string; draft: boolean }) {
   const [state, act, busy] = useActionState<State, FormData>(create, {})
   const [msg, setMsg] = useState('')
   const copy = () =>
@@ -18,6 +18,7 @@ export function TokenForm({ days, draft }: { days: number[]; draft: boolean }) {
         <label htmlFor="t-days">อายุ</label>
         <select id="t-days" name="days" defaultValue={days.at(-1)}>
           {days.map((d) => <option key={d} value={d}>{d} วัน</option>)}
+          <option value={continuous}>ใช้งานต่อเนื่อง (ไม่มีวันหมดอายุ)</option>
         </select>
         {draft && (
           <>

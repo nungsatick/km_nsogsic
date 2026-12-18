@@ -68,7 +68,7 @@ export function plainText(node: unknown): string {
   return [own, kids.map(plainText).filter(Boolean).join(inline ? '' : '\n')].filter(Boolean).join('\n')
 }
 
-type Doc = Pick<Knowledge, 'id' | 'title' | 'summary' | 'body' | 'tags' | 'datasets' | 'attachments' | 'accessLevel' | 'stage' | '_status'>
+type Doc = Pick<Knowledge, 'id' | 'title' | 'summary' | 'body' | 'tags' | 'datasets' | 'attachments' | 'accessLevel' | 'stage' | '_status' | 'deletedAt'>
 type Files = Map<number, { accessLevel: string; text?: string | null }>
 const fileIds = (k: Doc) => (k.attachments ?? []).map((a) => (typeof a === 'object' ? a.id : a))
 async function loadFiles(payload: Payload, docs: Doc[], req?: PayloadRequest): Promise<Files> {
@@ -88,6 +88,7 @@ const toIndex = (k: Doc, files: Files) => ({
 
 /** ปรับดัชนีหลังบันทึก ร่างไม่มีผล เพราะฉบับที่เผยแพร่อยู่ยังเป็นฉบับเดิม */
 export async function syncKnowledge(payload: Payload, k: Doc, req?: PayloadRequest) {
+  if (k.deletedAt) return dropKnowledge(payload, k.id)
   if (k._status !== 'published') return
   try {
     if (k.stage === 'archived') await removeKnowledge(k.id)

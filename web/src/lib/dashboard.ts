@@ -72,7 +72,7 @@ export type Dashboard = Awaited<ReturnType<typeof loadDashboard>>
 
 export async function loadDashboard(payload: Payload, scope: Scope, range: RangeKey, withSearch: boolean) {
   const { since, prev, days, sinceAt } = rangeDays(range)
-  const w = inScope(scope)
+  const w = sql`k.deleted_at IS NULL AND ${inScope(scope)}`
   const wv = inScope(scope, V)
   const eventsSince = new Date(Math.max(sinceAt.getTime(), Date.now() - KEEP_EVENTS_DAYS * 864e5))
 

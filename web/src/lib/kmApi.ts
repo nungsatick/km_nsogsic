@@ -152,24 +152,34 @@ export async function handle(req: Request, action: string, run: (ctx: Ctx) => Pr
   const reply = (body: object, st = 200, extra: Record<string, string> = {}) => Response.json(body, { status: st, headers: { 'Cache-Control': 'no-store', ...extra } })
   const fail = (e: ApiFail, extra = {}) => reply({ error: { code: e.code, message: e.message } }, e.status, extra)
   let payload: Payload | undefined
-  let actor: number | undefined
-  const log = (target: string) => payload!.create({ collection: 'audit_logs', data: { actor, channel: 'mcp', action, target } })
+  let auth: Awaited<ReturnType<typeof verifyToken>> = null
+  const log = async (statusCode: number, target?: string) => {
+    if (!payload || !auth) return
+    try {
+      await payload.create({
+        collection: 'audit_logs',
+        data: { actor: auth.user.id, channel: 'mcp', action, target, tokenId: auth.id, tokenName: auth.name, statusCode },
+      })
+    } catch {
+      payload.logger.error(`KM API: unable to record audit for ${action} (${statusCode})`)
+    }
+  }
   try {
     payload = await getPayload({ config })
-    const auth = await verifyToken(payload, req.headers.get('authorization'))
+    auth = await verifyToken(payload, req.headers.get('authorization'))
     if (!auth) return fail(new ApiFail(401, 'unauthorized', 'โทเคนใช้ไม่ได้หรือหมดอายุ'), { 'WWW-Authenticate': 'Bearer' })
-    actor = auth.user.id
     if (scope === 'draft' && auth.scope !== 'draft') throw new ApiFail(403, 'scope', 'โทเคนนี้อ่านได้อย่างเดียว ออกโทเคนแบบเขียนร่างก่อน')
     if (limited(auth.id)) return fail(new ApiFail(429, 'rate_limited', 'เรียกถี่เกินไป รอสักครู่แล้วลองใหม่'), { 'Retry-After': '60' })
     const r = await run({ payload, user: auth.user as unknown as Ctx['user'] })
-    await log(r.target)
+    await log(200, r.target)
     return reply(r.body)
   } catch (e) {
     if (e instanceof ApiFail) {
-      if (actor) await log(`ผล ${e.status}`)
+      await log(e.status)
       return fail(e)
     }
     payload?.logger.error(`KM API: ${(e as Error).message}`)
+    await log(500)
     return fail(new ApiFail(500, 'server_error', 'ระบบขัดข้อง ลองใหม่ภายหลัง'))
   }
 }

@@ -42,7 +42,7 @@ const toOptions = (to: keyof typeof URLS, rows: Row[], me?: number): Option[] =>
 }
 
 /** ปุ่ม dropdown ปิดเมื่อคลิกนอกกล่อง ย้ายโฟกัสออก หรือกด Esc */
-function Drop({ field, label, count, showCount = true, children, onOpen, onClear }: { field: string; label: string; count: number; showCount?: boolean; children: React.ReactNode; onOpen?: () => void; onClear: () => void }) {
+function Drop({ field, label, count, showCount = true, children, onOpen, onClear, onDone }: { field: string; label: string; count: number; showCount?: boolean; children: React.ReactNode; onOpen?: () => void; onClear: () => void; onDone?: () => void }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const btn = useRef<HTMLButtonElement>(null)
@@ -70,19 +70,35 @@ function Drop({ field, label, count, showCount = true, children, onOpen, onClear
       document.removeEventListener('keydown', key, true)
     }
   }, [open])
+  const done = () => { onDone?.(); setOpen(false); btn.current?.focus() }
   return (
     <div className="km-drop" data-filter={field} ref={box}>
       <button ref={btn} type="button" className={count ? 'on' : undefined} aria-expanded={open} aria-controls={id} onClick={() => { if (!open) onOpen?.(); setOpen(!open) }}>
         {label}{showCount && count > 0 && <b>{count}</b>}
       </button>
-      {open && <div className="km-drop__panel" id={id} role="group" aria-label={label}>
+      {open && <div className="km-drop__panel" id={id} role="group" aria-label={label} onKeyDown={(e) => {
+        if (onDone && e.key === 'Enter' && !e.nativeEvent.isComposing && e.target instanceof HTMLInputElement) {
+          e.preventDefault()
+          done()
+        }
+      }}>
         {children}
         <div className="km-drop__foot">
           <button type="button" className="km-drop__clear" disabled={!count} onClick={onClear}><Icon name="brush" size={16} />ล้าง</button>
-          <button type="button" className="main" onClick={() => { setOpen(false); btn.current?.focus() }}>เสร็จ</button>
+          <button type="button" className="main" onClick={done}>{onDone ? 'กรอง' : 'เสร็จ'}</button>
         </div>
       </div>}
     </div>
+  )
+}
+
+function TextDrop({ field, label, value, onSet }: { field: string; label: string; value: string; onSet: (value: string) => void }) {
+  const [input, setInput] = useState(value)
+  return (
+    <Drop field={field} label={label} count={Number(Boolean(value))} showCount={false}
+      onOpen={() => setInput(value)} onClear={() => { setInput(''); onSet('') }} onDone={() => onSet(input.trim())}>
+      <input type="search" aria-label={label} placeholder="พิมพ์ชื่อโทเคน" maxLength={60} value={input} onChange={(e) => setInput(e.target.value)} autoFocus />
+    </Drop>
   )
 }
 
@@ -151,7 +167,7 @@ export function ListFilters({ collection, stageCounts, showUnreferenced = false,
   const without = (field: string) => conds.filter((c) => c[0] !== field)
   const raw = (f: Filter) => conds.filter((c) => c[0] === f.field && !['greater_than_equal', 'less_than_equal'].includes(c[1])).map((c) => c[2]).join(',')
   const optionsOf = (f: Filter): Option[] | null | 'error' => {
-    if (f.kind === 'date') return []
+    if (f.kind === 'date' || f.kind === 'text') return []
     if (f.kind !== 'rel') return f.options
     const r = rows[f.to]
     return r === 'error' ? r : r ? toOptions(f.to, r, f.me ? me : undefined) : null
@@ -159,7 +175,7 @@ export function ListFilters({ collection, stageCounts, showUnreferenced = false,
   /** ตัวเลือกหนึ่งอาจมีหลายค่า เช่น ภาพ = webp, png, jpeg */
   const pickedOf = (f: Filter): string[] => {
     const all = raw(f).split(',').filter(Boolean)
-    if (f.kind === 'date' || f.kind === 'rel') return all
+    if (f.kind === 'date' || f.kind === 'rel' || f.kind === 'text') return all
     const own = f.options.filter((o) => o.value.split(',').every((v) => all.includes(v))).map((o) => o.value)
     const known = own.join(',').split(',')
     return [...own, ...all.filter((v) => !known.includes(v))]
@@ -181,6 +197,11 @@ export function ListFilters({ collection, stageCounts, showUnreferenced = false,
   const drops = filters.filter((f) => f.kind !== 'tabs')
   const chips: { key: string; label: string; field?: string; stage?: string; drop: () => void }[] = []
   for (const f of filters) {
+    if (f.kind === 'text') {
+      const value = raw(f)
+      if (value) chips.push({ key: f.field, field: f.field, label: `${f.label}: ${value}`, drop: () => apply(without(f.field)) })
+      continue
+    }
     if (f.kind === 'date') {
       const [a, b] = range(f)
       if (a || b) chips.push({ key: f.field, field: f.field, label: `${f.label}: ${a === b ? thai(a) : [a && `ตั้งแต่ ${thai(a)}`, b && `ถึง ${thai(b)}`].filter(Boolean).join(' ')}`, drop: () => apply(without(f.field)) })
@@ -213,6 +234,7 @@ export function ListFilters({ collection, stageCounts, showUnreferenced = false,
       <div className="km-filters__row" role="group" aria-label="ตัวกรอง">
         <span className="km-filters__label" aria-hidden="true">กรองตาม</span>
         {drops.map((f) => {
+          if (f.kind === 'text') return <TextDrop key={f.field} field={f.field} label={f.label} value={raw(f)} onSet={(value) => set(f, value ? [value] : [])} />
           const picked = pickedOf(f)
           const [a, b] = f.kind === 'date' ? range(f) : ['', '']
           return (

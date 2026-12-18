@@ -1,3 +1,5 @@
+export const KNOWLEDGE_SHORT_ID = /^[2-9A-HJ-NP-Z]{4,12}$/
+
 export const ROLES = [
   { label: 'ผู้อ่าน', value: 'reader' },
   { label: 'ผู้เขียน', value: 'contributor' },

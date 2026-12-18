@@ -40,6 +40,9 @@ import { MediaListFilters as MediaListFilters_754380fbca77bfd7a5da6cacb31b3144 }
 import { TemplateReset as TemplateReset_9bf8864b8d6ec5de05a7a05455b47dc7 } from '../../../components/admin/TemplatePicker'
 import { AccountStatus as AccountStatus_0e14bb4ad67bf311288277f14a638939 } from '../../../components/admin/AccountStatus'
 import { UserActions as UserActions_68b9f90d5ee3e0326c24d12d602d30c1 } from '../../../components/UserActions'
+import { AuditTargetCell as AuditTargetCell_0dfa4e5bca4e533b688b55b6fe0bb95e } from '../../../components/admin/Stage'
+import { AuditTokenCell as AuditTokenCell_0dfa4e5bca4e533b688b55b6fe0bb95e } from '../../../components/admin/Stage'
+import { AuditStatusCell as AuditStatusCell_0dfa4e5bca4e533b688b55b6fe0bb95e } from '../../../components/admin/Stage'
 import { UserBadge as UserBadge_e8c1d004a9fc4c7ccad14207ba222ad8 } from '../../../components/admin/UserBadge'
 import { AdminIcon as AdminIcon_a02a4abfb5c9da17149cbadc8057c129 } from '../../../components/Icon'
 import { AdminLogo as AdminLogo_a02a4abfb5c9da17149cbadc8057c129 } from '../../../components/Icon'
@@ -48,6 +51,7 @@ import { NavTop as NavTop_965175d01b56876a09418037afb35340 } from '../../../comp
 import { Fonts as Fonts_95a9374df274076d267f23f8512d7c1a } from '../../../components/admin/Fonts'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
 import { Stats as Stats_6a513a5d8430e39183a8f1af1b5ea57a } from '../../../components/admin/Stats'
+import { Trash as Trash_1946dd3598501ad0d2b4088740bd681e } from '../../../components/admin/Trash'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -95,6 +99,9 @@ export const importMap = {
   "/components/admin/TemplatePicker#TemplateReset": TemplateReset_9bf8864b8d6ec5de05a7a05455b47dc7,
   "/components/admin/AccountStatus#AccountStatus": AccountStatus_0e14bb4ad67bf311288277f14a638939,
   "/components/UserActions#UserActions": UserActions_68b9f90d5ee3e0326c24d12d602d30c1,
+  "/components/admin/Stage#AuditTargetCell": AuditTargetCell_0dfa4e5bca4e533b688b55b6fe0bb95e,
+  "/components/admin/Stage#AuditTokenCell": AuditTokenCell_0dfa4e5bca4e533b688b55b6fe0bb95e,
+  "/components/admin/Stage#AuditStatusCell": AuditStatusCell_0dfa4e5bca4e533b688b55b6fe0bb95e,
   "/components/admin/UserBadge#UserBadge": UserBadge_e8c1d004a9fc4c7ccad14207ba222ad8,
   "/components/Icon#AdminIcon": AdminIcon_a02a4abfb5c9da17149cbadc8057c129,
   "/components/Icon#AdminLogo": AdminLogo_a02a4abfb5c9da17149cbadc8057c129,
@@ -103,6 +110,7 @@ export const importMap = {
   "/components/admin/Fonts#Fonts": Fonts_95a9374df274076d267f23f8512d7c1a,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
   "/components/admin/Stats#Stats": Stats_6a513a5d8430e39183a8f1af1b5ea57a,
+  "/components/admin/Trash#Trash": Trash_1946dd3598501ad0d2b4088740bd681e,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

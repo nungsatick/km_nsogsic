@@ -116,7 +116,7 @@ describe('ผู้ดูแลระบบทำได้ทุกอย่า�
     const k = await create('admin', { accessLevel: 'restricted' })
     for (const stage of ['in_review', 'approved', 'published', 'review_due', 'published', 'draft']) expect((await update('admin', k.id, { stage })).stage).toBe(stage)
     const logs = await payload.find({ collection: 'audit_logs', where: { and: [{ actor: { equals: u.admin.id } }, { target: { like: k.shortId } }] }, limit: 20 })
-    expect(logs.docs.map((l) => l.action).sort()).toEqual(['knowledge.approved', 'knowledge.draft', 'knowledge.in_review', 'knowledge.published', 'knowledge.published', 'knowledge.review_due'])
+    expect(logs.docs.map((l) => l.action).sort()).toEqual(['knowledge.approved', 'knowledge.create', 'knowledge.draft', 'knowledge.in_review', 'knowledge.published', 'knowledge.published', 'knowledge.review_due'])
     expect(logs.docs.some((l) => l.target?.includes('รับรองเรื่องของตัวเอง'))).toBe(true)
   })
   it('เห็นและแก้ร่างชั้นจำกัดของทุกกลุ่ม', async () => {

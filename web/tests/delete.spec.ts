@@ -202,6 +202,7 @@ describe('ไฟล์ที่ไม่มีเรื่องอ้างอ�
       const response = await deleteUnreferencedMedia(await cleanupReq('boss', snapshot))
       expect(response.status).toBe(200)
       expect(await response.json()).toEqual({ deleted: 1, skipped: 1, failed: 0 })
+      expect((await payload.findByID({ collection: 'media', id: removable.id, trash: true })).deletedAt).toBeTruthy()
       expect((await payload.findByID({ collection: 'media', id: reused.id })).id).toBe(reused.id)
     } finally {
       candidates.mockRestore()
@@ -221,5 +222,82 @@ describe('ไฟล์ที่ไม่มีเรื่องอ้างอ�
     expect([write.status, remove.status].sort()).toEqual(['fulfilled', 'rejected'])
     const kept = await payload.findByID({ collection: 'media', id: file.id, disableErrors: true })
     expect(Boolean(kept)).toBe(write.status === 'fulfilled')
+  })
+})
+
+describe('ถังขยะ', () => {
+  const where = (id: number): Where => ({ and: [{ id: { equals: id } }, { deletedAt: { exists: true } }] })
+  const deletedAt = () => new Date().toISOString()
+
+  it('ย้ายร่าง เก็บเวอร์ชันและแหล่งที่มา กู้คืนด้วยผู้ดูแล และลบถาวรจากถังขยะ', async () => {
+    const file = await media('trash-draft-attachment')
+    const draft = await newDraft({ attachments: [file.id], body: uploadBody(file.id) })
+    await payload.update({ collection: 'knowledge', id: draft.id, draft: true, user: u.boss, overrideAccess: false, data: { summary: 'ร่างฉบับล่าสุด' } })
+    await payload.create({
+      collection: 'source_refs', data: { ref: `sha256:${randomBytes(32).toString('hex')}`, label: 'file.pdf', knowledge: draft.id, createdBy: u.boss.id },
+    })
+    await expect(payload.update({ collection: 'knowledge', id: draft.id, user: u.writer, overrideAccess: false, data: { deletedAt: deletedAt() } })).rejects.toThrow()
+    await payload.update({ collection: 'knowledge', id: draft.id, user: u.admin2, overrideAccess: false, data: { deletedAt: deletedAt() } })
+    expect(await payload.findByID({ collection: 'knowledge', id: draft.id, draft: true, disableErrors: true })).toBeNull()
+    const trash = await payload.findByID({ collection: 'knowledge', id: draft.id, trash: true, draft: true })
+    expect(trash).toMatchObject({ deletedAt: expect.any(String), stage: 'draft', _status: 'draft', summary: 'ร่างฉบับล่าสุด' })
+    expect(await payload.findByID({ collection: 'knowledge', id: draft.id, trash: true, user: u.km, overrideAccess: false, disableErrors: true })).toBeNull()
+    expect((await payload.count({ collection: 'source_refs', where: { knowledge: { equals: draft.id } } })).totalDocs).toBe(1)
+    await expect(del('boss', 'media', file.id)).rejects.toThrow('ประวัติเวอร์ชัน')
+
+    const restored = await payload.update({
+      collection: 'knowledge', where: where(draft.id), trash: true, user: u.admin2, overrideAccess: false,
+      data: { deletedAt: null, _status: 'published' },
+    })
+    expect(restored.errors).toEqual([])
+    expect((await payload.findByID({ collection: 'knowledge', id: draft.id, draft: true })).summary).toBe('ร่างฉบับล่าสุด')
+    expect(restored.docs[0]).toMatchObject({ deletedAt: null, _status: 'draft', stage: 'draft' })
+
+    await payload.update({ collection: 'knowledge', id: draft.id, user: u.boss, overrideAccess: false, data: { deletedAt: deletedAt() } })
+    await expect(payload.delete({ collection: 'knowledge', where: where(draft.id), trash: true, user: u.admin2, overrideAccess: false })).rejects.toThrow()
+    const removed = await payload.delete({ collection: 'knowledge', where: where(draft.id), trash: true, user: u.boss, overrideAccess: false })
+    expect(removed.docs).toHaveLength(1)
+    expect((await payload.findVersions({ collection: 'knowledge', trash: true, where: { parent: { equals: draft.id } } })).totalDocs).toBe(0)
+  })
+
+  it('ซ่อนไฟล์ในถังขยะ กู้คืนไฟล์เดิม และกันการนำไฟล์ในถังขยะไปฝัง', async () => {
+    const file = await media('trash-media')
+    const linked = await media('trash-media-linked')
+    await newDraft({ attachments: [linked.id] })
+    await expect(payload.update({ collection: 'media', id: linked.id, user: u.admin2, overrideAccess: false, data: { deletedAt: deletedAt() } })).rejects.toThrow('ยังใช้อยู่')
+    await payload.update({ collection: 'media', id: file.id, user: u.admin2, overrideAccess: false, data: { deletedAt: deletedAt() } })
+    expect(await payload.findByID({ collection: 'media', id: file.id, disableErrors: true })).toBeNull()
+    expect(await payload.findByID({ collection: 'media', id: file.id, user: u.writer, trash: true, disableErrors: true, overrideAccess: false })).toBeNull()
+    await expect(newDraft({ body: uploadBody(file.id) })).rejects.toThrow('ถูกลบแล้ว')
+    const restored = await payload.update({
+      collection: 'media', where: where(file.id), trash: true, user: u.admin2, overrideAccess: false, data: { deletedAt: null },
+    })
+    expect(restored.docs[0]).toMatchObject({ filename: file.filename, deletedAt: null })
+    await payload.update({ collection: 'media', id: file.id, user: u.admin2, overrideAccess: false, data: { deletedAt: deletedAt() } })
+    const removed = await payload.delete({ collection: 'media', where: where(file.id), trash: true, user: u.boss, overrideAccess: false })
+    expect(removed.docs).toHaveLength(1)
+    expect(await payload.findByID({ collection: 'media', id: file.id, trash: true, disableErrors: true })).toBeNull()
+  })
+
+  it('ซ่อนประวัติร่างจากเจ้าของขณะอยู่ในถังขยะ และกู้คืนเรื่องเลิกใช้โดยคงสถานะเดิม', async () => {
+    const draft = await payload.create({
+      collection: 'knowledge', draft: true, user: u.writer, overrideAccess: false,
+      data: { title: `ร่างประวัติ ${run}`, summary: 'ทดสอบ', type: 'sop', category: cat },
+    })
+    const versions = () => payload.findVersions({
+      collection: 'knowledge', trash: true, user: u.writer, overrideAccess: false, where: { parent: { equals: draft.id } },
+    })
+    expect((await versions()).totalDocs).toBeGreaterThan(0)
+    await payload.update({ collection: 'knowledge', id: draft.id, user: u.admin2, overrideAccess: false, data: { deletedAt: deletedAt() } })
+    expect((await versions()).totalDocs).toBe(0)
+
+    const published = await make()
+    await stages(published.id, 'archived')
+    await payload.update({ collection: 'knowledge', id: published.id, user: u.admin2, overrideAccess: false, data: { deletedAt: deletedAt() } })
+    const restored = await payload.update({
+      collection: 'knowledge', where: where(published.id), trash: true, user: u.admin2, overrideAccess: false,
+      data: { deletedAt: null, _status: 'draft' },
+    })
+    expect(restored.docs[0]).toMatchObject({ deletedAt: null, _status: 'published', stage: 'archived' })
   })
 })

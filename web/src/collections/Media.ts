@@ -1,10 +1,11 @@
-import { APIError, type CollectionConfig } from 'payload'
-import { deleteOnly, hasRole, idOf, readMedia, writers } from '../access'
+import { APIError, type CollectionConfig, type Where } from 'payload'
+import { deleteMedia, hasRole, idOf, isAdmin, readMedia, writers } from '../access'
 import { extractText } from '../lib/fileText'
 import { mediaCleanupEndpoints } from '../lib/mediaCleanup'
 import { assertMediaUnused, replaceUnreferencedFilter } from '../lib/mediaReferences'
 import { syncKnowledge } from '../lib/search'
 import { ACCESS_LEVELS } from '../lib/options'
+import { lockTrashRow, trashChanged } from '../lib/trash'
 import { audit } from './AuditLogs'
 
 const locked = { create: () => false, update: () => false }
@@ -14,11 +15,16 @@ export const Media: CollectionConfig = {
   labels: { singular: 'ไฟล์', plural: 'ไฟล์' },
   admin: { components: { beforeListTable: ['/components/admin/MediaListFilters#MediaListFilters'] }, group: 'เนื้อหา', description: 'ภาพ เอกสาร และวิดีโอ ใช้ชั้นการเข้าถึงของตัวไฟล์เอง', defaultColumns: ['filename', 'alt', 'filesize', 'createdAt', 'accessLevel', 'ownerUnit', 'updatedAt'] },
   endpoints: mediaCleanupEndpoints,
+  trash: true,
   access: {
     read: readMedia,
     create: writers,
-    update: ({ req }) => hasRole(req.user, 'km-team') || (req.user ? { createdBy: { equals: req.user.id } } : false),
-    delete: deleteOnly,
+    update: ({ req }): boolean | Where => {
+      if (isAdmin(req.user)) return true
+      if (!req.user) return false
+      return { deletedAt: { exists: false }, ...(!hasRole(req.user, 'km-team') && { createdBy: { equals: req.user.id } }) }
+    },
+    delete: deleteMedia,
   },
   upload: {
     mimeTypes: [
@@ -32,8 +38,13 @@ export const Media: CollectionConfig = {
   hooks: {
     beforeOperation: [
       async ({ args, operation, req }) => {
-        const a = args as { id?: unknown; req?: { user?: unknown } }
-        if (operation === 'delete' && a.req?.user && a.id == null) throw new APIError('ลบได้ทีละไฟล์เท่านั้น', 403, null, true)
+        const a = args as { id?: unknown; trash?: boolean; where?: Where; req?: { user?: unknown } }
+        if (operation === 'delete' && a.req?.user && a.id == null) {
+          if (!a.trash) throw new APIError('ลบได้ทีละไฟล์เท่านั้น', 403, null, true)
+          a.where = { and: [a.where ?? {}, { deletedAt: { exists: true } }] }
+        }
+        if (operation === 'delete' && a.trash) req.context.permanentFromTrash = true
+        if (operation === 'update' && (typeof a.id === 'string' || typeof a.id === 'number')) await lockTrashRow(req, 'media', a.id)
         if ((operation === 'read' || operation === 'count') && 'where' in args && args.where) {
           return { ...args, where: await replaceUnreferencedFilter(req, args.where) }
         }
@@ -41,7 +52,11 @@ export const Media: CollectionConfig = {
       },
     ],
     beforeDelete: [
-      ({ id, req }) => assertMediaUnused(req, id),
+      async ({ id, req }) => {
+        const trashed = await lockTrashRow(req, 'media', id)
+        if (req.context.permanentFromTrash && !trashed) throw trashChanged()
+        await assertMediaUnused(req, id)
+      },
     ],
     afterDelete: [
       async ({ doc, req }) => {
@@ -50,6 +65,9 @@ export const Media: CollectionConfig = {
     ],
     afterChange: [
       async ({ doc, previousDoc, operation, req }) => {
+        if (req.user && operation === 'update' && Boolean(doc.deletedAt) !== Boolean(previousDoc?.deletedAt)) {
+          await audit(req, doc.deletedAt ? 'media.trash' : 'media.restore', `${doc.id} ${doc.filename}`)
+        }
         if (operation !== 'update' || (doc.accessLevel === previousDoc?.accessLevel && doc.filename === previousDoc?.filename && doc.filesize === previousDoc?.filesize)) return
         // เปลี่ยนชั้นหรือเปลี่ยนไฟล์แล้ว ข้อความในไฟล์อาจต้องออกจากดัชนีค้นหา
         const ks = await req.payload.find({ collection: 'knowledge', depth: 0, pagination: false, where: { and: [{ attachments: { contains: doc.id } }, { _status: { equals: 'published' } }] }, req })
@@ -57,7 +75,17 @@ export const Media: CollectionConfig = {
       },
     ],
     beforeChange: [
-      async ({ data, req }) => {
+      async ({ data, originalDoc, operation, req }) => {
+        if (operation === 'create') delete data.deletedAt
+        else if (data.deletedAt || originalDoc?.deletedAt) {
+          const trashed = await lockTrashRow(req, 'media', originalDoc.id)
+          if (trashed !== Boolean(originalDoc.deletedAt)) throw trashChanged()
+          if (!isAdmin(req.user)) throw new APIError('เฉพาะผู้ดูแลระบบที่จัดการถังขยะได้', 403, null, true)
+          if (req.file) throw new APIError('ย้ายหรือกู้คืนไฟล์แยกจากการอัปโหลด', 400, null, true)
+          if (originalDoc?.deletedAt && data.deletedAt !== null) throw new APIError('ต้องกู้คืนไฟล์ก่อนแก้ไข', 409, null, true)
+          if (data.deletedAt) await assertMediaUnused(req, originalDoc.id)
+          return { deletedAt: data.deletedAt ? new Date().toISOString() : null }
+        }
         if (!req.file) return data
         try {
           data.text = await extractText(req.file.data, req.file.mimetype)

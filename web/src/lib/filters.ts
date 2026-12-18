@@ -5,6 +5,7 @@ export type Filter = { field: string; label: string } & (
   | { kind: 'tabs' | 'list' | 'one'; options: Option[]; op?: 'exists' }
   | { kind: 'rel'; to: 'units' | 'categories' | 'users'; me?: boolean }
   | { kind: 'date'; ahead?: boolean }
+  | { kind: 'text'; op: 'contains' }
 )
 const list = (field: string, label: string, options: Option[]): Filter => ({ kind: 'list', field, label, options: options.map(({ label, value }) => ({ label, value })) })
 const unit = (field: string, label: string): Filter => ({ kind: 'rel', field, label, to: 'units' })
@@ -14,12 +15,14 @@ const active: Filter = { kind: 'one', field: 'active', label: 'การใช�
 const MIME = 'application/vnd.openxmlformats-officedocument.'
 const ACTIONS: [string, string][] = [
   ['login', 'เข้าสู่ระบบ'],
+  ['knowledge.create', 'ความรู้: สร้างร่าง'], ['knowledge.edit', 'ความรู้: แก้ไขเนื้อหา'],
   ['knowledge.draft', 'ความรู้: เปิดเป็นร่างหรือส่งกลับ'], ['knowledge.in_review', 'ความรู้: ส่งตรวจ'], ['knowledge.approved', 'ความรู้: รับรอง'], ['knowledge.published', 'ความรู้: เผยแพร่'],
   ['knowledge.review_due', 'ความรู้: ถึงรอบทบทวน'], ['knowledge.archived', 'ความรู้: เลิกใช้'], ['knowledge.delete', 'ความรู้: ลบถาวร'], ['media.delete', 'ไฟล์: ลบถาวร'],
+  ['knowledge.trash', 'ความรู้: ย้ายลงถังขยะ'], ['knowledge.restore', 'ความรู้: กู้คืน'], ['media.trash', 'ไฟล์: ย้ายลงถังขยะ'], ['media.restore', 'ไฟล์: กู้คืน'],
   ['user.create', 'ผู้ใช้: สร้างบัญชี'], ['user.role', 'ผู้ใช้: เปลี่ยนบทบาท'], ['user.active', 'ผู้ใช้: เปิดหรือปิดบัญชี'], ['user.activate-link', 'ผู้ใช้: ออกลิงก์ activate'],
   ['user.reset-link', 'ผู้ใช้: ออกลิงก์ตั้งรหัสใหม่'], ['user.reset-2fa', 'ผู้ใช้: รีเซ็ต 2FA'], ['user.unlock', 'ผู้ใช้: ปลดล็อก'], ['user.logout-all', 'ผู้ใช้: ออกจากระบบทุกอุปกรณ์'],
   ['source.delete', 'แหล่งที่มา: ลบ'], ['mcp.sources', 'MCP: ตรวจแหล่งที่มา'], ['mcp.drafts', 'MCP: ดูรายการร่าง'], ['mcp.draft', 'MCP: อ่านร่าง'], ['mcp.create', 'MCP: สร้างร่าง'], ['mcp.append', 'MCP: ต่อเติมร่าง'], ['mcp.replace', 'MCP: แทนคำในร่าง'],
-  ['token.create', 'โทเคน MCP: ออกใหม่'], ['token.revoke', 'โทเคน MCP: เพิกถอน'], ['mcp.search', 'MCP: ค้นหา'], ['mcp.read', 'MCP: อ่านความรู้'],
+  ['token.create', 'โทเคน MCP: ออกใหม่'], ['token.revoke', 'โทเคน MCP: เพิกถอน'], ['mcp.search', 'MCP: ค้นหา'], ['mcp.read', 'MCP: อ่านความรู้'], ['mcp.image', 'MCP: ฝังภาพในร่าง'],
 ]
 
 /** ตัวกรองเหนือตารางของแต่ละเมนู เรียงตามที่ใช้บ่อย */
@@ -52,7 +55,12 @@ export const FILTERS: Record<string, Filter[]> = {
     list('outcome', 'ผล', [{ label: 'ใช้แล้ว', value: 'used' }, { label: 'ถูกแทนด้วยลิงก์ใหม่', value: 'replaced' }]),
     person('user', 'ผู้ใช้'), person('createdBy', 'ผู้ออกลิงก์'), date('createdAt', 'วันที่ออกลิงก์'),
   ],
-  audit_logs: [list('action', 'การกระทำ', ACTIONS.map(([value, label]) => ({ value, label }))), person('actor', 'ผู้ทำ'), date('createdAt', 'วันที่')],
+  audit_logs: [
+    list('channel', 'ช่องทาง', [{ value: 'admin', label: 'หลังบ้าน' }, { value: 'web', label: 'เว็บ' }, { value: 'mcp', label: 'MCP' }]),
+    list('action', 'การกระทำ', ACTIONS.map(([value, label]) => ({ value, label }))),
+    { kind: 'text', field: 'tokenName', label: 'ชื่อโทเคน', op: 'contains' },
+    person('actor', 'ผู้ทำ'), date('createdAt', 'วันที่'),
+  ],
 }
 
 /** [ช่อง, ตัวเปรียบเทียบ, ค่า] หลายค่าคั่นด้วยจุลภาค */

@@ -16,9 +16,11 @@ export const canDelete = (u: unknown) => {
 }
 export const deleteOnly: Access = ({ req }) => canDelete(req.user)
 const deletable: Where[] = [{ stage: { equals: 'archived' } }, { and: [{ _status: { equals: 'draft' } }, { publishedAt: { exists: false } }] }]
+const notTrashed: Where = { deletedAt: { exists: false } }
+export const deleteMedia: Access = ({ req, data }) => data?.deletedAt ? isAdmin(req.user) : canDelete(req.user)
 /** ลบได้เฉพาะเรื่องที่เลิกใช้แล้ว หรือร่างที่ไม่เคยเผยแพร่ */
-export const deleteArchived: Access = ({ req }) =>
-  canDelete(req.user) ? { or: deletable } : false
+export const deleteArchived: Access = ({ req, data }) =>
+  (data?.deletedAt ? isAdmin(req.user) : canDelete(req.user)) ? { or: deletable } : false
 export const unitIds = (u: unknown): number[] =>
   [asUser(u)?.unit, ...(asUser(u)?.extraUnits ?? [])].map(idOf).filter((x): x is number => x != null)
 export const inUnit = (u: unknown, unit: unknown) => isAdmin(u) || unitIds(u).includes(idOf(unit) as number)
@@ -45,14 +47,14 @@ const levelWhere = (user: unknown): Where => {
 export const readKnowledge: Access = ({ req }) => {
   const u = asUser(req.user)
   if (isAdmin(u)) return true
-  const live: Where = { and: [{ _status: { equals: 'published' } }, levelWhere(u)] }
+  const live: Where = { and: [notTrashed, { _status: { equals: 'published' } }, levelWhere(u)] }
   if (!u) return live
   const or: Where[] = [live, { owner: { equals: u.id } }, { collaborators: { contains: u.id } }]
   const units = unitIds(u)
   if (units.length && hasRole(u, 'reviewer')) or.push({ ownerUnit: { in: units } })
   // ทีม KM เห็นร่างทุกกลุ่ม ยกเว้นชั้นจำกัดเฉพาะกลุ่มที่ยังไม่ผ่านผู้ตรวจ
   if (hasRole(u, 'km-team')) or.push({ accessLevel: { not_equals: 'restricted' } }, { stage: { equals: 'approved' } })
-  return { or }
+  return { and: [notTrashed, { or }] }
 }
 
 export const updateKnowledge: Access = ({ req }) => {
@@ -64,17 +66,17 @@ export const updateKnowledge: Access = ({ req }) => {
   if (hasRole(u, 'km-team')) or.push({ accessLevel: { not_equals: 'restricted' } }, { stage: { equals: 'approved' } })
   else if (units.length && hasRole(u, 'reviewer')) or.push({ ownerUnit: { in: units } })
   else if (units.length) or.push({ and: [{ ownerUnit: { in: units } }, { _status: { equals: 'published' } }] })
-  return { or }
+  return { and: [notTrashed, { or }] }
 }
 
 export const readMedia: Access = ({ req }) => {
   if (isAdmin(req.user)) return true
   const w = levelWhere(req.user)
-  return req.user ? { or: [w, { createdBy: { equals: req.user.id } }] } : w
+  return { and: [notTrashed, req.user ? { or: [w, { createdBy: { equals: req.user.id } }] } : w] }
 }
 
 /** ประวัติเวอร์ชันมีร่างทุกฉบับ เปิดเฉพาะเจ้าของ ผู้ตรวจของกลุ่ม และทีม KM */
-export const readKnowledgeVersions: Access = ({ req }) => {
+export const readKnowledgeVersions: Access = async ({ req }): Promise<boolean | Where> => {
   const u = asUser(req.user)
   if (!u) return false
   if (isAdmin(u)) return true
@@ -82,5 +84,9 @@ export const readKnowledgeVersions: Access = ({ req }) => {
   const units = unitIds(u)
   if (units.length && hasRole(u, 'reviewer')) or.push({ 'version.ownerUnit': { in: units } })
   if (hasRole(u, 'km-team')) or.push({ 'version.accessLevel': { not_equals: 'restricted' } })
-  return { or }
+  const trashed = await req.payload.find({
+    collection: 'knowledge', trash: true, overrideAccess: true, pagination: false, depth: 0, select: {},
+    where: { deletedAt: { exists: true } }, req,
+  })
+  return trashed.docs.length ? { and: [{ or }, { parent: { not_in: trashed.docs.map((doc) => doc.id) } }] } : { or }
 }

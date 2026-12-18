@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { randomBytes } from 'crypto'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { issueToken, listTokens, MAX_TOKENS, revokeToken, verifyToken } from '../src/lib/apiTokens'
+import { CONTINUOUS, issueToken, listTokens, MAX_TOKENS, revokeToken, verifyToken } from '../src/lib/apiTokens'
 import { limited, PER_MINUTE } from '../src/lib/kmApi'
 import { toBlocks, toParts } from '../src/lib/markdown'
 import { seed } from '../src/lib/seedData'
@@ -67,7 +67,7 @@ describe('โทเคน', () => {
   it('ชื่อ อายุ และจำนวนถูกจำกัด', async () => {
     expect((await issueToken(payload, u.temp, ' ', 30)).ok).toBe(false)
     expect((await issueToken(payload, u.temp, 'a', 365)).ok).toBe(false)
-    for (let i = 1; i < MAX_TOKENS; i++) expect((await issueToken(payload, u.temp, `a${i}`, 90)).ok).toBe(true)
+    for (let i = 1; i < MAX_TOKENS; i++) expect((await issueToken(payload, u.temp, `a${i}`, i === 1 ? CONTINUOUS : 90)).ok).toBe(true)
     expect((await issueToken(payload, u.temp, 'เกิน', 90)).ok).toBe(false)
   })
   it('เพิกถอนของคนอื่นไม่ได้ เพิกถอนของตัวเองแล้วใช้ไม่ได้ทันที', async () => {
@@ -77,6 +77,20 @@ describe('โทเคน', () => {
     expect(await verifyToken(payload, `Bearer ${r.token}`)).not.toBeNull()
     expect(await revokeToken(payload, u.member, id)).toBe(true)
     expect(await verifyToken(payload, `Bearer ${r.token}`)).toBeNull()
+  })
+  it('โทเคนใช้งานต่อเนื่องไม่มีวันหมดอายุ อยู่ในรายการและเพิกถอนได้', async () => {
+    const issued = await issueToken(payload, u.outsider, 'ต่อเนื่อง', CONTINUOUS)
+    if (!issued.ok) throw new Error(issued.error)
+    const h = `Bearer ${issued.token}`
+    const accepted = await verifyToken(payload, h)
+    expect(accepted?.user.id).toBe(u.outsider.id)
+    const tokens = await listTokens(payload, u.outsider)
+    const continuous = tokens.find((token) => token.id === accepted?.id)
+    expect(continuous).toMatchObject({ name: 'ต่อเนื่อง', expiresAt: null })
+    expect(tokens.find((token) => token.name === 'ทดสอบ')?.expiresAt).toBeTruthy()
+    expect(await revokeToken(payload, u.outsider, continuous!.id)).toBe(true)
+    expect(await verifyToken(payload, h)).toBeNull()
+    expect((await listTokens(payload, u.outsider)).map((token) => token.id)).not.toContain(continuous!.id)
   })
   it('หมดอายุ ปิดบัญชี หรือยกเลิก session แล้วใช้ไม่ได้', async () => {
     const pool = (payload.db as Any).pool
@@ -88,6 +102,8 @@ describe('โทเคน', () => {
     await pool.query('update users set active = false where id = $1', [u.temp.id])
     expect(await verifyToken(payload, h)).toBeNull()
     await pool.query('update users set active = true, session_version = session_version + 1 where id = $1', [u.temp.id])
+    expect(await verifyToken(payload, h)).toBeNull()
+    await pool.query('update api_tokens set expires_at = null where user_id = $1', [u.temp.id])
     expect(await verifyToken(payload, h)).toBeNull()
     expect(await listTokens(payload, await fresh('temp'))).toHaveLength(0)
   })
@@ -184,11 +200,17 @@ describe('KM API', () => {
     expect((await read('member', k.long.shortId, a.body.next_cursor)).status).toBe(409)
   })
   it('audit มีผู้ใช้ ช่องทาง และ id แต่ไม่มีคำค้น', async () => {
-    await read('member', k.pub.shortId)
+    const token = await verifyToken(payload, `Bearer ${tok.member}`)
+    expect((await read('member', k.pub.shortId)).status).toBe(200)
+    expect((await read('member', k.draft.shortId)).status).toBe(404)
     const logs = (await payload.find({ collection: 'audit_logs', where: { and: [{ actor: { equals: u.member.id } }, { channel: { equals: 'mcp' } }] }, pagination: false, depth: 0 })).docs
-    expect(logs.some((l) => l.action === 'mcp.read' && l.target?.includes(k.pub.shortId))).toBe(true)
+    expect(logs.find((l) => l.action === 'mcp.read' && l.target?.includes(k.pub.shortId)))
+      .toMatchObject({ tokenId: token?.id, tokenName: 'ทดสอบ', statusCode: 200 })
+    expect(logs.some((l) => l.action === 'mcp.read' && l.statusCode === 404 && l.tokenId === token?.id)).toBe(true)
     expect(logs.some((l) => l.action === 'mcp.search')).toBe(true)
     expect(JSON.stringify(logs)).not.toContain(run)
+    expect(JSON.stringify(logs)).not.toContain(tok.member)
+    await expect(payload.find({ collection: 'audit_logs', user: u.member, overrideAccess: false })).rejects.toThrow()
   })
 })
 

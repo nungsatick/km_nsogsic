@@ -17,7 +17,7 @@ const MENUS: { slug: 'knowledge' | 'source_refs' | 'media' | 'categories' | 'uni
   { slug: 'synonyms', label: 'คำพ้อง', hint: 'คำที่ค้นแทนกันได้', roles: ['km-team', 'km-admin'], edit: ['km-team'] },
   { slug: 'users', label: 'ผู้ใช้', hint: 'บัญชี บทบาท และลิงก์', roles: ['km-admin'], edit: ['km-admin'] },
   { slug: 'invites', label: 'ประวัติลิงก์ activate', hint: 'ลิงก์ที่ออกและผล', roles: ['km-admin'], edit: [] },
-  { slug: 'audit_logs', label: 'บันทึกการใช้งาน', hint: 'ใครทำอะไร เมื่อไร', roles: ['km-admin'], edit: [] },
+  { slug: 'audit_logs', label: 'ประวัติการใช้งาน', hint: 'กิจกรรมในระบบและการใช้โทเคน MCP', roles: ['km-admin'], edit: [] },
 ]
 
 type Props = { payload: Payload; user?: { id: number; name?: string; role?: string } | null }

@@ -30,7 +30,7 @@ export async function unreferencedMediaIds(req: PayloadRequest) {
   const db = await mediaDatabase(req)
   const result = await db.execute<Row>(sql`
     SELECT m.id FROM media m
-    WHERE NOT EXISTS (SELECT 1 FROM (${referencedMedia}) AS used WHERE used.id = m.id::text)
+    WHERE m.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM (${referencedMedia}) AS used WHERE used.id = m.id::text)
     ORDER BY m.id
   `)
   return result.rows.map(({ id }) => id)
@@ -68,7 +68,7 @@ export async function lockNewMediaReferences(req: PayloadRequest, data: { attach
   if (!ids.length) return
   const db = await mediaDatabase(req, true)
   const found = await db.execute<Row>(sql`
-    SELECT id FROM media WHERE id IN (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})
+    SELECT id FROM media WHERE deleted_at IS NULL AND id IN (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})
     ORDER BY id FOR KEY SHARE
   `)
   if (found.rows.length !== ids.length) throw new APIError('ไฟล์ที่เพิ่มในความรู้ถูกลบแล้ว กรุณาเลือกไฟล์ใหม่', 409, null, true)

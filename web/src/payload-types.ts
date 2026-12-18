@@ -220,6 +220,7 @@ export interface Knowledge {
   reviewDue?: string | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -239,6 +240,7 @@ export interface Media {
   _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -465,7 +467,7 @@ export interface ApiToken {
   scope: 'read' | 'draft';
   tokenHash: string;
   sessionVersion: number;
-  expiresAt: string;
+  expiresAt?: string | null;
   lastUsedAt?: string | null;
   revokedAt?: string | null;
   updatedAt: string;
@@ -481,6 +483,9 @@ export interface AuditLog {
   channel: string;
   action: string;
   target?: string | null;
+  tokenId?: number | null;
+  tokenName?: string | null;
+  statusCode?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -623,6 +628,7 @@ export interface KnowledgeSelect<T extends boolean = true> {
   reviewDue?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -704,6 +710,7 @@ export interface MediaSelect<T extends boolean = true> {
   _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;
@@ -825,6 +832,9 @@ export interface AuditLogsSelect<T extends boolean = true> {
   channel?: T;
   action?: T;
   target?: T;
+  tokenId?: T;
+  tokenName?: T;
+  statusCode?: T;
   updatedAt?: T;
   createdAt?: T;
 }

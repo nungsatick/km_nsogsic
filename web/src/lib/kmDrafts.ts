@@ -125,7 +125,7 @@ export async function readDraft(ctx: ApiCtx, id: string, cursor: string | null) 
 const sourceLine = (list: Source[]) => fromMarkdown(`แหล่งที่มา: ${list.map((x) => `\`${x.label.replace(/`/g, '')}\``).join(' ')}`)
 /** ทำในธุรกรรมเดียว แหล่งที่มาซ้ำหรือผิดพลาด = ไม่มีอะไรถูกบันทึก */
 async function transact<T>(ctx: ApiCtx, list: Source[], run: (req: Awaited<ReturnType<typeof createLocalReq>>) => Promise<{ kid: number; value: T }>): Promise<T> {
-  const req = await createLocalReq({ user: ctx.user ?? undefined }, ctx.payload)
+  const req = await createLocalReq({ user: ctx.user ?? undefined, context: { mcpDraftAudit: true } }, ctx.payload)
   await initTransaction(req)
   try {
     const { kid, value } = await run(req)

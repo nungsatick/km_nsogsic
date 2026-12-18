@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { AuditTargetCell } from '../src/components/admin/Stage'
 import { type Cond, FILTERS, readWhere, replaceFieldConditions, toWhere } from '../src/lib/filters'
 
 describe('แถบตัวกรอง', () => {
@@ -30,5 +33,29 @@ describe('แถบตัวกรอง', () => {
   it('ไม่มีตัวกรอง', () => {
     expect(readWhere(undefined, f)).toEqual({ conds: [], rest: [] })
     expect(toWhere([], [])).toBeUndefined()
+  })
+  it('กรองชื่อโทเคนแบบบางส่วนร่วมกับช่องทาง และเก็บจุลภาคในชื่อ', () => {
+    const filters = FILTERS.audit_logs
+    const channel: Cond = ['channel', 'in', 'mcp']
+    const name: Cond = ['tokenName', 'contains', 'เครื่องงาน, GSIC']
+    const where = toWhere([channel, name], [])
+    expect(readWhere(where, filters)).toEqual({ conds: [channel, name], rest: [] })
+    expect(readWhere(toWhere(replaceFieldConditions([channel, name], 'tokenName', []), []), filters).conds).toEqual([channel])
+  })
+})
+
+describe('ลิงก์ความรู้จากประวัติ MCP', () => {
+  const target = (action: string, cellData: string, statusCode?: number) =>
+    renderToStaticMarkup(createElement(AuditTargetCell, { cellData, rowData: { action, statusCode } }))
+
+  it('เปิดฉบับเผยแพร่หรือร่างจากรหัสเรื่อง รวมรายการเดิมที่ไม่มีรหัสผลลัพธ์', () => {
+    expect(target('mcp.read', '7QX2AB ตอน 1/1', 200)).toContain('href="/k/7QX2AB"')
+    expect(target('mcp.create', '223456 sha256:test')).toContain('href="/preview/223456?by=shortId"')
+    expect(target('mcp.draft', '7QX2AB ตอน 1/1', 200)).toContain('href="/preview/7QX2AB?by=shortId"')
+  })
+  it('แสดงผลที่ไม่สำเร็จ การกระทำอื่น หรือรหัสผิดรูปแบบเป็นข้อความ', () => {
+    expect(target('mcp.read', '7QX2AB', 404)).not.toContain('href=')
+    expect(target('mcp.search', '7QX2AB', 200)).not.toContain('href=')
+    expect(target('mcp.create', 'https://elsewhere.test', 200)).not.toContain('href=')
   })
 })

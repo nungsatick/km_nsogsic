@@ -15,7 +15,7 @@ export const ApiTokens: CollectionConfig = {
     { name: 'tokenHash', type: 'text', required: true, unique: true, index: true, hidden: true, access: { read: () => false } },
     // ปิดบัญชี รีเซ็ต 2FA ตั้งรหัสใหม่ หรือออกจากระบบทุกอุปกรณ์ ทำให้โทเคนเดิมใช้ไม่ได้ด้วย
     { name: 'sessionVersion', type: 'number', required: true },
-    { name: 'expiresAt', type: 'date', required: true },
+    { name: 'expiresAt', type: 'date' },
     { name: 'lastUsedAt', type: 'date' },
     { name: 'revokedAt', type: 'date' },
   ],
