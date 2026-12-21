@@ -120,6 +120,16 @@ button, input, select, textarea { font-family: inherit }
 .form { display: grid; gap: 8px }
 .form small { color: var(--muted) }
 .form .button { margin-top: 12px }
+.password-input { position: relative }
+.form .password-input input { width: 100%; padding-inline-end: 56px }
+.password-input input::-ms-reveal { display: none }
+.password-input button {
+  position: absolute; inset-inline-end: 4px; inset-block-start: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.password-input button:hover { background: var(--soft); color: var(--link) }
+.password-input button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px }
 .error { color: var(--error) }
 
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 24px } .scene { height: 340px } }

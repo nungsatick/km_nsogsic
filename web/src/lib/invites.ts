@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'crypto'
 import type { Payload, PayloadRequest } from 'payload'
 import type { User } from '../payload-types'
 import { KeycloakError, logoutAll, setPassword } from './keycloak'
+import { PASSWORD_MIN_LENGTH, PASSWORD_RULES } from './password-policy'
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex')
 const HOURS = { activate: 72, reset: 24 }
@@ -23,6 +24,8 @@ export async function issueInvite(payload: Payload, user: Pick<User, 'id' | 'use
 type Pool = { query: (q: string, v: unknown[]) => Promise<{ rows: { id: number; user_id: number; purpose: Purpose }[] }> }
 
 export async function redeemInvite(payload: Payload, token: string, username: string, password: string) {
+  const invalidPassword = { ok: false as const, error: `รหัสผ่านไม่ผ่านเงื่อนไข ต้องมี${PASSWORD_RULES} และแตกต่างจากชื่อผู้ใช้` }
+  if (password.length < PASSWORD_MIN_LENGTH) return invalidPassword
   const pool = (payload.db as unknown as { pool: Pool }).pool
   const bad = { ok: false as const, error: 'ลิงก์ใช้ไม่ได้ หมดอายุ หรือ username ไม่ตรง ติดต่อผู้ดูแลระบบเพื่อขอลิงก์ใหม่' }
   // จองลิงก์แบบ atomic กันการใช้พร้อมกันสองครั้ง และนับครั้งที่ลอง (เกิน 5 ใช้ไม่ได้)
@@ -48,7 +51,7 @@ export async function redeemInvite(payload: Payload, token: string, username: st
   } catch (e) {
     await release()
     if (e instanceof KeycloakError && e.status === 400)
-      return { ok: false as const, error: 'รหัสผ่านไม่ผ่านเงื่อนไข: อย่างน้อย 12 ตัว มีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และตัวเลข ไม่เหมือน username' }
+      return invalidPassword
     throw e
   }
 }

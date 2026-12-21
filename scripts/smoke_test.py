@@ -153,7 +153,7 @@ def keycloak():
     if realm.get("loginWithEmailAllowed"): problems.append("login ด้วยอีเมลได้")
     if not realm.get("bruteForceProtected") or realm.get("failureFactor") != 5: problems.append("กันเดารหัสไม่ตรง")
     if not (totp["enabled"] and totp["defaultAction"]): problems.append("ไม่บังคับ 2FA")
-    if "length(12)" not in realm.get("passwordPolicy", ""): problems.append("นโยบายรหัสผ่านไม่ตรง")
+    if "length(8)" not in realm.get("passwordPolicy", ""): problems.append("นโยบายรหัสผ่านไม่ตรง")
     clients = {c["clientId"] for c in http("GET", "http://localhost:8080/admin/realms/km/clients", headers=h)}
     for c in ("km-app", "km-admin-api"):
         if c not in clients: problems.append("ไม่มี client " + c)

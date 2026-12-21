@@ -523,7 +523,7 @@ volumes:
       <tr><td>index ค้นคำไทย + เวกเตอร์</td><td>ผ่าน</td><td>ค้นคำ “ชุดข้อมูล” เจอ และค้นด้วยเวกเตอร์ (HNSW, cosine) เจอในดัชนีเดียวกัน</td></tr>
       <tr><td>Redis</td><td>ผ่าน</td><td>8.10.3, ไม่มีรหัสผ่านถูกปฏิเสธ (NOAUTH)</td></tr>
       <tr><td>SeaweedFS S3</td><td>ผ่าน</td><td>สร้าง bucket, อัปโหลดไฟล์เนื้อหาภาษาไทย, อ่านกลับตรงกัน, ลบ (ยังไม่ได้ทดสอบชื่อไฟล์ภาษาไทย)</td></tr>
-      <tr><td>Keycloak realm km</td><td>ผ่าน</td><td>26.8.2, บังคับ 2FA, ปิดสมัครเอง, ปิดลืมรหัสผ่านเอง, ล็อกหลังผิด 5 ครั้ง, รหัสผ่าน 12 ตัว, ภาษาเริ่มต้นไทย, มี client km-app และ km-admin-api</td></tr>
+      <tr><td>Keycloak realm km</td><td>ผ่าน</td><td>26.8.2, บังคับ 2FA, ปิดสมัครเอง, ปิดลืมรหัสผ่านเอง, ล็อกหลังผิด 5 ครั้ง, รหัสผ่านขั้นต่ำ 8 ตัว, ภาษาเริ่มต้นไทย, มี client km-app และ km-admin-api</td></tr>
     </tbody>
   </table></div>
   <ul class="plain">
@@ -1100,7 +1100,7 @@ pnpm payload migrate:status</pre>
       <tr><td>ลืมรหัสผ่านด้วยตัวเอง</td><td>ปิด (<span class="mono">resetPasswordAllowed = false</span>) เพราะไม่มีอีเมล ให้ติดต่อ admin</td></tr>
       <tr><td>ชื่อที่ใช้ login</td><td>username เท่านั้น (<span class="mono">loginWithEmailAllowed = false</span>) ไม่บังคับมีอีเมล</td></tr>
       <tr><td>2FA</td><td>TOTP บังคับทุกคน, 6 หลัก, รอบ 30 วินาที, SHA1 (ค่าที่ Google Authenticator รองรับ)</td></tr>
-      <tr><td>นโยบายรหัสผ่าน</td><td>อย่างน้อย 12 ตัว, มีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และตัวเลข, ห้ามเหมือน username</td></tr>
+      <tr><td>นโยบายรหัสผ่าน</td><td>อย่างน้อย 8 ตัว, มีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และตัวเลข, ห้ามเหมือน username หน้าตั้งรหัสผ่านมีปุ่มเปิดหรือซ่อนรหัสผ่านแยกทั้งสองช่อง</td></tr>
       <tr><td>กันการเดารหัส</td><td>ผิด 5 ครั้งติดกัน ล็อกบัญชี 15 นาที</td></tr>
       <tr><td>Session</td><td>ไม่ใช้งาน 30 นาทีให้ login ใหม่, อยู่ในระบบได้สูงสุด 10 ชั่วโมง</td></tr>
       <tr><td>Flow ของ 2FA</td><td>ตั้งเป็นบังคับ (REQUIRED) ไม่ใช่แบบมีเงื่อนไข และปิดหน้า account ไม่ให้ผู้ใช้ลบ OTP เอง</td></tr>
