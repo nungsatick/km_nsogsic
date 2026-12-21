@@ -52,12 +52,12 @@ export default async function Home() {
           <p className="lede">คู่มือ บทเรียน และสูตรข้อมูลของศูนย์ฯ รวมไว้ที่เดียว ค้นด้วยภาษาไทยได้ทันที</p>
           <SearchBox />
           <p className="hero-actions">
-            <Link href="/search" className="button">ดูความรู้ทั้งหมด</Link>
+            <Link href="/search" prefetch={false} className="button">ดูความรู้ทั้งหมด</Link>
             {!user && <a href="/auth/login" className="button outline">เข้าสู่ระบบ</a>}
           </p>
           <ul className="rounds" aria-label="ทางลัดตามประเภท">
             {SHORTCUTS.map(([v, t, i]) => (
-              <li key={v}><Link href={`/search?type=${v}`} aria-label={t} title={t}><Icon name={i} size={20} /></Link></li>
+              <li key={v}><Link href={`/search?type=${v}`} prefetch={false} aria-label={t} title={t}><Icon name={i} size={20} /></Link></li>
             ))}
           </ul>
         </div>
@@ -84,7 +84,7 @@ export default async function Home() {
         <ul className="services">
           {cats.map((c, i) => (
             <li key={c.id}>
-              <Link href={`/search?category=${c.id}`} className="service">
+              <Link href={`/search?category=${c.id}`} prefetch={false} className="service">
                 {CATEGORY_ART.has(c.slug) ? (
                   <span className="service-icon service-illustration">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -109,14 +109,14 @@ export default async function Home() {
           <h2>ความรู้ใหม่และที่เพิ่งปรับปรุง</h2>
         </div>
         <nav className="filters-pill" aria-label="เลือกตามประเภท">
-          <Link href="/search" className="on">ทั้งหมด</Link>
-          {SHORTCUTS.map(([v, t]) => <Link key={v} href={`/search?type=${v}`}>{t}</Link>)}
+          <Link href="/search" prefetch={false} className="on">ทั้งหมด</Link>
+          {SHORTCUTS.map(([v, t]) => <Link key={v} href={`/search?type=${v}`} prefetch={false}>{t}</Link>)}
         </nav>
         {latest.docs.length ? (
           <ul className="portfolio">
             {latest.docs.map((k) => (
               <li key={k.id}>
-                <Link href={`/k/${k.shortId}`} className="work">
+                <Link href={`/k/${k.shortId}`} prefetch={false} className="work">
                   <span className="work-img">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/images/covers/cover-${k.type}.webp`} alt="" width={1200} height={900} loading="lazy" />

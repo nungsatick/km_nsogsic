@@ -15,7 +15,7 @@ export default async function Tokens() {
   const tokens = await listTokens(payload, await payload.findByID({ collection: 'users', id: user.id, depth: 0 }))
   return (
     <main className="narrow tokens">
-      <p><Link href="/me">← โปรไฟล์</Link></p>
+      <p><Link href="/me" prefetch={false}>← โปรไฟล์</Link></p>
       <h1>โทเคน MCP</h1>
       <p className="muted">ใช้ให้ Claude Desktop, Codex หรือแอปที่รองรับ MCP ค้นและอ่านความรู้แทนคุณ โทเคนทำได้ไม่เกินสิทธิ์ของคุณ และเผยแพร่แทนคุณไม่ได้</p>
       <p><a href="#mcp-setup">วิธีเชื่อมต่อ Claude Desktop, Codex และ Antigravity</a></p>

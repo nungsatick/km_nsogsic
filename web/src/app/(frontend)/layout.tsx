@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <a className="skip" href="#main">ข้ามไปเนื้อหา</a>
         <header className="top">
-          <Link href="/" className="brand">
+          <Link href="/" prefetch={false} className="brand">
             <Logo />
             <span><b>GSIC Knowledge Hub</b><small>คลังความรู้ ศูนย์สารสนเทศยุทธศาสตร์ภาครัฐ</small></span>
           </Link>

@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import * as oidc from 'openid-client'
 import { getPayload } from 'payload'
 import { getOidc } from '@/lib/keycloak'
-import { appUrl, cookieOptions, FLOW, IDLE, open, safePath, sealSession, SESSION } from '@/lib/session'
+import { appUrl, createSession, FLOW, loginCookies, open, safePath } from '@/lib/session'
 
 type Flow = { verifier: string; state: string; nonce: string; next: string }
 
@@ -32,8 +32,8 @@ export async function GET(req: NextRequest) {
     if (!user?.active) return fail('unknown or inactive account')
     await payload.update({ collection: 'users', id: user.id, data: { lastLoginAt: new Date().toISOString() }, context: { skipKeycloak: true } })
     await payload.create({ collection: 'audit_logs', data: { actor: user.id, channel: 'web', action: 'login', target: user.username } })
-    const session = { uid: user.id, v: user.sessionVersion ?? 0, start: Math.floor(Date.now() / 1000), idToken: tokens.id_token! }
-    jar.set(SESSION, await sealSession(session), cookieOptions(IDLE))
+    const session = createSession(user.id, user.sessionVersion ?? 0)
+    for (const cookie of await loginCookies(session, tokens.id_token!)) jar.set(cookie)
     return NextResponse.redirect(appUrl(safePath(flow.next)))
   } catch (e) {
     return fail(e instanceof Error ? `${e.name}: ${e.message}` : 'error')
