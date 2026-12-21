@@ -3,6 +3,7 @@ import type { Where } from 'payload'
 import React from 'react'
 import { ArticleView } from '@/components/ArticleView'
 import { Icon } from '@/components/Icon'
+import { blueprintLink } from '@/lib/blueprint-reference'
 import { getContext } from '@/lib/data'
 import { KNOWLEDGE_SHORT_ID, STATUSES } from '@/lib/options'
 
@@ -25,6 +26,7 @@ export default async function Preview({ params, searchParams }: {
   return (
     <ArticleView
       k={k}
+      referenceUrl={await blueprintLink(payload, user, k)}
       banner={
         <p className="note" role="status">
           <Icon name="warning" />

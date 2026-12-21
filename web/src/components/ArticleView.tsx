@@ -15,7 +15,7 @@ export type ArticleKnowledge = Pick<Knowledge, 'title' | 'summary' | 'accessLeve
 type Views = { views: number; readers: number }
 const n = (x: number) => x.toLocaleString('th-TH')
 
-export function ArticleView({ k, banner, views, rating, children }: { k: ArticleKnowledge; banner?: React.ReactNode; views?: Views; rating?: Pick<Brief, 'avg' | 'ratings'>; children?: React.ReactNode }) {
+export function ArticleView({ k, banner, views, rating, referenceUrl, children }: { k: ArticleKnowledge; banner?: React.ReactNode; views?: Views; rating?: Pick<Brief, 'avg' | 'ratings'>; referenceUrl?: string; children?: React.ReactNode }) {
   const cat = k.category && typeof k.category === 'object' ? k.category : null
   const owner = k.owner && typeof k.owner === 'object' ? k.owner.name : ''
   const meta = [
@@ -58,11 +58,12 @@ export function ArticleView({ k, banner, views, rating, children }: { k: Article
           <ul>{k.datasets.map((d) => <li key={d.id}>{d.title} <code>{d.ref}</code></li>)}</ul>
         </section>
       )}
-      {!!k.attachments?.length && (
+      {(referenceUrl || !!k.attachments?.length) && (
         <section>
           <h2>ไฟล์แนบ</h2>
           <ul className="files">
-            {k.attachments.map(
+            {referenceUrl && <li><a href={referenceUrl}><Icon name="file" />เปิดพิมพ์เขียวฉบับเต็ม (HTML)</a></li>}
+            {k.attachments?.map(
               (f) => typeof f === 'object' && f.url && (
                 <li key={f.id}><a href={f.url}><Icon name="file" />{f.alt || f.filename}</a></li>
               ),

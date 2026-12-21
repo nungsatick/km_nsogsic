@@ -4,6 +4,7 @@ import React, { cache } from 'react'
 import { ArticleView } from '@/components/ArticleView'
 import { KnowledgeCard } from '@/components/Card'
 import { Rating, ViewBeacon } from '@/components/Rating'
+import { blueprintLink } from '@/lib/blueprint-reference'
 import { findKnowledge, getContext } from '@/lib/data'
 import { briefs, isInsider, myRating, summary } from '@/lib/stats'
 
@@ -33,15 +34,16 @@ export default async function Page({ params }: Props) {
   const cat = k.category && typeof k.category === 'object' ? k.category.id : null
   const { payload, user } = await getContext()
   const uid = user ? Number(user.id) : undefined
-  const [related, sum, mine] = await Promise.all([
+  const [related, sum, mine, referenceUrl] = await Promise.all([
     cat ? findKnowledge([{ category: { equals: cat } }, { id: { not_equals: k.id } }], 3) : null,
     summary(payload, k),
     uid != null ? myRating(payload, k, uid) : null,
+    blueprintLink(payload, user, k),
   ])
   const cards = related?.docs.length ? await briefs(payload, related.docs.map((x) => x.id)) : null
   const mode = !user ? 'guest' : k.stage === 'archived' ? 'archived' : isInsider(uid, k) ? 'insider' : 'ok'
   return (
-    <ArticleView k={k} views={{ views: sum.views, readers: sum.readers90 }} rating={sum}>
+    <ArticleView k={k} views={{ views: sum.views, readers: sum.readers90 }} rating={sum} referenceUrl={referenceUrl}>
       <ViewBeacon id={k.shortId!} />
       <Rating id={k.shortId!} sum={sum} mode={mode} mine={mine && { stars: mine.stars, reason: mine.reason, note: mine.note, reused: mine.reused, reuseContext: mine.reuseContext, timeSavedHours: mine.timeSavedHours }} />
       <p className="small muted">ลิงก์ถาวร <code>{process.env.APP_URL}/k/{k.shortId}</code></p>
