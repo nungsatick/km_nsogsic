@@ -1225,6 +1225,16 @@ pnpm payload migrate:status</pre>
     <li><b>เปิดความรู้จากประวัติ:</b> กดรหัสเรื่องในคอลัมน์ “เป้าหมาย” เพื่อเปิดฉบับเผยแพร่จากรายการอ่านความรู้ หรือเปิดหน้าดูตัวอย่างจากรายการสร้างและอ่านร่าง ระบบใช้สิทธิ์ของหน้าปลายทางตามปกติ ตัวกรองชื่อโทเคนใช้กับรายการที่บันทึกชื่อไว้</li>
   </ul>
 
+  <h3 id="mcp-token-management">ออกและเพิกถอนโทเคนจากหน้าเว็บ</h3>
+  <p>หน้า <span class="mono">/me/tokens</span> เปลี่ยนจาก Next.js Server Action มาใช้ REST JSON สำหรับจัดการโทเคน ส่วน <span class="mono">/api/km/v1/*</span> ยังเป็น API ที่โปรแกรม MCP เรียกด้วย Bearer token ตามเดิม</p>
+  <ul class="plain">
+    <li><span class="mono">POST /api/km/tokens</span> รับชื่อ อายุ และขอบเขต ส่งค่าโทเคนกลับเฉพาะตอนออกใหม่ หน้าเว็บแสดงให้คัดลอกครั้งเดียว และฐานข้อมูลเก็บเฉพาะค่า hash</li>
+    <li><span class="mono">DELETE /api/km/tokens/{id}</span> ให้เจ้าของเพิกถอนโทเคนที่ยังใช้งานได้ เมื่อเพิกถอนแล้ว คำขอ MCP ครั้งถัดไปจะถูกปฏิเสธ</li>
+    <li>ทั้งสองเส้นทางตรวจเซสชัน สถานะบัญชี และต้นทางคำขอ (<span class="mono">Origin</span>) ตามที่อยู่เว็บ ตอบกลับด้วย <span class="mono">Cache-Control: no-store</span> ระบบตรวจสิทธิ์เขียนร่างตอนออกโทเคนและบันทึกกิจกรรม <span class="mono">token.create</span> กับ <span class="mono">token.revoke</span> ในประวัติการใช้งาน</li>
+  </ul>
+  <p><b>ผลทดสอบบน localhost:</b> ออกและเพิกถอนผ่านหน้าเว็บได้ รายการอัปเดตทันที คำขอจากต้นทางอื่นและคำขอที่ไม่มีเซสชันถูกปฏิเสธ บัญชีอื่นเพิกถอนแทนเจ้าของไม่ได้ และ KM API ตอบ <span class="mono">401</span> เมื่อใช้โทเคนที่เพิกถอนแล้ว</p>
+  <p><b>ผลบนเซิร์ฟเวอร์จริง:</b> ผู้ดูแลยืนยันว่าออกโทเคนผ่าน <a href="https://kmgsic.gdcatalog.go.th/me/tokens">หน้าโทเคน MCP</a> ได้แล้วหลังปรับเป็น REST JSON ส่วนการเพิกถอนและการใช้โทเคนใหม่กับ MCP บนโดเมนจริงยังรอยืนยันผล</p>
+
   <h3 id="mcp-local-setup">โปรเจกต์แยกและการรันบนเครื่อง</h3>
   <p>มี <span class="mono">pyproject.toml</span>, <span class="mono">uv.lock</span> และคำสั่ง <span class="mono">km-gsic-mcp</span> ของตัวเอง ใช้ SDK ดูแลการสื่อสาร MCP แล้วแยกตัวเรียก KM API, นิยามเครื่องมือและชุดข้อมูลจำลอง ใช้ <span class="mono">stdout</span> เฉพาะข้อความ MCP แบบ UTF-8 ตามข้อกำหนดของ <span class="mono">stdio</span></p>
   <pre class="code">uv run --project "C:\path\to\km-gsic-mcp" --locked km-gsic-mcp</pre>
