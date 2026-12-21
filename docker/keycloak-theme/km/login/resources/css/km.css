@@ -43,7 +43,9 @@ body, button, input, select, h1, label, p { font-family: 'KM Thai', 'Noto Sans T
   .pf-v5-c-login { padding-left: 44vw }
 }
 /* รหัส 2FA 6 ช่อง (js/otp.js) */
-#kc-totp-settings-form .pf-v5-c-form__group[hidden], #kc-totp-settings p[hidden] { display: none !important }
+#kc-totp-settings-form > div[hidden],
+#kc-totp-settings-form > div:has(#userLabel),
+#kc-totp-settings > li:last-child > p + p { display: none !important }
 .otp-shell { display: block !important; border: 0; background: none !important; --pf-v5-c-form-control--before--BorderWidth: 0; --pf-v5-c-form-control--after--BorderBottomWidth: 0 }
 .otp-shell::before, .otp-shell::after { display: none !important }
 .otp-shell .pf-v5-c-form-control__utilities { display: none }

@@ -6,9 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (input.id === 'totp') {
     const device = input.form.elements.namedItem('userLabel')
     if (device instanceof HTMLInputElement) {
-      device.value = `Authenticator ${crypto.randomUUID()}`
-      device.closest('.pf-v5-c-form__group')?.setAttribute('hidden', '')
-      document.querySelector('#kc-totp-settings > li:last-child > p + p')?.setAttribute('hidden', '')
+      // Keycloak ต้องมีชื่อที่ไม่ซ้ำเมื่อบัญชีมี OTP อยู่แล้ว
+      const suffix = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('')
+      device.value = `Authenticator ${suffix}`
+      device.closest('#kc-totp-settings-form > div')?.setAttribute('hidden', '')
+      device.type = 'hidden'
     }
   }
   const box = document.createElement('div')
