@@ -194,7 +194,11 @@ check("รีเซ็ต 2FA แล้วต้องสแกน QR ใหม�
 
 _, r = b.post(f"/api/users/{uid}/reset-link")
 NEW = PASSWORD + "Z9"
-check("ลิงก์ตั้งรหัสผ่านใหม่ใช้ได้", activate(r["url"], u, NEW)[0] == 200 and not w.me())
+reset_link = r["url"]
+reset_username = urllib.parse.parse_qs(urllib.parse.urlsplit(reset_link).fragment).get("username", [""])[0]
+check("ลิงก์ตั้งรหัสผ่านใหม่ระบุ username ของผู้ใช้", reset_username == u)
+check("ลิงก์ตั้งรหัสผ่านใหม่ใช้กับ username อื่นไม่ได้", activate(reset_link, admin, NEW)[0] == 400)
+check("ลิงก์ตั้งรหัสผ่านใหม่ใช้ได้", activate(reset_link, reset_username, NEW)[0] == 200 and not w.me())
 w, _, page, _ = login(u, PASSWORD, wotp2)
 check("รหัสเก่าใช้ไม่ได้", not w.me())
 w, _, _, _ = login(u, NEW, wotp2)

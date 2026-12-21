@@ -17,7 +17,7 @@ export async function issueInvite(payload: Payload, user: Pick<User, 'id' | 'use
   const expiresAt = new Date(now.getTime() + HOURS[purpose] * 3600_000).toISOString()
   await payload.create({ collection: 'invites', data: { user: userId, purpose, tokenHash: hash(token), expiresAt, createdBy, attempts: 0 }, req })
   // ใช้ fragment เพื่อให้ token และ username ไม่อยู่ใน URL ที่เว็บเซิร์ฟเวอร์ได้รับ
-  const fragment = purpose === 'activate' ? new URLSearchParams({ token, username: user.username }).toString() : token
+  const fragment = new URLSearchParams({ token, username: user.username }).toString()
   return { url: `${process.env.APP_URL}/activate#${fragment}`, expiresAt }
 }
 
