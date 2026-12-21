@@ -1,6 +1,6 @@
 'use client'
-import React, { useActionState, useState } from 'react'
-import { rate, type RateState } from '@/app/(frontend)/k/[id]/actions'
+import { useRouter } from 'next/navigation'
+import React, { useState, useTransition } from 'react'
 import { formatRating, Stars } from './RatingStars'
 
 export const STAR_TEXT = ['ใช้ไม่ได้ หรือข้อมูลผิด', 'ช่วยได้น้อย', 'พอใช้', 'ช่วยได้ดี', 'ช่วยได้มาก นำไปใช้ได้ทันที']
@@ -9,14 +9,52 @@ const REASONS: [string, string][] = [['outdated', 'ล้าสมัย'], ['wr
 export type Mine = { stars: number; reason?: string | null; note?: string | null; reused?: boolean | null; reuseContext?: string | null; timeSavedHours?: number | null } | null
 type Sum = { ratings: number; avg: number | null; dist: number[]; edition: number; current: { ratings: number; avg: number | null }; reused: number; hoursSaved: number }
 type Props = { id: string; sum: Sum; mine: Mine; mode: 'ok' | 'guest' | 'insider' | 'archived' }
+const retryMessage = 'บันทึกคะแนนไม่สำเร็จ กรุณาลองอีกครั้ง'
 
 export function Rating({ id, sum, mine, mode }: Props) {
-  const [state, act, busy] = useActionState<RateState, FormData>(rate, {})
+  const router = useRouter()
+  const [state, setState] = useState<{ ok?: boolean; error?: string }>({})
+  const [busy, startTransition] = useTransition()
   const [stars, setStars] = useState(mine?.stars ?? 0)
   const [hover, setHover] = useState(0)
   const [reused, setReused] = useState(Boolean(mine?.reused))
   const shown = hover || stars
   const total = sum.dist.reduce((a, b) => a + b, 0)
+  const path = `/k/${id}/rating`
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const fields = new FormData(event.currentTarget)
+    const hours = fields.get('timeSavedHours')
+    setState({})
+    startTransition(async () => {
+      try {
+        const res = await fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            stars: Number(fields.get('stars')),
+            reason: fields.get('reason'),
+            note: fields.get('note'),
+            reused: fields.get('reused') === 'on',
+            reuseContext: fields.get('reuseContext'),
+            timeSavedHours: hours ? Number(hours) : null,
+          }),
+        })
+        const result = await res.json()
+        if (!res.ok || result?.ok !== true) {
+          setState({ error: result?.error ?? retryMessage })
+          return
+        }
+        setState({ ok: true })
+        router.refresh()
+      } catch {
+        setState({ error: retryMessage })
+      }
+    })
+  }
+
   return (
     <section className="rating" aria-labelledby="rating-h">
       <h2 id="rating-h">คะแนนความรู้นี้</h2>
@@ -51,8 +89,7 @@ export function Rating({ id, sum, mine, mode }: Props) {
         {mode === 'insider' && <p className="rating-note muted">คุณเป็นผู้เขียนหรือผู้ตรวจของเรื่องนี้ จึงให้คะแนนไม่ได้</p>}
         {mode === 'archived' && <p className="rating-note muted">ความรู้นี้เลิกใช้แล้ว ปิดการให้คะแนน</p>}
         {mode === 'ok' && (
-          <form action={act} className="rating-form">
-            <input type="hidden" name="id" value={id} />
+          <form action={path} method="post" onSubmit={submit} className="rating-form">
             <fieldset>
               <legend>{mine ? 'คะแนนของคุณ (แก้ได้)' : 'ความรู้นี้ช่วยคุณได้แค่ไหน'}</legend>
               <div className="star-pick" onMouseLeave={() => setHover(0)}>
