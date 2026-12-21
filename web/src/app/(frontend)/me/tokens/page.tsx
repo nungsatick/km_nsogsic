@@ -3,8 +3,7 @@ import { redirect } from 'next/navigation'
 import React from 'react'
 import { canDraft, CONTINUOUS, DAYS, listTokens } from '@/lib/apiTokens'
 import { getContext } from '@/lib/data'
-import { revoke } from './actions'
-import { TokenForm } from './form'
+import { RevokeTokenButton, TokenForm } from './form'
 import { McpSetupGuide } from './setup-guide'
 
 export const metadata = { title: 'โทเคน MCP' }
@@ -30,10 +29,7 @@ export default async function Tokens() {
                 <strong>{t.name}</strong>
                 <p className="small muted">{t.scope === 'draft' ? 'อ่านและเขียนร่าง' : 'อ่านอย่างเดียว'} · {t.expiresAt ? `หมดอายุ ${date(t.expiresAt)}` : 'ใช้งานต่อเนื่อง (ไม่มีวันหมดอายุ)'} · {t.lastUsedAt ? `ใช้ล่าสุด ${date(t.lastUsedAt)}` : 'ยังไม่เคยใช้'}</p>
               </div>
-              <form action={revoke}>
-                <input type="hidden" name="id" value={t.id} />
-                <button className="button ghost" aria-label={`เพิกถอน ${t.name}`}>เพิกถอน</button>
-              </form>
+              <RevokeTokenButton id={t.id} name={t.name} />
             </li>
           ))}
         </ul>

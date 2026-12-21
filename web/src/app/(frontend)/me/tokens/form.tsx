@@ -1,10 +1,49 @@
 'use client'
-import React, { useActionState, useState } from 'react'
-import { create, type State } from './actions'
+import { useRouter } from 'next/navigation'
+import React, { useState, useTransition } from 'react'
+
+const tokenPath = '/api/km/tokens'
+const retry = 'ระบบขัดข้อง ลองใหม่อีกครั้ง'
 
 export function TokenForm({ days, continuous, draft }: { days: number[]; continuous: string; draft: boolean }) {
-  const [state, act, busy] = useActionState<State, FormData>(create, {})
+  const router = useRouter()
+  const [state, setState] = useState<{ token?: string; error?: string }>({})
+  const [busy, startTransition] = useTransition()
   const [msg, setMsg] = useState('')
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const duration = fields.get('days')
+    setMsg('')
+    setState({})
+    startTransition(async () => {
+      try {
+        const res = await fetch(tokenPath, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: fields.get('name'),
+            days: duration === continuous ? continuous : Number(duration),
+            scope: fields.get('scope') ?? 'read',
+          }),
+        })
+        const result = await res.json()
+        if (!res.ok) {
+          setState({ error: result.error ?? retry })
+          return
+        }
+        form.reset()
+        setState({ token: result.token })
+        router.refresh()
+      } catch {
+        setState({ error: retry })
+      }
+    })
+  }
+
   const copy = () =>
     navigator.clipboard.writeText(state.token!).then(
       () => setMsg('คัดลอกแล้ว'),
@@ -12,7 +51,7 @@ export function TokenForm({ days, continuous, draft }: { days: number[]; continu
     )
   return (
     <>
-      <form action={act} className="form" onSubmit={() => setMsg('')}>
+      <form className="form" onSubmit={submit}>
         <label htmlFor="t-name">ชื่อโทเคน</label>
         <input id="t-name" name="name" required maxLength={60} placeholder="เช่น Claude เครื่องที่ทำงาน" autoComplete="off" />
         <label htmlFor="t-days">อายุ</label>
@@ -41,5 +80,37 @@ export function TokenForm({ days, continuous, draft }: { days: number[]; continu
         </div>
       )}
     </>
+  )
+}
+
+export function RevokeTokenButton({ id, name }: { id: number; name: string }) {
+  const router = useRouter()
+  const [busy, startTransition] = useTransition()
+  const [error, setError] = useState('')
+
+  function revoke() {
+    setError('')
+    startTransition(async () => {
+      try {
+        const res = await fetch(`${tokenPath}/${id}`, { method: 'DELETE' })
+        if (!res.ok) {
+          const result = await res.json()
+          setError(result.error ?? retry)
+          return
+        }
+        router.refresh()
+      } catch {
+        setError(retry)
+      }
+    })
+  }
+
+  return (
+    <div>
+      <button type="button" className="button ghost" disabled={busy} aria-label={`เพิกถอน ${name}`} onClick={revoke}>
+        {busy ? 'กำลังเพิกถอน' : 'เพิกถอน'}
+      </button>
+      {error && <p className="small" role="alert">{error}</p>}
+    </div>
   )
 }
