@@ -136,7 +136,7 @@ html{scroll-behavior:smooth}
   <div class="eyebrow">Knowledge Management Platform · Blueprint v0.2</div>
   <h1>พิมพ์เขียวคลังความรู้ ศูนย์สารสนเทศยุทธศาสตร์ภาครัฐ</h1>
   <p class="lede">แนวทางออกแบบแพลตฟอร์มจัดการความรู้ ตั้งแต่กระบวนการ KM ระบบหน้าบ้าน ระบบหลังบ้าน เทคโนโลยี รูปแบบเนื้อหา ไปจนถึงการกำกับดูแลและแผนดำเนินงาน 12 เดือน</p>
-  <div class="meta"><span><b>สถานะ</b> ร่างเพื่อหารือ</span><span><b>อ้างอิงกรอบ</b> กระบวนการ KM 7 ขั้นของ ก.พ.ร. · PMQA 4.0 หมวด 4 · SECI</span><span><b>ปรับปรุง</b> 6 ธ.ค. 2569</span></div>
+  <div class="meta"><span><b>สถานะ</b> ร่างเพื่อหารือ</span><span><b>อ้างอิงกรอบ</b> กระบวนการ KM 7 ขั้นของ ก.พ.ร. · PMQA 4.0 หมวด 4 · SECI</span><span><b>ปรับปรุง</b> <time datetime="2026-12-21">21 ธ.ค. 2569</time></span></div>
 </header>
 
 <!-- ============ 1 ============ -->
@@ -940,7 +940,7 @@ pnpm payload migrate:status</pre>
   <p>รอบการกำกับ: ทีม KM ประชุมรายเดือนดูคิวตรวจและช่องว่างความรู้, รายงานผลรายไตรมาสต่อ CKO, จัด KM Day ปีละครั้งเพื่อมอบรางวัลความรู้ที่ถูกนำไปใช้มากที่สุด</p>
 
   <h3>สิทธิ์การแก้ไขตามกลุ่มงาน</h3>
-  <p>ความรู้ทุกชิ้นมีเจ้าของสองชั้น คือ <b>กลุ่มงานเจ้าของ</b> และ <b>บุคคลเจ้าของ</b> ในกลุ่มนั้น บุคคลเจ้าของตั้งเป็นผู้สร้างโดยอัตโนมัติ สิทธิ์อ่านยังเป็นไปตามชั้นการเข้าถึง ส่วนสิทธิ์แก้ไขขึ้นกับบทบาทและว่าผู้ใช้อยู่กลุ่มเดียวกับเจ้าของหรือไม่ ตารางนี้ตรงกับที่ระบบบังคับจริง (ปรับปรุง 6 ธ.ค. 2569) ผู้อ่าน (reader) แก้ไม่ได้ทุกกรณี</p>
+  <p>ความรู้ทุกชิ้นมี <b>กลุ่มงานเจ้าของ</b> และ <b>บุคคลเจ้าของ</b> เมื่อสร้างร่างผ่านเว็บหรือ MCP ระบบตั้งผู้สร้างเป็นบุคคลเจ้าของ และใช้กลุ่มงานเจ้าของหมวดที่เลือกเป็นกลุ่มงานเจ้าของร่าง สิทธิ์อ่านขึ้นกับชั้นการเข้าถึง ส่วนสิทธิ์แก้ไขขึ้นกับบทบาทและความสัมพันธ์กับเจ้าของตามตารางด้านล่าง ผู้อ่าน (reader) แก้ไม่ได้ทุกกรณี</p>
   <div class="tbl"><table>
     <thead><tr><th>การกระทำ</th><th>สมาชิกกลุ่มเจ้าของ</th><th>คนต่างกลุ่ม</th><th>ผู้ตรวจของกลุ่มเจ้าของ</th><th>ทีม KM</th><th>ผู้ดูแลระบบ</th></tr></thead>
     <tbody>
@@ -1158,22 +1158,30 @@ pnpm payload migrate:status</pre>
         <line class="e" x1="615" y1="100" x2="615" y2="148" marker-end="url(#ah6)"/><text class="l" x="623" y="130">บันทึก</text>
       </svg>
     </div>
-    <figcaption>km-gsic-mcp ไม่ต่อฐานข้อมูลและไม่ตัดสินสิทธิ์เอง KM API ตรวจสิทธิ์ ชั้นข้อมูล และสถานะเผยแพร่ด้วยกติกาชุดเดียวกับหน้าเว็บ</figcaption>
+    <figcaption>km-gsic-mcp เรียก KM API เพื่อค้นฉบับเผยแพร่หรือค้นฉบับล่าสุดตามสถานะในหลังบ้าน KM API ตรวจสิทธิ์บัญชี ชั้นข้อมูล และขอบเขตโทเคนก่อนคืนผล</figcaption>
   </figure>
   <p>เซิร์ฟเวอร์ใช้โปรโตคอล MCP มาตรฐานและเรียกเฉพาะ KM API จึงทำงานได้โดยไม่ต้องมี API key หรือ Subscription ของ OpenAI, Anthropic หรือค่ายโมเดลอื่น ส่วนบัญชีและแพ็กเกจสำหรับใช้โมเดลขึ้นอยู่กับแอปที่ผู้ใช้เลือก ต้องตรวจความเข้ากันได้กับโพรโทคอลของทั้งสองแอปก่อนล็อกเวอร์ชันที่รองรับ</p>
   <p><b>เวอร์ชันโพรโทคอล:</b> ข้อกำหนด MCP รุ่น 2026-07-28 ตัดขั้น <span class="mono">initialize</span> ทำงานแบบไม่มีสถานะ และบังคับให้มี <span class="mono">server/discover</span> ส่วนรุ่น 2025-11-25 ยังใช้ <span class="mono">initialize</span> แอปแต่ละตัวอาจใช้คนละรุ่น เซิร์ฟเวอร์จึงต้องรองรับทั้งสองแบบ</p>
   <p><b>ตัดสินใจแล้ว (2 ธ.ค. 2569):</b> ใช้ MCP Python SDK ทางการ (<span class="mono">mcp</span> 2.3.0 สัญญาอนุญาต MIT ไม่ผูกกับค่ายโมเดลใด) ทดสอบด้วยเซิร์ฟเวอร์ตัวอย่างสองเครื่องมือบน Python 3.13 และ Windows ผ่าน <span class="mono">stdio</span> แล้ว โค้ดชุดเดียวตอบได้ทั้งรุ่น 2025-11-25 และ 2026-07-28 รับส่งข้อความไทยถูกต้อง ส่งผลทั้งแบบมีโครงสร้างและแบบข้อความ และปฏิเสธ <span class="mono">limit</span> เกิน 20 กับโพรโทคอลที่ไม่รู้จัก ยังต้องทดสอบกับ Claude Desktop และ Codex จริงในช่วงนำร่อง</p>
 
-  <h3 id="mcp-read-tools">รุ่นแรก: เครื่องมือ MCP</h3>
+  <h3 id="mcp-read-tools">เครื่องมือค้นและอ่านผ่าน MCP</h3>
   <div class="tbl"><table>
     <thead><tr><th>เครื่องมือ</th><th>ข้อมูลเข้า</th><th>ผลลัพธ์</th></tr></thead>
     <tbody>
       <tr><td class="mono">km_search</td><td><span class="mono">query</span> ภาษาไทยหรืออังกฤษ ตัวกรองเสริม <span class="mono">type</span>, <span class="mono">category</span>, <span class="mono">unit</span> (กลุ่มงาน), <span class="mono">year</span> และ <span class="mono">cursor</span> สำหรับหน้าถัดไป กำหนด <span class="mono">limit</span> เริ่มต้น 5 สูงสุด 20</td><td>รายการ <span class="mono">id</span>, ชื่อเรื่อง, ประเภท, หมวด, กลุ่มงานเจ้าของ, ข้อความสั้น, วันที่ปรับปรุง, <span class="mono">review_status</span> และลิงก์ถาวร พร้อม <span class="mono">next_cursor</span> ถ้ามี</td></tr>
       <tr><td class="mono">km_get_knowledge</td><td><span class="mono">id</span> จากผลค้น และ <span class="mono">cursor</span> สำหรับอ่านต่อ</td><td>Markdown ของฉบับเผยแพร่ พร้อมชื่อเรื่อง เวอร์ชัน วันที่ปรับปรุง วันทบทวน <span class="mono">review_status</span> ลิงก์ถาวร และ <span class="mono">next_cursor</span> ถ้ามี</td></tr>
+      <tr><td class="mono"><a href="#mcp-workflow-search">km_search_workflow</a></td><td><span class="mono">query</span> ค้นในชื่อ สรุป หรือรหัสความรู้ ไม่ระบุเพื่อดูรายการล่าสุด เลือกหลายสถานะด้วย <span class="mono">stages</span> กำหนด <span class="mono">limit</span> 1–20 ค่าเริ่มต้น 10 และใช้ <span class="mono">cursor</span> สำหรับหน้าถัดไป</td><td>ผลค้นจากฉบับล่าสุดพร้อมชื่อ สรุป รหัส สถานะ ชั้นการเข้าถึง วันที่แก้ไข ลิงก์หลังบ้าน จำนวนทั้งหมด และ <span class="mono">next_cursor</span> ถ้ามี</td></tr>
     </tbody>
   </table></div>
   <p>เช่น ผู้ใช้ถามว่า “มีคู่มือนำเข้าชุดข้อมูลจังหวัดเข้า gdcatalog ไหม” แอปเรียก <span class="mono">km_search</span> แล้วนำ <span class="mono">id</span> ไปเรียก <span class="mono">km_get_knowledge</span> เพื่ออ่านและตอบพร้อมลิงก์ต้นฉบับ ทั้งสองเครื่องมือประกาศว่าอ่านอย่างเดียวและส่งผลทั้งแบบมีโครงสร้างและแบบข้อความ ให้แอปใช้ข้อความจากคลังเป็นข้อมูลอ้างอิงเท่านั้น</p>
-  <p><span class="mono">id</span> คือ <span class="mono">shortId</span> ตัวเดียวกับ<a href="#embed">ลิงก์ถาวร</a> (<span class="mono">/k/7QX2</span>) และใช้เกณฑ์เดียวกับ<a href="#search">หลักการใช้ AI</a>: ความรู้ที่ถึงรอบทบทวนยังค้นได้แต่ระบุสถานะให้เห็น ส่วนความรู้ที่เลิกใช้หรือเลยรอบทบทวนเกิน 90 วันไม่ส่งผ่าน MCP</p>
+  <p><span class="mono">id</span> คือ <span class="mono">shortId</span> ตัวเดียวกับ<a href="#embed">ลิงก์ถาวร</a> (<span class="mono">/k/7QX2</span>) การค้นฉบับเผยแพร่ด้วย <span class="mono">km_search</span> ใช้<a href="#search">เกณฑ์เดียวกับการค้นเพื่อใช้กับ AI</a> เรื่องที่ถึงรอบทบทวนยังค้นได้พร้อมป้ายสถานะ ส่วนเรื่องเลิกใช้หรือเลยรอบทบทวนเกิน 90 วันจะถูกกรองออกจากการค้นฉบับเผยแพร่</p>
+
+  <h3 id="mcp-workflow-search">ค้นความรู้ตามสถานะในหลังบ้าน</h3>
+  <p><span class="mono">km_search_workflow</span> อ่านข้อมูลสรุปจากฉบับล่าสุดตามสิทธิ์อ่านของบัญชีและเพดานชั้นข้อมูล <span class="mono">KM_MCP_LEVELS</span> เครื่องมือนี้อ่านอย่างเดียวและต้องใช้โทเคนขอบเขต “อ่าน และสร้างหรือต่อเติมร่าง” จากบัญชีที่มีสิทธิ์เขียนร่าง ระบบข้ามรายการในถังขยะและเรียงจากรายการที่แก้ไขล่าสุด</p>
+  <p>เลือกได้ทั้งหกสถานะ ได้แก่ ร่าง (<span class="mono">draft</span>), รอตรวจ (<span class="mono">in_review</span>), ผ่านการตรวจความถูกต้อง (<span class="mono">approved</span>), เผยแพร่ (<span class="mono">published</span>), ถึงรอบทบทวน (<span class="mono">review_due</span>) และเลิกใช้ (<span class="mono">archived</span>) หากเว้น <span class="mono">stages</span> ว่าง ระบบจะค้นครบทั้งหกสถานะตามสิทธิ์</p>
+  <p>ตัวอย่างคำขอ “ค้นความรู้ที่เผยแพร่หรือเลิกใช้เกี่ยวกับ CKAN” ส่งข้อมูลเข้าให้เครื่องมือดังนี้</p>
+  <pre><code>{"query":"CKAN","stages":["published","archived"],"limit":10}</code></pre>
+  <p>เปิดลิงก์หลังบ้านจากผลค้นเพื่อดูรายการตามสิทธิ์ของบัญชี หากมี <span class="mono">next_cursor</span> ให้ส่งเป็น <span class="mono">cursor</span> โดยใช้คำค้น สถานะ และจำนวนรายการต่อหน้าเดิม</p>
 
   <h3 id="mcp-draft-tools">เครื่องมือจัดทำร่างที่มีแล้ว</h3>
   <div class="tbl"><table>
@@ -1208,6 +1216,7 @@ pnpm payload migrate:status</pre>
     <thead><tr><th>API</th><th>หน้าที่ของระบบหลัก</th></tr></thead>
     <tbody>
       <tr><td class="mono">GET /api/km/v1/knowledge/search</td><td>ใช้ระบบค้นของเว็บ กรองสิทธิ์ ชั้นข้อมูล และสถานะเผยแพร่ก่อนคืนชื่อเรื่องหรือสร้างข้อความสั้น ส่งผลเป็นหน้า หากไม่พบผลให้คืนรายการว่าง</td></tr>
+      <tr><td class="mono">GET /api/km/v1/knowledge/workflow</td><td>รับ <span class="mono">query</span>, <span class="mono">limit</span> และ <span class="mono">cursor</span> เมื่อเลือกหลายสถานะให้ส่ง <span class="mono">stage</span> ซ้ำ เช่น <span class="mono">stage=published&amp;stage=archived</span> ระบบตรวจขอบเขตโทเคนและสิทธิ์อ่าน แล้วบันทึกกิจกรรม <span class="mono">mcp.workflow_search</span></td></tr>
       <tr><td class="mono">GET /api/km/v1/knowledge/{id}</td><td>ตรวจสิทธิ์ทุกครั้งแม้เปิดด้วย id โดยตรง ส่ง Markdown จากฉบับเผยแพร่ แบ่งตามหัวข้อเมื่อเนื้อหายาว และผูกตัวชี้อ่านต่อกับเอกสารและเวอร์ชันเดียวกัน</td></tr>
       <tr><td class="mono">GET /api/km/v1/drafts/{id}</td><td>คืนข้อมูลร่าง Markdown และ <span class="mono">version</span> สำหรับใช้แก้ไข</td></tr>
       <tr><td class="mono">POST /api/km/v1/drafts/{id}/images</td><td>รับ <span class="mono">version</span> พร้อม <span class="mono">image, alt, caption?</span> สำหรับภาพเดียว หรือ <span class="mono">images</span> เป็นรายการของฟิลด์ชุดเดียวกัน ภาพส่งแบบ Base64 ฝังทุกภาพตามลำดับแล้วคืนข้อมูลภาพ เวอร์ชันใหม่ และ <span class="mono">preview_url</span></td></tr>
