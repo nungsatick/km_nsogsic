@@ -1,13 +1,14 @@
 import config from '@payload-config'
 import { randomBytes } from 'crypto'
 import { getPayload, type Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { CONTINUOUS, issueToken, listTokens, MAX_TOKENS, revokeToken, verifyToken } from '../src/lib/apiTokens'
 import { limited, PER_MINUTE } from '../src/lib/kmApi'
 import { toBlocks, toParts } from '../src/lib/markdown'
 import { seed } from '../src/lib/seedData'
 import { GET as searchRoute } from '../src/app/api/km/v1/knowledge/search/route'
 import { GET as readRoute } from '../src/app/api/km/v1/knowledge/[id]/route'
+import { GET as workflowRoute } from '../src/app/api/km/v1/knowledge/workflow/route'
 
 type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
 let payload: Payload
@@ -175,6 +176,25 @@ describe('KM API', () => {
     expect((await search('member', { type: 'faq' })).body.items).toHaveLength(0)
     expect((await search('member', { year: '2560' })).body.items).toHaveLength(0)
     for (const q of [{ limit: '21' }, { limit: '0' }, { limit: 'x' }, { query: '' }, { query: 'ก'.repeat(201) }, { type: 'x' }, { category: 'x' }, { unit: 'x' }, { year: 'x' }, { cursor: '%%' }, { cursor: 'bnVsbA' }, { where: '1' }]) expect((await search('member', q)).status, JSON.stringify(q)).toBe(400)
+  })
+  it('ค้นฉบับล่าสุดตามสถานะรวมเรื่องเลิกใช้ โดยคงขอบเขตโทเคนและเพดานชั้นข้อมูล', async () => {
+    const issued = await issueToken(payload, await fresh('admin'), 'ค้นตามสถานะ', 30, 'draft')
+    if (!issued.ok) throw new Error(issued.error)
+    const url = (params: Record<string, string> = {}) =>
+      `http://x/api/km/v1/knowledge/workflow?${new URLSearchParams({ query: run, ...params })}`
+    expect((await workflowRoute(new Request(url(), head(tok.admin)))).status).toBe(403)
+    const workflow = (params?: Record<string, string>) => workflowRoute(new Request(url(params), head(issued.token)))
+    vi.stubEnv('KM_MCP_LEVELS', 'public')
+    try {
+      const all = await (await workflow()).json()
+      expect(all.items.map((x: Any) => x.stage)).toEqual(expect.arrayContaining(['draft', 'published', 'archived']))
+      expect(all.items.map((x: Any) => x.access_level)).not.toContain('center')
+      const archived = await (await workflow({ stage: 'archived' })).json()
+      expect(archived.items).toMatchObject([{ id: k.arch.shortId, stage: 'archived' }])
+      expect((await workflow({ stage: 'deleted' })).status).toBe(400)
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
   it('แบ่งหน้าผลค้นครบไม่ซ้ำ และ cursor ใช้ข้ามคำค้นไม่ได้', async () => {
     const seen: string[] = []

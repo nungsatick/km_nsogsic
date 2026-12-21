@@ -22,6 +22,7 @@ const ACTIONS: [string, string][] = [
   ['user.create', 'ผู้ใช้: สร้างบัญชี'], ['user.role', 'ผู้ใช้: เปลี่ยนบทบาท'], ['user.active', 'ผู้ใช้: เปิดหรือปิดบัญชี'], ['user.activate-link', 'ผู้ใช้: ออกลิงก์ activate'],
   ['user.reset-link', 'ผู้ใช้: ออกลิงก์ตั้งรหัสใหม่'], ['user.reset-2fa', 'ผู้ใช้: รีเซ็ต 2FA'], ['user.unlock', 'ผู้ใช้: ปลดล็อก'], ['user.logout-all', 'ผู้ใช้: ออกจากระบบทุกอุปกรณ์'],
   ['source.delete', 'แหล่งที่มา: ลบ'], ['mcp.sources', 'MCP: ตรวจแหล่งที่มา'], ['mcp.drafts', 'MCP: ดูรายการร่าง'], ['mcp.draft', 'MCP: อ่านร่าง'], ['mcp.create', 'MCP: สร้างร่าง'], ['mcp.append', 'MCP: ต่อเติมร่าง'], ['mcp.replace', 'MCP: แทนคำในร่าง'],
+  ['mcp.workflow_search', 'MCP: ค้นความรู้ตามสถานะ'],
   ['token.create', 'โทเคน MCP: ออกใหม่'], ['token.revoke', 'โทเคน MCP: เพิกถอน'], ['mcp.search', 'MCP: ค้นหา'], ['mcp.read', 'MCP: อ่านความรู้'], ['mcp.image', 'MCP: ฝังภาพในร่าง'],
 ]
 
