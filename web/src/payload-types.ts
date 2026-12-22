@@ -207,6 +207,9 @@ export interface Knowledge {
   accessLevel: 'public' | 'nso' | 'center' | 'restricted';
   ownerUnit?: (number | null) | Unit;
   owner?: (number | null) | User;
+  /**
+   * เจ้าของร่างเพิ่มผู้จัดทำร่วมเพื่อให้เข้ามาแก้ไขความรู้เรื่องนี้ได้
+   */
   collaborators?: (number | User)[] | null;
   aiAssisted?: boolean | null;
   embeddable?: boolean | null;
@@ -290,7 +293,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * กลุ่มงานเจ้าของหมวดคือกลุ่มที่ตรวจความรู้ในหมวดนั้น
+ * กลุ่มงานเจ้าของหมวดดูแลหมวด และรับผิดชอบร่างที่ผู้สร้างไม่มีกลุ่มงานหลัก
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".

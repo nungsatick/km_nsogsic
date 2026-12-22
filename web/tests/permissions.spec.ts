@@ -63,14 +63,20 @@ describe('ข้อมูลตั้งต้น', () => {
 })
 
 describe('การสร้างและขั้นตอนอนุมัติ', () => {
-  it('กลุ่มเจ้าของมาจากหมวด แม้ผู้เขียนอยู่ต่างกลุ่ม', async () => {
-    const k: Any = await create('writerB')
-    expect(k.ownerUnit.abbr ?? k.ownerUnit).toBe('กจร.ศย.')
+  it('ใช้กลุ่มงานหลักของผู้ร่างและส่งให้ผู้ตรวจของกลุ่มนั้น แม้เปลี่ยนหมวด', async () => {
+    const k: Any = await create('writerB', { category: catB })
+    expect(k.ownerUnit.id ?? k.ownerUnit).toBe(u.writerB.unit)
     expect(k.shortId).toMatch(/^[2-9A-HJ-NP-Z]{6}$/)
+    const reclassified = await update('writerB', k.id, { category: catA })
+    expect(reclassified.ownerUnit.id ?? reclassified.ownerUnit).toBe(u.writerB.unit)
+    await update('writerB', k.id, { stage: 'in_review' })
+    await expect(update('reviewerA', k.id, { stage: 'approved' })).rejects.toThrow()
+    expect((await update('reviewerB', k.id, { stage: 'approved' })).stage).toBe('approved')
   })
-  it('ผู้อ่านสร้างไม่ได้ ผู้ดูแลระบบสร้างได้', async () => {
+  it('ผู้อ่านสร้างไม่ได้ ผู้ดูแลที่ไม่มีกลุ่มงานหลักใช้กลุ่มเจ้าของหมวด', async () => {
     await expect(create('reader')).rejects.toThrow()
-    expect((await create('admin')).id).toBeTruthy()
+    const k: Any = await create('admin')
+    expect(k.ownerUnit.id ?? k.ownerUnit).toBe(u.writerA.unit)
   })
   it('ปลอมเจ้าของหรือสร้างเป็นเผยแพร่ทันทีไม่ได้', async () => {
     const k: Any = await create('writerA', { owner: u.km.id, _status: 'published' })
@@ -122,7 +128,9 @@ describe('การสร้างและขั้นตอนอนุมั�
     await expect(update('writerB', k.id, { title: 'x' })).rejects.toThrow()
     await expect(update('mateA', k.id, { title: 'x' })).rejects.toThrow()
     await update('writerA', k.id, { collaborators: [u.writerB.id] })
-    expect((await update('writerB', k.id, { title: 'ร่วมแก้' })).title).toBe('ร่วมแก้')
+    const edited = await update('writerB', k.id, { title: 'ร่วมแก้' })
+    expect(edited.title).toBe('ร่วมแก้')
+    expect(edited.ownerUnit.id ?? edited.ownerUnit).toBe(u.writerA.unit)
   })
   it('ลบไม่ได้ทุกบทบาท', async () => {
     const k = await create('writerA')

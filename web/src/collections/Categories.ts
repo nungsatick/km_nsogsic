@@ -17,7 +17,7 @@ const twoLevels: RelationshipFieldSingleValidation = async (value, { req, id }) 
 export const Categories: CollectionConfig = {
   slug: 'categories',
   labels: { singular: 'หมวดความรู้', plural: 'หมวดความรู้' },
-  admin: { components: { beforeListTable: [{ path: '/components/admin/ListFilters#ListFilters', clientProps: { collection: 'categories' } }] }, group: 'โครงสร้างความรู้', description: 'กลุ่มงานเจ้าของหมวดคือกลุ่มที่ตรวจความรู้ในหมวดนั้น', hidden: ({ user }) => !hasRole(user, 'km-team', 'km-admin'), useAsTitle: 'name', defaultColumns: ['name', 'ownerUnit', 'parent'] },
+  admin: { components: { beforeListTable: [{ path: '/components/admin/ListFilters#ListFilters', clientProps: { collection: 'categories' } }] }, group: 'โครงสร้างความรู้', description: 'กลุ่มงานเจ้าของหมวดดูแลหมวด และรับผิดชอบร่างที่ผู้สร้างไม่มีกลุ่มงานหลัก', hidden: ({ user }) => !hasRole(user, 'km-team', 'km-admin'), useAsTitle: 'name', defaultColumns: ['name', 'ownerUnit', 'parent'] },
   defaultSort: 'order',
   access: { read: () => true, create: kmTeam, update: kmTeam, delete: never },
   fields: [

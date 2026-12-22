@@ -136,11 +136,12 @@ export const Knowledge: CollectionConfig = {
           data.reviewNoteBy = null
           data.stage = 'draft'
           data._status = 'draft'
-          // กลุ่มเจ้าของมาจากหมวด ร่างของคนต่างกลุ่มจึงเข้าคิวผู้ตรวจที่ถูกกลุ่ม
+          // กำหนดกลุ่มตามผู้สร้าง เพื่อให้ร่างเข้าคิวตรวจของกลุ่มงานหลักของผู้ร่าง
+          const primaryUnit = idOf(req.user?.unit)
           const cat = idOf(data.category)
-          data.ownerUnit = cat
+          data.ownerUnit = primaryUnit ?? (cat
             ? idOf((await req.payload.findByID({ collection: 'categories', id: cat, depth: 0, req })).ownerUnit)
-            : idOf((req.user as { unit?: unknown } | null)?.unit)
+            : undefined)
           return data
         }
 
@@ -195,11 +196,6 @@ export const Knowledge: CollectionConfig = {
           to = 'draft' // แก้หลังผ่านการตรวจ ต้องตรวจใหม่
           data.approvedBy = null
         }
-        // เปลี่ยนหมวดของร่างที่ยังไม่เคยเผยแพร่ ให้กลุ่มเจ้าของตามหมวดใหม่
-        const cat = idOf(data.category)
-        if (cat && cat !== idOf(originalDoc?.category) && !originalDoc?.publishedAt)
-          data.ownerUnit = idOf((await req.payload.findByID({ collection: 'categories', id: cat, depth: 0, req })).ownerUnit)
-
         if (from !== to && req.user) await audit(req, `knowledge.${to}`, `${originalDoc?.shortId} จาก ${from}${c.isAuthor && to === 'approved' ? ' (รับรองเรื่องของตัวเอง)' : ''}`)
         data.stage = to
         data._status = LIVE.includes(to) ? 'published' : 'draft'
@@ -262,7 +258,8 @@ export const Knowledge: CollectionConfig = {
     { name: 'ownerUnit', label: 'กลุ่มงานเจ้าของ', type: 'relationship', relationTo: 'units', access: { create: () => false, update: kmTeamField }, admin: side },
     { name: 'owner', label: 'เจ้าของความรู้', type: 'relationship', relationTo: 'users', access: { create: () => false, update: kmTeamField }, admin: side },
     {
-      name: 'collaborators', label: 'ผู้ร่วมแก้ไข', type: 'relationship', relationTo: 'users', hasMany: true, admin: side,
+      name: 'collaborators', label: 'ผู้ร่วมแก้ไข', type: 'relationship', relationTo: 'users', hasMany: true,
+      admin: { ...side, description: 'เจ้าของร่างเพิ่มผู้จัดทำร่วมเพื่อให้เข้ามาแก้ไขความรู้เรื่องนี้ได้' },
       access: {
         update: ({ req, doc }) =>
           hasRole(req.user, 'km-team') ||

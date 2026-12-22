@@ -119,14 +119,15 @@ describe('ฝังภาพในร่าง', () => {
 })
 
 describe('สร้างร่าง', () => {
-  it('เป็นร่างชั้นศูนย์ ติดป้าย AI ช่วยร่าง มีแหล่งที่มา ไม่เผยแพร่', async () => {
+  it('เป็นร่างชั้นศูนย์ของกลุ่มงานเจ้าของโทเคน ติดป้าย AI และมีแหล่งที่มา', async () => {
     const s = [ref(), ref(), file()]
-    const r = await create('writer', { sources: s })
+    const r = await create('other', { sources: s })
     expect(r.status).toBe(200)
     const k = await byId(r.body.id)
-    expect([k.stage, k._status, k.accessLevel, k.aiAssisted, k.owner]).toEqual(['draft', 'draft', 'center', true, u.writer.id])
+    expect([k.stage, k._status, k.accessLevel, k.aiAssisted, k.owner]).toEqual(['draft', 'draft', 'center', true, u.other.id])
+    expect(k.ownerUnit).toBe(u.other.unit)
     expect(r.body.sources).toHaveLength(3)
-    const g = await get('writer', r.body.id)
+    const g = await get('other', r.body.id)
     expect(g.body.markdown).toContain('## อาการ')
     expect(g.body.markdown).toContain(s[0].ref)
     expect(g.body.markdown).toContain('คู่มือ.docx')
