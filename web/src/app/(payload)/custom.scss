@@ -392,6 +392,26 @@ html[data-theme='dark'] .km-tag {
   &__count { grid-column: 2; align-self: start; color: var(--km-muted); font-size: 14px }
   &__count strong { color: var(--theme-text); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums }
   &__arrow { grid-column: 3; grid-row: 1 / span 2; color: var(--trash-accent); line-height: 0 }
+  &__drafts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--km-line);
+    border-radius: 16px;
+    background: var(--km-card);
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      overflow-wrap: anywhere;
+    }
+    li + li { border-top: 1px solid var(--km-line) }
+    time { display: block; color: var(--km-muted); margin-top: 4px }
+  }
+  &__pages { display: flex; gap: 16px; margin-top: 16px }
 }
 html[data-theme='dark'] .km-trash { --km-trash-media: #cab2f3 }
 .per-page .popup-button {

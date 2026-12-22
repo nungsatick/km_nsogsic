@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto'
 import { APIError, type CollectionConfig, type Field, type FieldAccess, type Where } from 'payload'
-import { deleteArchived, hasRole, idOf, inUnit, isAdmin, kmTeamField, readKnowledge, readKnowledgeVersions, updateKnowledge, writers } from '../access'
+import { canTrashOwnDraft, deleteArchived, hasRole, idOf, inUnit, isAdmin, isUnpublishedDraft, kmTeamField, readKnowledge, readKnowledgeVersions, updateKnowledge, writers } from '../access'
 import { bodyEditor } from '../lib/editor'
 import { parseEmbed } from '../lib/embeds'
 import { audit } from './AuditLogs'
@@ -84,7 +84,8 @@ export const Knowledge: CollectionConfig = {
         if (operation === 'create') a.draft = true
         if (operation === 'update') {
           if (typeof a.id === 'number' || typeof a.id === 'string') await lockTrashRow(req, 'knowledge', a.id)
-          const restoring = a.trash && a.data?.deletedAt === null
+          const restoring = Boolean(a.trash && a.data?.deletedAt === null)
+          req.context.restoreKnowledgeFromTrash = restoring
           if (restoring && a.where) a.where = { and: [a.where, { deletedAt: { exists: true } }] }
           a.draft = !a.data?.deletedAt && !restoring && !(a.data?.stage && LIVE.includes(a.data.stage))
         }
@@ -112,7 +113,7 @@ export const Knowledge: CollectionConfig = {
         if (req.context.permanentFromTrash && !trashed) throw trashChanged()
         if (!req.user) return
         const now = (await req.payload.find({ collection: 'knowledge', draft: true, trash: true, depth: 0, limit: 1, where: { id: { equals: id } }, req })).docs[0]
-        const unused = now?.stage === 'draft' && !now.publishedAt
+        const unused = isUnpublishedDraft(now)
         if (now?.stage !== 'archived' && !unused) throw deny('ลบได้เฉพาะเรื่องที่เลิกใช้แล้ว หรือร่างที่ไม่เคยเผยแพร่')
       },
       ({ id, req }) => req.payload.delete({ collection: 'source_refs', where: { knowledge: { equals: id } }, req, context: { withKnowledge: true } }),
@@ -146,9 +147,9 @@ export const Knowledge: CollectionConfig = {
         const trashed = await lockTrashRow(req, 'knowledge', originalDoc.id)
         if (trashed !== Boolean(originalDoc.deletedAt)) throw trashChanged()
         if (data.deletedAt || trashed) {
-          if (!isAdmin(req.user)) throw deny('เฉพาะผู้ดูแลระบบที่จัดการถังขยะได้')
+          if (!isAdmin(req.user) && !canTrashOwnDraft(req.user, originalDoc)) throw deny('จัดการถังขยะได้เฉพาะร่างของตนเองที่ไม่เคยเผยแพร่')
           if (originalDoc?.deletedAt && data.deletedAt !== null) throw deny('ต้องกู้คืนความรู้ก่อนแก้ไข')
-          const unused = originalDoc?.stage === 'draft' && !originalDoc.publishedAt
+          const unused = isUnpublishedDraft(originalDoc)
           if (!originalDoc?.deletedAt && originalDoc?.stage !== 'archived' && !unused) throw deny('ย้ายลงถังขยะได้เฉพาะเรื่องที่เลิกใช้แล้ว หรือร่างที่ไม่เคยเผยแพร่')
           // ข้อมูลล่าสุดของร่างอาจยังอยู่เฉพาะในตารางเวอร์ชัน
           return { ...originalDoc, deletedAt: data.deletedAt ? new Date().toISOString() : null }

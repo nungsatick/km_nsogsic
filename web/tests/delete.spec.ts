@@ -250,6 +250,35 @@ describe('ถังขยะ', () => {
   const where = (id: number): Where => ({ and: [{ id: { equals: id } }, { deletedAt: { exists: true } }] })
   const deletedAt = () => new Date().toISOString()
 
+  it('ให้เจ้าของย้ายและกู้คืนร่างตนเอง โดยผู้อื่นกู้คืนไม่ได้และเจ้าของลบถาวรไม่ได้', async () => {
+    const draft = await payload.create({
+      collection: 'knowledge', draft: true, user: u.writer, overrideAccess: false,
+      data: { title: `ร่างของฉัน ${run}`, summary: 'ร่างที่บันทึกไว้', type: 'sop', category: cat },
+    })
+    const update = (who: string, data: { deletedAt: string | null; summary?: string }, trash = false) =>
+      payload.update({ collection: 'knowledge', id: draft.id, user: u[who], overrideAccess: false, trash, data })
+
+    await expect(update('reviewer', { deletedAt: deletedAt() })).rejects.toThrow()
+    await expect(update('writer', { deletedAt: null, summary: 'พยายามแก้ฉบับที่ไม่ได้อยู่ในถังขยะ' }, true)).rejects.toThrow()
+    await expect(update('writer', { deletedAt: deletedAt() })).resolves.toMatchObject({ deletedAt: expect.any(String), stage: 'draft' })
+    expect(await payload.findByID({ collection: 'knowledge', id: draft.id, draft: true, user: u.writer, overrideAccess: false, disableErrors: true })).toBeNull()
+    await expect(update('reviewer', { deletedAt: null }, true)).rejects.toThrow()
+    await expect(payload.delete({ collection: 'knowledge', id: draft.id, trash: true, user: u.writer, overrideAccess: false })).rejects.toThrow()
+    await expect(update('writer', { deletedAt: null, summary: 'พยายามแก้พร้อมกู้คืน' }, true))
+      .resolves.toMatchObject({ deletedAt: null, stage: 'draft', _status: 'draft', summary: 'ร่างที่บันทึกไว้' })
+  })
+
+  it('เจ้าของย้ายร่างที่เปิดแก้ไขจากเรื่องที่เคยเผยแพร่ลงถังขยะไม่ได้', async () => {
+    const doc = await payload.create({
+      collection: 'knowledge', draft: true, user: u.writer, overrideAccess: false,
+      data: { title: `เรื่องที่เผยแพร่ ${run}`, summary: 'สรุป', type: 'sop', category: cat },
+    })
+    await stages(doc.id, 'in_review', 'approved', 'published', 'draft')
+    await expect(payload.update({
+      collection: 'knowledge', id: doc.id, user: u.writer, overrideAccess: false, data: { deletedAt: deletedAt() },
+    })).rejects.toThrow()
+  })
+
   it('ย้ายร่าง เก็บเวอร์ชันและแหล่งที่มา กู้คืนด้วยผู้ดูแล และลบถาวรจากถังขยะ', async () => {
     const file = await media('trash-draft-attachment')
     const draft = await newDraft({ attachments: [file.id], body: uploadBody(file.id) })

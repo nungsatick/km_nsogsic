@@ -42,7 +42,6 @@ export async function getQueues(payload: Payload, user: unknown): Promise<Queue[
   )
 }
 
-export const canWrite = (user: unknown) => hasRole(user, 'contributor', 'reviewer', 'km-team')
 export const stageHref = (stage?: string) => (stage ? toQuery([['stage', 'equals', stage]]) : LIST)
 
 export function getKnowledgeStageCounts(payload: Payload, user?: TypedUser | null, where?: Where) {

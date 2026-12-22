@@ -19,8 +19,12 @@ const deletable: Where[] = [{ stage: { equals: 'archived' } }, { and: [{ _status
 const notTrashed: Where = { deletedAt: { exists: false } }
 export const deleteMedia: Access = ({ req, data }) => data?.deletedAt ? isAdmin(req.user) : canDelete(req.user)
 /** ลบได้เฉพาะเรื่องที่เลิกใช้แล้ว หรือร่างที่ไม่เคยเผยแพร่ */
-export const deleteArchived: Access = ({ req, data }) =>
-  (data?.deletedAt ? isAdmin(req.user) : canDelete(req.user)) ? { or: deletable } : false
+export const deleteArchived: Access = ({ req, data, id }) => {
+  if (data?.deletedAt != null) {
+    return isAdmin(req.user) ? { or: deletable } : id != null && ownUnpublishedDrafts(req.user)
+  }
+  return canDelete(req.user) ? { or: deletable } : false
+}
 export const unitIds = (u: unknown): number[] =>
   [asUser(u)?.unit, ...(asUser(u)?.extraUnits ?? [])].map(idOf).filter((x): x is number => x != null)
 export const inUnit = (u: unknown, unit: unknown) => isAdmin(u) || unitIds(u).includes(idOf(unit) as number)
@@ -29,7 +33,17 @@ export const loggedIn: Access = ({ req }) => Boolean(req.user)
 export const never: Access = () => false
 export const kmTeam: Access = ({ req }) => hasRole(req.user, 'km-team')
 export const adminOnly: Access = ({ req }) => hasRole(req.user, 'km-admin')
-export const writers: Access = ({ req }) => hasRole(req.user, 'contributor', 'reviewer', 'km-team')
+export const canWrite = (user: unknown) => hasRole(user, 'contributor', 'reviewer', 'km-team')
+export const writers: Access = ({ req }) => canWrite(req.user)
+export const isUnpublishedDraft = (doc: { stage?: unknown; publishedAt?: unknown } | null | undefined) =>
+  doc?.stage === 'draft' && !doc.publishedAt
+export const canTrashOwnDraft = (user: unknown, doc: { owner?: unknown; stage?: unknown; publishedAt?: unknown } | null | undefined) =>
+  canWrite(user) && asUser(user)?.id === idOf(doc?.owner) && isUnpublishedDraft(doc)
+export const ownUnpublishedDrafts = (user: unknown): Where | false => {
+  const u = asUser(user)
+  if (!u || !canWrite(u)) return false
+  return { and: [{ owner: { equals: u.id } }, { stage: { equals: 'draft' } }, { publishedAt: { exists: false } }] }
+}
 export const kmTeamField: FieldAccess = ({ req }) => hasRole(req.user, 'km-team')
 export const adminField: FieldAccess = ({ req }) => hasRole(req.user, 'km-admin')
 
@@ -57,10 +71,14 @@ export const readKnowledge: Access = ({ req }) => {
   return { and: [notTrashed, { or }] }
 }
 
-export const updateKnowledge: Access = ({ req }) => {
+export const updateKnowledge: Access = ({ req, data, id }) => {
   const u = asUser(req.user)
   if (isAdmin(u)) return true
-  if (!u || !hasRole(u, 'contributor', 'reviewer', 'km-team')) return false
+  if (!u || !canWrite(u)) return false
+  if (req.context.restoreKnowledgeFromTrash && data?.deletedAt === null) {
+    const own = ownUnpublishedDrafts(u)
+    return id != null && own && { and: [own, { deletedAt: { exists: true } }] }
+  }
   const or: Where[] = [{ owner: { equals: u.id } }, { collaborators: { contains: u.id } }]
   const units = unitIds(u)
   if (hasRole(u, 'km-team')) or.push({ accessLevel: { not_equals: 'restricted' } }, { stage: { equals: 'approved' } })

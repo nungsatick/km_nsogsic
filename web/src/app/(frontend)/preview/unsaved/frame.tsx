@@ -1,7 +1,6 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { ArticleView, type ArticleKnowledge } from '@/components/ArticleView'
-import { loadUnsavedArticle } from './load'
 
 export function UnsavedArticle() {
   const [article, setArticle] = useState<ArticleKnowledge | null>(null)
@@ -13,14 +12,21 @@ export function UnsavedArticle() {
       return
     }
     const origin = window.location.origin
-    let active = true
+    const controller = new AbortController()
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== window.parent || event.data?.kind !== 'km:preview-data') return
       window.removeEventListener('message', onMessage)
-      const document = new Blob([JSON.stringify(event.data.snapshot)], { type: 'application/json' })
-      void loadUnsavedArticle(document).then(
-        (view) => { if (active) setArticle(view) },
-        () => { if (active) setError(true) },
+      void fetch('/preview/unsaved/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(event.data.snapshot),
+        signal: controller.signal,
+      }).then(async (response) => {
+        if (!response.ok) throw new Error('Preview request failed')
+        const view: ArticleKnowledge = await response.json()
+        if (!controller.signal.aborted) setArticle(view)
+      }).catch(
+        () => { if (!controller.signal.aborted) setError(true) },
       )
     }
     const onKey = (event: KeyboardEvent) => {
@@ -30,7 +36,7 @@ export function UnsavedArticle() {
     window.addEventListener('keydown', onKey)
     window.parent.postMessage('km:preview-ready', origin)
     return () => {
-      active = false
+      controller.abort()
       window.removeEventListener('message', onMessage)
       window.removeEventListener('keydown', onKey)
     }

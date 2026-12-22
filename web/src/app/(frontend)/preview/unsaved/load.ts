@@ -1,7 +1,5 @@
-'use server'
-import { hasRole } from '@/access'
 import type { ArticleKnowledge } from '@/components/ArticleView'
-import { getContext } from '@/lib/data'
+import type { getContext } from '@/lib/data'
 import { ACCESS_LEVELS, TYPES } from '@/lib/options'
 import type { Knowledge } from '@/payload-types'
 import type { SelectType } from 'payload'
@@ -17,11 +15,10 @@ const id = (v: unknown): number | undefined => {
   return Number.isSafeInteger(n) && n > 0 && n <= 2147483647 ? n : undefined
 }
 
-export async function loadUnsavedArticle(snapshot: Blob): Promise<ArticleKnowledge> {
-  const { payload, user } = await getContext()
-  if (!user || !hasRole(user, 'contributor', 'reviewer', 'km-team')) throw new Error('ไม่มีสิทธิ์ดูตัวอย่าง')
-  if (!(snapshot instanceof Blob)) throw new Error('ข้อมูลตัวอย่างไม่ถูกต้อง')
-  const data = obj(JSON.parse(await snapshot.text()))
+type Context = Awaited<ReturnType<typeof getContext>>
+
+export async function loadUnsavedArticle({ payload, user }: { payload: Context['payload']; user: NonNullable<Context['user']> }, snapshot: unknown): Promise<ArticleKnowledge> {
+  const data = obj(snapshot)
   const root = obj(obj(data.body).root)
   const nodes: RecordValue[] = []
   const pending = [...list(root.children)]

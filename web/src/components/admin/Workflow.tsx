@@ -1,7 +1,8 @@
 'use client'
 import { useAuth, useDocumentInfo, useFormModified } from '@payloadcms/ui'
 import React, { useEffect, useRef, useState } from 'react'
-import { isAdmin } from '@/access'
+import { canTrashOwnDraft, isAdmin } from '@/access'
+import { DraftTrashButton } from './DraftTrashButton'
 import { contextOf, FLOW, HINTS, STEPS } from '@/lib/flow'
 import { STATUSES } from '@/lib/options'
 
@@ -86,6 +87,7 @@ export function Workflow() {
         </div>
       </dialog>
       {modified && steps.length > 0 && <p role="status">มีการแก้ไขที่ยังไม่บันทึก บันทึกร่างก่อนจึงไปขั้นต่อไปได้</p>}
+      {id && !isAdmin(user) && canTrashOwnDraft(user, doc) && <DraftTrashButton id={id} disabled={busy || modified || Boolean(ask)} />}
       {id && !steps.length && <p className="dim">ขั้นต่อไปเป็นหน้าที่ของผู้อื่น</p>}
       {error && <p role="alert" className="err">{error}</p>}
       {id && <a href={`/preview/${id}`} target="_blank" rel="noopener">ดูตัวอย่างหน้าเว็บ{modified ? ' (ฉบับที่บันทึกล่าสุด)' : ''} ↗</a>}

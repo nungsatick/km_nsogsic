@@ -2,9 +2,9 @@ import { Gutter } from '@payloadcms/ui'
 import Link from 'next/link'
 import type { Payload } from 'payload'
 import React from 'react'
-import { hasRole } from '@/access'
+import { canWrite, hasRole } from '@/access'
 import { typeLabel } from '@/components/Card'
-import { canWrite, getKnowledgeStageCounts, getQueues, stageHref } from '@/lib/queues'
+import { getKnowledgeStageCounts, getQueues, stageHref } from '@/lib/queues'
 import { StageBadge } from './Stage'
 
 const MENUS: { slug: 'knowledge' | 'source_refs' | 'media' | 'categories' | 'units' | 'templates' | 'synonyms' | 'users' | 'invites' | 'audit_logs'; label: string; hint: string; roles: string[]; edit: string[] }[] = [
