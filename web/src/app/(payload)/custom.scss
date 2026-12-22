@@ -160,6 +160,7 @@ $icons: (
   '#nav-invites': 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
   '#nav-audit_logs': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
   '.km-i-home': 'M3 11l9-7 9 7v9h-6v-6H9v6H3z',
+  '.km-i-knowledge-list': 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   '.km-i-mcp': 'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2',
   '.km-i-trash': 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
   '.km-i-site': 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
@@ -191,7 +192,7 @@ $icons: (
 .nav .nav__link { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 1px 0; transition: background .15s, color .15s; padding: 8px 12px; border-radius: 10px; color: #c3d3da; text-decoration: none; font-size: 15px }
 .nav a.nav__link:hover { background: #ffffff12; color: #fff }
 .nav .nav__link:focus-visible, .nav .nav-group__toggle:focus-visible, .km-nav a:focus-visible { outline: 2px solid #4db3e6; outline-offset: 2px }
-.nav .nav__link:has(.nav__link-indicator) { background: #0e6a99; color: #fff; font-weight: 600 }
+.nav .nav__link:has(.nav__link-indicator), .nav .km-nav .nav__link[aria-current='page'] { background: #0e6a99; color: #fff; font-weight: 600 }
 .nav .nav__link-indicator { display: none }
 .nav .nav__link-label { color: inherit }
 .nav-group { margin-top: 14px }
@@ -205,7 +206,14 @@ $icons: (
 .km-nav__brand { margin-bottom: 14px }
 .km-nav__new { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-bottom: 8px; border-radius: 10px; background: #0e6a99; color: #fff; font-weight: 600; text-decoration: none }
 .km-nav__new:hover { background: #1387c1 }
-.km-nav__queues { margin-top: 10px; display: grid }
+.km-nav__knowledge { margin-top: 6px }
+.nav .km-nav__knowledge > summary { cursor: pointer; list-style: none }
+.km-nav__knowledge > summary::-webkit-details-marker { display: none }
+.nav .km-nav__knowledge > summary:hover, .nav .km-nav__section--active { background: #ffffff12; color: #fff }
+.km-nav__chevron { margin-inline-start: auto; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) }
+.km-nav__knowledge[open] > summary .km-nav__chevron { transform: rotate(225deg) }
+.km-nav__children { margin-inline-start: 22px; padding-inline-start: 6px; border-inline-start: 1px solid #ffffff25 }
+.km-nav__queues { margin-top: 4px; display: grid }
 .km-nav__label { padding: 4px 12px }
 .km-count { margin-left: auto; min-width: 24px; padding: 0 7px; border-radius: 12px; background: #22333d; color: #e7f2f7; font-size: 13px; line-height: 24px; text-align: center; font-variant-numeric: tabular-nums }
 .km-count.todo { background: #e0a84a; color: #101a20; font-weight: 600 }
@@ -703,7 +711,9 @@ html[data-theme='dark'] .km-flow__note { background: #3a2e17; color: #f0c477 }
     .km-nav__new::after { content: '+'; font-size: 24px; line-height: 1 }
     .km-nav__brand { display: none }
     .km-nav__label { display: none }
-    .km-nav__queues, .nav-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff1f }
+    .km-nav__children { margin: 0; padding: 0; border: 0 }
+    .km-nav__chevron { position: absolute; right: 5px; width: 5px; height: 5px }
+    .nav-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff1f }
     .nav-group { width: 100% }
     .nav-group__toggle { display: none }
     .km-count { position: absolute; top: 7px; right: 8px; min-width: 0; width: 10px; height: 10px; padding: 0; border: 2px solid #0a1a25; box-sizing: content-box; border-radius: 50% }

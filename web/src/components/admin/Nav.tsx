@@ -1,15 +1,17 @@
 import Link from 'next/link'
-import type { Payload } from 'payload'
+import type { Payload, SanitizedPermissions } from 'payload'
 import React from 'react'
 import { OpenNav } from './OpenNav'
+import { KnowledgeNav } from './KnowledgeNav'
 import { canWrite } from '@/access'
 import { getQueues } from '@/lib/queues'
 
-type Props = { payload: Payload; user?: { name?: string; role?: string } | null }
+type Props = { payload: Payload; permissions?: SanitizedPermissions; user?: { name?: string; role?: string } | null }
 
 /** ส่วนบนของเมนู: ผู้ใช้ ปุ่มเขียน และคิวงานที่ต้องทำ */
-export async function NavTop({ payload, user }: Props) {
-  const queues = await getQueues(payload, user)
+export async function NavTop({ payload, permissions, user }: Props) {
+  const showKnowledge = Boolean(permissions?.collections?.knowledge?.read)
+  const queues = showKnowledge ? await getQueues(payload, user) : []
   return (
     <div className="km-nav">
       <OpenNav />
@@ -25,17 +27,7 @@ export async function NavTop({ payload, user }: Props) {
       {canWrite(user) && <Link href="/admin/stats" prefetch={false} className="nav__link km-i-stats">สถิติ</Link>}
       {user && <Link href="/me/tokens" prefetch={false} className="nav__link km-i-mcp">km-gsic-mcp</Link>}
       {canWrite(user) && <Link href="/admin/trash" prefetch={false} className="nav__link km-i-trash">ถังขยะ</Link>}
-      {queues.length > 0 && (
-        <div className="km-nav__queues">
-          <p className="km-nav__label">งานของฉัน</p>
-          {queues.map((q) => (
-            <a key={q.key} href={q.href} className={`nav__link km-i-${q.key}`} aria-label={`${q.label} ${q.count} เรื่อง`}>
-              <span>{q.label}</span>
-              {q.count > 0 && <span className={`km-count ${q.tone}`} aria-hidden="true">{q.count}</span>}
-            </a>
-          ))}
-        </div>
-      )}
+      {showKnowledge && <KnowledgeNav queues={queues} />}
     </div>
   )
 }

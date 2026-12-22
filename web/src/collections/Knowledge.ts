@@ -58,7 +58,7 @@ export const Knowledge: CollectionConfig = {
   labels: { singular: 'ความรู้', plural: 'ความรู้' },
   admin: {
     useAsTitle: 'title',
-    group: 'เนื้อหา',
+    group: false, // แสดงผ่านเมนูความรู้ที่รวมรายการและคิวงาน
     defaultColumns: ['title', 'stage', 'type', 'category', 'ownerUnit', 'updatedAt'],
     listSearchableFields: ['title', 'summary', 'shortId'],
     components: {
