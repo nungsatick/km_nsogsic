@@ -1,0 +1,236 @@
+.gsic-office {
+  scroll-margin-top: 100px;
+  --o-line: var(--line, #cddce4);
+}
+.office-head,
+.office-tools,
+.office-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.office-head {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.office-head h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+.office-head p,
+.office-caption {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 2px 0;
+}
+.office-tools button {
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  min-width: 38px;
+  height: 38px;
+  border: 1px solid var(--o-line);
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  padding: 0 10px;
+}
+.office-tools button:first-child,
+.office-tools button:hover:enabled {
+  background: #0e6991;
+  color: white;
+  border-color: #0e6991;
+}
+.office-tools button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.office-view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.64;
+  background: radial-gradient(ellipse at 52% 42%, #fff, #e7eef2 75%, #d3e0e8);
+  border-radius: 18px;
+  border: 1px solid var(--o-line);
+}
+.office-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 9px 9px #17364c33);
+}
+.office-view > p {
+  position: absolute;
+  top: 44%;
+  color: #315369;
+  text-align: center;
+  width: 100%;
+}
+.office-view span {
+  position: absolute;
+  pointer-events: none;
+  background: #082739f2;
+  color: white;
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.office-caption {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.office-caption span {
+  border-radius: 25px;
+  background: #d8eef5;
+  color: #125773;
+  padding: 3px 12px;
+}
+.gsic-office:fullscreen {
+  background: #edf4f7;
+  color: #102738;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.gsic-office:fullscreen .office-view {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: auto;
+}
+@media (max-width: 680px) {
+  .office-head {
+    gap: 14px;
+  }
+  .office-tools {
+    gap: 4px;
+  }
+  .office-tools button {
+    min-width: 32px;
+    padding: 0 7px;
+    font-size: 14px;
+  }
+  .office-view {
+    aspect-ratio: 1.32;
+  }
+  .office-caption {
+    font-size: 12px;
+  }
+}
+.office-camera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.office-camera button,
+.office-caption button {
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid var(--o-line);
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  padding: 6px 15px;
+}
+.office-camera button:hover,
+.office-caption button:hover {
+  background: #def1fa;
+  color: #075478;
+}
+.office-camera button[aria-pressed='true'] {
+  background: #0e6991;
+  border-color: #0e6991;
+  color: white;
+}
+.office-camera .spin {
+  margin-inline-start: auto;
+  background: #d8eef5;
+  color: #125773;
+}
+.office-view canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.office-view canvas:active {
+  cursor: grabbing;
+}
+.office-caption small {
+  font-size: inherit;
+}
+.office-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .office-touch {
+    display: inline;
+  }
+  .office-mouse {
+    display: none;
+  }
+}
+.office-view canvas:focus-visible {
+  outline: 3px solid #1382bc;
+  outline-offset: -4px;
+}
+@media (max-width: 680px) {
+  .office-camera button {
+    padding: 6px 10px;
+  }
+  .office-camera {
+    gap: 5px;
+  }
+}
+@media (max-height: 550px) {
+  .gsic-office:fullscreen .office-head > div:first-child,
+  .gsic-office:fullscreen .office-caption {
+    display: none;
+  }
+  .gsic-office:fullscreen .office-head {
+    margin-bottom: 4px;
+  }
+}
+
+.office-bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.office-bubbles > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #fff;
+  color: #13425f;
+  border: 1px solid #bedce7;
+  box-shadow: 0 3px 10px #1030492b;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 10px;
+  white-space: nowrap;
+  margin-top: -6px;
+}
+.office-bubbles > div::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% + var(--anchor) - 5px);
+  width: 9px;
+  height: 9px;
+  background: white;
+  transform: rotate(45deg);
+  border: solid #bedce7;
+  border-width: 0 1px 1px 0;
+}
+@media (max-width: 560px) {
+  .office-bubbles > div {
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+}

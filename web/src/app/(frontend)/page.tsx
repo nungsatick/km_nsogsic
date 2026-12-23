@@ -5,6 +5,7 @@ import { CountUp } from '@/components/CountUp'
 import { HeroWave } from '@/components/HeroWave'
 import { Icon } from '@/components/Icon'
 import { KnowledgeScene } from '@/components/KnowledgeScene'
+import { VirtualOffice } from '@/components/office/VirtualOffice'
 import { SearchBox } from '@/components/SearchBox'
 import { TypedWords } from '@/components/TypedWords'
 import { findKnowledge, getContext, LIVE_WHERE } from '@/lib/data'
@@ -76,6 +77,7 @@ export default async function Home() {
         ))}
       </ul>
 
+      <VirtualOffice />
       <section className="reveal">
         <div className="section-title">
           <h2>หมวดความรู้</h2>
