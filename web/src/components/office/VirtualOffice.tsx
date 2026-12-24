@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { officeScene } from './scene'
 import type { CameraState } from './camera'
-import { hallCapacity } from './hall'
 import './office.css'
 const views = [
   ['iso', 'มุมเฉียง'],
@@ -109,10 +108,10 @@ export function VirtualOffice() {
         <button
           disabled={!engine}
           aria-pressed={view === 'hall'}
-          title="ข้ามไปช่วงประชุมเต็มห้อง"
+          title="ดูการประชุมในห้องประชุมใหญ่"
           onClick={() => engine?.meeting()}
         >
-          ประชุมใหญ่ {hallCapacity} คน
+          ห้องประชุมใหญ่
         </button>
         <button disabled={!engine} onClick={() => engine?.controls.preset('home')}>
           ↺ รีเซ็ต

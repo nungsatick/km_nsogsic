@@ -2,7 +2,7 @@ import { createCamera, type CameraState } from './camera'
 import * as T from 'three'
 import { batch, furnish } from './model'
 import { createSchedule } from './schedule'
-import { animate } from './staff'
+import { animate, nextHijab } from './staff'
 import { people, teams } from './layout'
 
 export function officeScene(
@@ -33,6 +33,7 @@ export function officeScene(
     actors = batch(scene, true)
   furnish(furniture)
   const schedule = createSchedule()
+  const scarf = nextHijab()
   const bubbles = document.createElement('div')
   bubbles.className = 'office-bubbles'
   bubbles.setAttribute('aria-hidden', 'true')
@@ -77,7 +78,7 @@ export function officeScene(
     if (!canvas.clientWidth || !canvas.clientHeight) return
     camera = controls.camera(dt)
     if (controls.spinning) tip.hidden = true
-    const speakers = animate(actors, time, schedule)
+    const speakers = animate(actors, time, schedule, scarf)
     renderer.render(scene, camera)
     showTopics(speakers)
     dirty = false
@@ -116,14 +117,7 @@ export function officeScene(
     }
     tip.hidden = !seat
     if (seat) {
-      const current = schedule.pose(seat, time)
-      tip.textContent =
-        'โต๊ะ ' +
-        seat.id +
-        ' · ' +
-        teams[seat.team] +
-        ' · ' +
-        (current.chairing ? 'ประธานการประชุม' : current.activity)
+      tip.textContent = teams[seat.team]
       tip.style.left =
         Math.max(0, Math.min(r.width - tip.offsetWidth, e.clientX - r.left + 8)) + 'px'
       tip.style.top = Math.max(0, e.clientY - r.top - 46) + 'px'

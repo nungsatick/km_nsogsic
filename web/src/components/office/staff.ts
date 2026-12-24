@@ -16,7 +16,23 @@ const shirts = [
   '#6697b3',
   '#253652',
 ]
-export function animate(p: Parts, t: number, schedule: Schedule) {
+const hijabs = {
+  grey: { crown: '#93979b', light: '#bcbfc2', shadow: '#6d7176', fold: '#a4a8ac' },
+  black: { crown: '#202124', light: '#38393d', shadow: '#101114', fold: '#292a2e' },
+}
+
+export function nextHijab() {
+  const key = 'gsic.office.director.hijab'
+  try {
+    const color = localStorage.getItem(key) === 'grey' ? 'black' : 'grey'
+    localStorage.setItem(key, color)
+    return hijabs[color]
+  } catch {
+    return Math.random() < 0.5 ? hijabs.grey : hijabs.black
+  }
+}
+
+export function animate(p: Parts, t: number, schedule: Schedule, scarf = hijabs.grey) {
   schedule.tick(t)
   const speakers = schedule.speakers(t)
   p.reset()
@@ -96,14 +112,26 @@ export function animate(p: Parts, t: number, schedule: Schedule) {
     b(0, hip + 0.27 + breath, 0, 0.49, 0.59, 0.32, shirt, 3, 0.06)
     b(0, hip + 0.54, 0, 0.17, 0.16, 0.17, skin, 2)
     b(0, head, 0.04, 0.47, 0.53, 0.47, skin, 1)
-    b(0, head + 0.13, -0.025, 0.52, 0.39, 0.51, locks, 1)
-    b(0, head - 0.005, -0.115, 0.51, longHair ? 0.63 : 0.38, 0.32, locks, 3)
-    if (longHair && id % 2) b(0, head + 0.22, -0.23, 0.26, 0.25, 0.26, locks, 1)
-    if (music) b(0, head + 0.27, 0.01, 0.53, 0.09, 0.13, ink, 3)
+    const hijab = id === 50 // ผอ.ศย.
+    if (hijab) {
+      // Leave the face open and wrap the fabric down over the neck and shoulders.
+      b(0, head + 0.025, -0.04, 0.58, 0.66, 0.56, scarf.crown, 1)
+      b(0, head + 0.21, 0.065, 0.48, 0.21, 0.36, scarf.light, 1, -0.35)
+      b(0, head - 0.19, -0.14, 0.62, 0.64, 0.32, scarf.shadow, 1, -0.16)
+      b(0, head - 0.27, 0, 0.72, 0.28, 0.52, scarf.fold, 1)
+      b(0, head - 0.32, 0.16, 0.36, 0.45, 0.15, scarf.light, 1, 0, -0.52)
+      for (const side of [-1, 1])
+        b(side * 0.218, head - 0.065, 0.075, 0.14, 0.56, 0.27, scarf.fold, 1, 0, side * 0.08)
+    } else {
+      b(0, head + 0.13, -0.025, 0.52, 0.39, 0.51, locks, 1)
+      b(0, head - 0.005, -0.115, 0.51, longHair ? 0.63 : 0.38, 0.32, locks, 3)
+      if (longHair && id % 2) b(0, head + 0.22, -0.23, 0.26, 0.25, 0.26, locks, 1)
+    }
+    if (music) b(0, head + (hijab ? 0.34 : 0.27), 0.01, 0.53, 0.09, 0.13, ink, 3)
     for (const side of [-1, 1]) {
       b(side * 0.098, head, 0.256, 0.037, 0.049, 0.033, ink, 1)
-      if (music) b(side * 0.245, head, 0.025, 0.13, 0.23, 0.23, '#f5ede5', 1)
-      if (longHair) b(side * 0.21, head - 0.055, -0.02, 0.1, 0.47, 0.22, locks, 1)
+      if (music) b(side * (hijab ? 0.29 : 0.245), head, 0.025, 0.13, 0.23, 0.23, '#f5ede5', 1)
+      if (longHair && !hijab) b(side * 0.21, head - 0.055, -0.02, 0.1, 0.47, 0.22, locks, 1)
       // Thigh, shin and shoe pivot about the hip and knee.
       const angle = (1 - rise) * 1.51 + step * side * 0.59 + ready * 0.36
       const kneeZ = 0.4 * Math.sin(angle),

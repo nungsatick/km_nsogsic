@@ -1,5 +1,5 @@
 import { smallRooms, type SmallRoom } from './rooms'
-import { hallPlaces, hallCapacity, hallEntry, chairperson } from './hall'
+import { hallPlaces, hallEntry } from './hall'
 import { cards, ping } from './breaks'
 import { people, type Seat } from './layout'
 
@@ -143,7 +143,10 @@ export function createSchedule(random = Math.random) {
   const byId = new Map(staff.map((person) => [person.seat.id, person]))
   const next = stations.map(([first]) => (first.room?.sideEntry ? between(11, 18) : between(0, 5)))
   let nextMeeting = between(75, 115)
-  let fullAt = 0,
+  // One chairperson and two or three pairs seated closest to the head of the U.
+  const drawSize = () => (random() < 0.5 ? 5 : 7)
+  let meetingSize = drawSize()
+  let seatedAt = 0,
     release = 0,
     backAt = 0
   function gather(t: number) {
@@ -151,13 +154,13 @@ export function createSchedule(random = Math.random) {
       .filter((p) => !p.trip)
       .map((person) => ({ person, rank: person.meetings + random() }))
       .sort((a, b) => a.rank - b.rank)
-    if (available.length < hallCapacity) return false
+    if (available.length < meetingSize) return false
     // Prefer the director when free, otherwise a manager chairs the meeting.
     const leader = available.findIndex((p) => p.person.seat.id === 50)
     const host = leader >= 0 ? leader : available.findIndex((p) => p.person.seat.lead)
     if (host > 0) available.unshift(...available.splice(host, 1))
     // Space arrivals at the door, accounting for each route around the U.
-    const plans = available.slice(0, hallCapacity).map(({ person }, i) => {
+    const plans = available.slice(0, meetingSize).map(({ person }, i) => {
       const { x, z, yaw, approach } = hallPlaces[i]
       const target = spot(hall, yaw, [6.45, hallEntry[1]], hallEntry, ...approach, [x, z])
       const path = journey(person.seat, target, 5.95, 1.62)
@@ -171,19 +174,20 @@ export function createSchedule(random = Math.random) {
     })
     const first =
       t + Math.max(...plans.map(({ path, inside }, i) => path.duration - inside - i * 0.69))
-    fullAt = first + Math.max(...plans.map(({ inside }, i) => i * 0.69 + inside)) + 1
+    seatedAt = first + Math.max(...plans.map(({ inside }, i) => i * 0.69 + inside)) + 1
     const longest = Math.max(...plans.map((p) => p.inside))
-    release = fullAt + between(24, 40)
+    release = seatedAt + between(24, 40)
     const topic = chooseTopic(hall)
     plans.forEach(({ person, path, inside }, i) => {
       const arrival = first + i * 0.69 + inside
-      const departure = release + (hallCapacity - 1 - i) * 0.69 + longest - inside
+      const departure = release + (meetingSize - 1 - i) * 0.69 + longest - inside
       const end = departure + path.duration
       person.trip = { ...path, topic, start: arrival - path.duration, arrival, departure, end }
       person.meetings++
       person.ready = end + between(24, 45)
       backAt = Math.max(backAt, end)
     })
+    meetingSize = drawSize()
     nextMeeting = backAt + between(105, 170)
     return true
   }
@@ -256,7 +260,6 @@ export function createSchedule(random = Math.random) {
       walking: false,
       activity: person.activity,
       room: undefined,
-      chairing: false,
       slide: 0,
       wc: false,
       document: 0,
@@ -271,7 +274,6 @@ export function createSchedule(random = Math.random) {
       spot.activity === 'ส่งเอกสาร' ? handoff < 0 : spot.activity === 'รับเอกสาร' && handoff >= 0
     const detail = {
       room: undefined,
-      chairing: false,
       slide: rise,
       wc: spot.activity === restrooms,
       document: holds && elapsed > 0.65 ? 1 + Math.max(0, 1 - Math.abs(handoff)) : 0,
@@ -310,12 +312,11 @@ export function createSchedule(random = Math.random) {
       walking: false,
       activity: spot.activity,
       room: spot.room,
-      chairing: spot.activity === hall && x === chairperson.x && z === chairperson.z,
     }
   }
   // Start with the office already in use, without synchronising departures.
   for (let i = 0; i <= 24; i++) tick(i)
-  // Advance the same simulation, preserving all routes when jumping to a full-room preview.
+  // Advance the same simulation, preserving all routes when jumping to a meeting preview.
   function preview(t: number) {
     if (t >= release) {
       while (t < backAt) {
@@ -323,13 +324,13 @@ export function createSchedule(random = Math.random) {
         tick(t)
       }
       if (!gather(t)) {
-        const free = staff.map((p) => p.trip?.end ?? t).sort((a, b) => a - b)[hallCapacity - 1]
+        const free = staff.map((p) => p.trip?.end ?? t).sort((a, b) => a - b)[meetingSize - 1]
         t = free + 0.1
         nextMeeting = t
         tick(t)
       }
     }
-    while (t < fullAt) {
+    while (t < seatedAt) {
       t += 0.5
       tick(t)
     }
